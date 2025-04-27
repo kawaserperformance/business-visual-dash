@@ -30,12 +30,12 @@ export function ProfitabilityChart({
     {
       name: "الإيرادات",
       value: revenue,
-      color: "#6E59A5",
+      color: "#8B5CF6",
     },
     {
       name: "التكاليف",
       value: costs,
-      color: "#3e3f5f",
+      color: "#F97316",
     },
     {
       name: "الربح",
@@ -47,9 +47,9 @@ export function ProfitabilityChart({
   const CustomTooltip = ({ active, payload, label }: any) => {
     if (active && payload && payload.length) {
       return (
-        <div className="bg-white p-3 border rounded shadow-sm">
-          <p className="text-gray-600 font-medium">{label}</p>
-          <p style={{ color: payload[0].payload.color }}>
+        <div className="bg-card/80 backdrop-blur-sm p-4 border rounded-lg shadow-lg">
+          <p className="text-muted-foreground font-medium mb-2">{label}</p>
+          <p className="font-semibold" style={{ color: payload[0].payload.color }}>
             {formatCurrency(payload[0].value)}
           </p>
         </div>
@@ -70,15 +70,19 @@ export function ProfitabilityChart({
               data={data}
               margin={{ top: 20, right: 30, left: 20, bottom: 5 }}
             >
-              <CartesianGrid strokeDasharray="3 3" className="opacity-30" />
-              <XAxis dataKey="name" />
-              <YAxis />
+              <CartesianGrid strokeDasharray="3 3" className="opacity-20" />
+              <XAxis dataKey="name" className="text-sm" />
+              <YAxis className="text-sm" />
               <Tooltip content={<CustomTooltip />} />
-              <Legend />
-              <ReferenceLine y={0} stroke="#000" />
-              <Bar dataKey="value" name="القيمة" radius={[4, 4, 0, 0]}>
+              <Legend wrapperStyle={{ paddingTop: "20px" }} />
+              <ReferenceLine y={0} stroke="#666" strokeWidth={0.5} />
+              <Bar dataKey="value" name="القيمة" radius={[8, 8, 0, 0]}>
                 {data.map((entry, index) => (
-                  <Cell key={`cell-${index}`} fill={entry.color} />
+                  <Cell 
+                    key={`cell-${index}`} 
+                    fill={entry.color}
+                    className="opacity-80 hover:opacity-100 transition-opacity"
+                  />
                 ))}
               </Bar>
             </BarChart>

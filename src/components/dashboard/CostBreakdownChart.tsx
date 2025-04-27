@@ -28,40 +28,15 @@ export function CostBreakdownChart({ data }: CostBreakdownChartProps) {
       const percentage = ((item.value / totalCost) * 100).toFixed(1);
       
       return (
-        <div className="bg-white p-3 border rounded shadow-sm">
-          <p className="text-gray-600 font-medium">{item.name}</p>
-          <p style={{ color: item.color }}>
+        <div className="bg-card/80 backdrop-blur-sm p-4 border rounded-lg shadow-lg">
+          <p className="text-muted-foreground font-medium mb-2">{item.name}</p>
+          <p className="font-semibold" style={{ color: item.color }}>
             {formatCurrency(item.value)} ({percentage}%)
           </p>
         </div>
       );
     }
     return null;
-  };
-
-  const renderCustomizedLabel = ({
-    cx,
-    cy,
-    midAngle,
-    innerRadius,
-    outerRadius,
-    percent,
-  }: any) => {
-    const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
-    const x = cx + radius * Math.cos(-midAngle * (Math.PI / 180));
-    const y = cy + radius * Math.sin(-midAngle * (Math.PI / 180));
-
-    return (
-      <text
-        x={x}
-        y={y}
-        fill="white"
-        textAnchor="middle"
-        dominantBaseline="central"
-      >
-        {`${(percent * 100).toFixed(0)}%`}
-      </text>
-    );
   };
 
   return (
@@ -78,17 +53,25 @@ export function CostBreakdownChart({ data }: CostBreakdownChartProps) {
                 cx="50%"
                 cy="50%"
                 labelLine={false}
-                label={renderCustomizedLabel}
                 outerRadius={80}
+                innerRadius={40}
                 fill="#8884d8"
                 dataKey="value"
+                paddingAngle={2}
               >
                 {data.map((entry, index) => (
-                  <Cell key={`cell-${index}`} fill={entry.color} />
+                  <Cell 
+                    key={`cell-${index}`} 
+                    fill={entry.color}
+                    className="opacity-80 hover:opacity-100 transition-opacity"
+                  />
                 ))}
               </Pie>
               <Tooltip content={<CustomTooltip />} />
-              <Legend />
+              <Legend 
+                wrapperStyle={{ paddingTop: "20px" }}
+                formatter={(value) => <span className="text-sm">{value}</span>}
+              />
             </PieChart>
           </ResponsiveContainer>
         </div>

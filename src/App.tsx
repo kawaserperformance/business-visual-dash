@@ -7,6 +7,9 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import GuidedInput from "./pages/GuidedInput";
+import BreakEven from "./pages/BreakEven";
+import Costs from "./pages/Costs";
+import Settings from "./pages/Settings";
 
 const queryClient = new QueryClient();
 
@@ -19,7 +22,9 @@ const App = () => (
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/guided-input" element={<GuidedInput />} />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+          <Route path="/break-even" element={<BreakEven />} />
+          <Route path="/costs" element={<Costs />} />
+          <Route path="/settings" element={<Settings />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>
