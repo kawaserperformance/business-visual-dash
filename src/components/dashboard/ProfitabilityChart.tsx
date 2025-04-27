@@ -1,4 +1,3 @@
-
 import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -11,7 +10,7 @@ import {
   Tooltip,
   Legend,
   ReferenceLine,
-  Cell
+  Cell,
 } from "recharts";
 import { formatCurrency } from "@/utils/calculationUtils";
 
@@ -30,17 +29,17 @@ export function ProfitabilityChart({
     {
       name: "الإيرادات",
       value: revenue,
-      color: "#10b981",
+      color: "rgb(41, 228, 92)", // custom-neon
     },
     {
       name: "التكاليف",
       value: costs,
-      color: "#ef4444",
+      color: "rgb(62, 63, 95)", // custom-navy
     },
     {
       name: "الربح",
       value: profit,
-      color: "#2563eb",
+      color: "rgb(255, 222, 89)", // custom-yellow
     },
   ];
 
@@ -59,9 +58,9 @@ export function ProfitabilityChart({
   };
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>تحليل الربحية</CardTitle>
+    <Card className="dashboard-card">
+      <CardHeader className="dashboard-card-header">
+        <CardTitle className="dashboard-card-title">تحليل الربحية</CardTitle>
       </CardHeader>
       <CardContent>
         <div className="h-64">
@@ -70,13 +69,13 @@ export function ProfitabilityChart({
               data={data}
               margin={{ top: 20, right: 30, left: 20, bottom: 5 }}
             >
-              <CartesianGrid strokeDasharray="3 3" />
+              <CartesianGrid strokeDasharray="3 3" className="opacity-50" />
               <XAxis dataKey="name" />
               <YAxis />
               <Tooltip content={<CustomTooltip />} />
               <Legend />
               <ReferenceLine y={0} stroke="#000" />
-              <Bar dataKey="value" name="القيمة">
+              <Bar dataKey="value" name="القيمة" radius={[4, 4, 0, 0]}>
                 {data.map((entry, index) => (
                   <Cell key={`cell-${index}`} fill={entry.color} />
                 ))}
@@ -88,4 +87,3 @@ export function ProfitabilityChart({
     </Card>
   );
 }
-
