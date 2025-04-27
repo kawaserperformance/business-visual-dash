@@ -1,3 +1,4 @@
+
 import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -29,17 +30,17 @@ export function ProfitabilityChart({
     {
       name: "الإيرادات",
       value: revenue,
-      color: "rgb(41, 228, 92)", // custom-neon
+      color: "#6E59A5",
     },
     {
       name: "التكاليف",
       value: costs,
-      color: "rgb(62, 63, 95)", // custom-navy
+      color: "#3e3f5f",
     },
     {
       name: "الربح",
       value: profit,
-      color: "rgb(255, 222, 89)", // custom-yellow
+      color: "#ffde59",
     },
   ];
 
@@ -69,7 +70,7 @@ export function ProfitabilityChart({
               data={data}
               margin={{ top: 20, right: 30, left: 20, bottom: 5 }}
             >
-              <CartesianGrid strokeDasharray="3 3" className="opacity-50" />
+              <CartesianGrid strokeDasharray="3 3" className="opacity-30" />
               <XAxis dataKey="name" />
               <YAxis />
               <Tooltip content={<CustomTooltip />} />

@@ -3,18 +3,21 @@ import React from "react";
 import { Button } from "@/components/ui/button";
 import { ChartBar, ChartBarBig, ChartPie, Home, Settings } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useLocation, Link } from "react-router-dom";
 
 interface DashboardSidebarProps {
   open: boolean;
 }
 
 export function DashboardSidebar({ open }: DashboardSidebarProps) {
+  const location = useLocation();
+  
   const menuItems = [
-    { icon: Home, label: "لوحة القيادة", active: true },
-    { icon: ChartBarBig, label: "نقطة التعادل", active: false },
-    { icon: ChartPie, label: "تحليل التكاليف", active: false },
-    { icon: ChartBar, label: "تحليل التسويق", active: false },
-    { icon: Settings, label: "الإعدادات", active: false },
+    { icon: Home, label: "لوحة القيادة", path: "/" },
+    { icon: ChartBarBig, label: "نقطة التعادل", path: "/break-even" },
+    { icon: ChartPie, label: "تحليل التكاليف", path: "/costs" },
+    { icon: ChartBar, label: "تحليل التسويق", path: "/marketing" },
+    { icon: Settings, label: "الإعدادات", path: "/settings" },
   ];
 
   return (
@@ -32,16 +35,19 @@ export function DashboardSidebar({ open }: DashboardSidebarProps) {
           {menuItems.map((item) => (
             <Button
               key={item.label}
-              variant={item.active ? "secondary" : "ghost"}
+              variant={location.pathname === item.path ? "secondary" : "ghost"}
               className={cn(
                 "w-full justify-start text-right",
-                item.active
+                location.pathname === item.path
                   ? "bg-secondary/20 text-primary hover:bg-secondary/30"
                   : "text-muted-foreground hover:bg-secondary/10"
               )}
+              asChild
             >
-              <item.icon className="ml-2 h-5 w-5" />
-              {item.label}
+              <Link to={item.path}>
+                <item.icon className="ml-2 h-5 w-5" />
+                {item.label}
+              </Link>
             </Button>
           ))}
         </nav>
