@@ -11,6 +11,7 @@ import {
   Tooltip,
   Legend,
   ReferenceLine,
+  Cell
 } from "recharts";
 import { formatCurrency } from "@/utils/calculationUtils";
 
@@ -87,3 +88,4 @@ export function ProfitabilityChart({
     </Card>
   );
 }
+
