@@ -55,6 +55,13 @@ export default function GuidedInput() {
     });
   };
 
+  // Fix the TypeScript error by ensuring we get a string or number
+  const getInputValue = (): string => {
+    const value = params[currentQuestion.id as keyof typeof params];
+    // Return empty string if undefined, or convert to string if it's a number
+    return value === undefined ? "" : String(value);
+  };
+
   return (
     <div className="container mx-auto py-8">
       <Card className="max-w-2xl mx-auto">
@@ -70,7 +77,7 @@ export default function GuidedInput() {
               <Input
                 id={currentQuestion.id}
                 type="number"
-                value={params[currentQuestion.id as keyof BusinessParams] || ""}
+                value={getInputValue()}
                 onChange={handleInputChange}
                 className="text-left"
                 dir="ltr"
