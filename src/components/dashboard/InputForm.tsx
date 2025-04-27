@@ -1,0 +1,229 @@
+
+import React from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useToast } from "@/components/ui/use-toast";
+import { BusinessParams, MarketingCosts } from "@/utils/calculationUtils";
+
+interface InputFormProps {
+  businessParams: BusinessParams;
+  onUpdateParams: (params: BusinessParams) => void;
+}
+
+export function InputForm({ businessParams, onUpdateParams }: InputFormProps) {
+  const { toast } = useToast();
+  const [params, setParams] = React.useState<BusinessParams>(businessParams);
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    
+    // Parse the path using dot notation (e.g., "marketingCosts.advertisingCost")
+    const path = name.split(".");
+    
+    if (path.length === 1) {
+      setParams((prev) => ({
+        ...prev,
+        [name]: parseFloat(value) || 0,
+      }));
+    } else if (path.length === 2 && path[0] === "marketingCosts") {
+      setParams((prev) => ({
+        ...prev,
+        marketingCosts: {
+          ...prev.marketingCosts,
+          [path[1]]: parseFloat(value) || 0,
+        },
+      }));
+    }
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    onUpdateParams(params);
+    toast({
+      title: "تم تحديث البيانات",
+      description: "تم تحديث حسابات المشروع بنجاح.",
+    });
+  };
+
+  return (
+    <Card className="col-span-3">
+      <CardHeader>
+        <CardTitle>بيانات المشروع</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <form onSubmit={handleSubmit}>
+          <Tabs defaultValue="production">
+            <TabsList className="grid w-full grid-cols-3">
+              <TabsTrigger value="production">بيانات الإنتاج</TabsTrigger>
+              <TabsTrigger value="costs">التكاليف</TabsTrigger>
+              <TabsTrigger value="marketing">التسويق</TabsTrigger>
+            </TabsList>
+            
+            <TabsContent value="production" className="space-y-4 mt-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="monthlyUnits">عدد الوحدات المتوقع إنتاجها شهرياً</Label>
+                  <Input
+                    id="monthlyUnits"
+                    name="monthlyUnits"
+                    type="number"
+                    value={params.monthlyUnits}
+                    onChange={handleInputChange}
+                    min="1"
+                    className="text-left"
+                    dir="ltr"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="unitDirectCost">تكلفة إنتاج المنتج المباشرة (متوسط الوحدة)</Label>
+                  <Input
+                    id="unitDirectCost"
+                    name="unitDirectCost"
+                    type="number"
+                    value={params.unitDirectCost}
+                    onChange={handleInputChange}
+                    min="0"
+                    step="0.01"
+                    className="text-left"
+                    dir="ltr"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="profitMargin">هامش الربح المتوقع</Label>
+                  <Input
+                    id="profitMargin"
+                    name="profitMargin"
+                    type="number"
+                    value={params.profitMargin}
+                    onChange={handleInputChange}
+                    min="0"
+                    max="1"
+                    step="0.01"
+                    className="text-left"
+                    dir="ltr"
+                  />
+                  <p className="text-xs text-muted-foreground">قيمة بين 0 و 1 (مثال: 0.3 تعني 30%)</p>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="variableCostMargin">هامش التكلفة المتغيرة لإنتاج كل قطعة جديدة</Label>
+                  <Input
+                    id="variableCostMargin"
+                    name="variableCostMargin"
+                    type="number"
+                    value={params.variableCostMargin}
+                    onChange={handleInputChange}
+                    min="0"
+                    max="1"
+                    step="0.01"
+                    className="text-left"
+                    dir="ltr"
+                  />
+                  <p className="text-xs text-muted-foreground">قيمة بين 0 و 1 (مثال: 0.1 تعني 10%)</p>
+                </div>
+              </div>
+            </TabsContent>
+            
+            <TabsContent value="costs" className="space-y-4 mt-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="monthlyFixedCost">التكلفة الثابتة الشهرية</Label>
+                  <Input
+                    id="monthlyFixedCost"
+                    name="monthlyFixedCost"
+                    type="number"
+                    value={params.monthlyFixedCost}
+                    onChange={handleInputChange}
+                    min="0"
+                    className="text-left"
+                    dir="ltr"
+                  />
+                  <p className="text-xs text-muted-foreground">الإيجارات، المرتبات الثابتة، إلخ</p>
+                </div>
+              </div>
+            </TabsContent>
+            
+            <TabsContent value="marketing" className="space-y-4 mt-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="marketingCosts.advertisingCost">تكاليف الإعلانات</Label>
+                  <Input
+                    id="marketingCosts.advertisingCost"
+                    name="marketingCosts.advertisingCost"
+                    type="number"
+                    value={params.marketingCosts.advertisingCost}
+                    onChange={handleInputChange}
+                    min="0"
+                    className="text-left"
+                    dir="ltr"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="marketingCosts.advertisingTaxRate">معدل ضريبة الإعلانات</Label>
+                  <Input
+                    id="marketingCosts.advertisingTaxRate"
+                    name="marketingCosts.advertisingTaxRate"
+                    type="number"
+                    value={params.marketingCosts.advertisingTaxRate}
+                    onChange={handleInputChange}
+                    min="0"
+                    max="1"
+                    step="0.01"
+                    className="text-left"
+                    dir="ltr"
+                  />
+                  <p className="text-xs text-muted-foreground">قيمة بين 0 و 1 (مثال: 0.14 تعني 14%)</p>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="marketingCosts.contentProductionCost">تكلفة إنتاج المحتوى</Label>
+                  <Input
+                    id="marketingCosts.contentProductionCost"
+                    name="marketingCosts.contentProductionCost"
+                    type="number"
+                    value={params.marketingCosts.contentProductionCost}
+                    onChange={handleInputChange}
+                    min="0"
+                    className="text-left"
+                    dir="ltr"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="marketingCosts.influencerCost">تكلفة المؤثرين</Label>
+                  <Input
+                    id="marketingCosts.influencerCost"
+                    name="marketingCosts.influencerCost"
+                    type="number"
+                    value={params.marketingCosts.influencerCost}
+                    onChange={handleInputChange}
+                    min="0"
+                    className="text-left"
+                    dir="ltr"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="marketingCosts.marketingTeamCost">تكاليف تشغيل فريق التسويق</Label>
+                  <Input
+                    id="marketingCosts.marketingTeamCost"
+                    name="marketingCosts.marketingTeamCost"
+                    type="number"
+                    value={params.marketingCosts.marketingTeamCost}
+                    onChange={handleInputChange}
+                    min="0"
+                    className="text-left"
+                    dir="ltr"
+                  />
+                </div>
+              </div>
+            </TabsContent>
+          </Tabs>
+          
+          <div className="mt-6 flex justify-end">
+            <Button type="submit">تحديث الحسابات</Button>
+          </div>
+        </form>
+      </CardContent>
+    </Card>
+  );
+}

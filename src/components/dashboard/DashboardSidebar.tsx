@@ -1,0 +1,56 @@
+
+import React from "react";
+import { Button } from "@/components/ui/button";
+import { ChartBar, ChartBarBig, ChartPie, Home, Settings } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+interface DashboardSidebarProps {
+  open: boolean;
+}
+
+export function DashboardSidebar({ open }: DashboardSidebarProps) {
+  const menuItems = [
+    { icon: Home, label: "لوحة القيادة", active: true },
+    { icon: ChartBarBig, label: "نقطة التعادل", active: false },
+    { icon: ChartPie, label: "تحليل التكاليف", active: false },
+    { icon: ChartBar, label: "تحليل التسويق", active: false },
+    { icon: Settings, label: "الإعدادات", active: false },
+  ];
+
+  return (
+    <aside
+      className={cn(
+        "bg-sidebar border-r border-gray-200 fixed inset-y-0 left-0 z-20 w-64 transform transition-transform duration-200 ease-in-out md:translate-x-0 md:static md:inset-auto md:flex-shrink-0",
+        open ? "translate-x-0" : "-translate-x-full"
+      )}
+    >
+      <div className="flex flex-col h-full">
+        <div className="flex items-center justify-center h-16 border-b border-gray-200">
+          <h2 className="text-xl font-bold text-primary">تحليل الأعمال</h2>
+        </div>
+        <nav className="flex-1 px-2 py-4 space-y-1">
+          {menuItems.map((item) => (
+            <Button
+              key={item.label}
+              variant={item.active ? "secondary" : "ghost"}
+              className={cn(
+                "w-full justify-start text-right",
+                item.active
+                  ? "bg-secondary/20 text-primary hover:bg-secondary/30"
+                  : "text-muted-foreground hover:bg-secondary/10"
+              )}
+            >
+              <item.icon className="ml-2 h-5 w-5" />
+              {item.label}
+            </Button>
+          ))}
+        </nav>
+        <div className="p-4 border-t border-gray-200">
+          <Button variant="outline" className="w-full">
+            تسجيل الخروج
+          </Button>
+        </div>
+      </div>
+    </aside>
+  );
+}
