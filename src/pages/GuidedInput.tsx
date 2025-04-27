@@ -33,6 +33,11 @@ export default function GuidedInput() {
       question: "ما هو هامش الربح المستهدف؟",
       helper: "نسبة من 0 إلى 1 (مثال: 0.3 تعني 30%)",
     },
+    {
+      id: "marketingCosts.advertisingCostPercentage",
+      question: "ما هي نسبة ميزانية الإعلانات من المبيعات؟",
+      helper: "النسبة المئوية من إجمالي المبيعات (مثال: 10 تعني 10%)",
+    },
   ];
 
   const handleNext = () => {
@@ -49,17 +54,31 @@ export default function GuidedInput() {
   const currentQuestion = questions[step - 1];
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setParams({
-      ...params,
-      [currentQuestion.id]: parseFloat(e.target.value) || 0,
-    });
+    const { name, value } = e.target;
+    if (name.includes('.')) {
+      const [parent, child] = name.split('.');
+      setParams(prev => ({
+        ...prev,
+        [parent]: {
+          ...(prev[parent as keyof typeof prev] || {}),
+          [child]: parseFloat(value) || 0
+        }
+      }));
+    } else {
+      setParams({
+        ...params,
+        [name]: parseFloat(value) || 0,
+      });
+    }
   };
 
-  // Fix the TypeScript error by ensuring we get a string or number
   const getInputValue = (): string => {
-    const value = params[currentQuestion.id as keyof typeof params];
-    // Return empty string if undefined, or convert to string if it's a number
-    return value === undefined ? "" : String(value);
+    if (currentQuestion.id.includes('.')) {
+      const [parent, child] = currentQuestion.id.split('.');
+      const parentObj = params[parent as keyof typeof params] as Record<string, number> || {};
+      return String(parentObj[child] || '');
+    }
+    return String(params[currentQuestion.id as keyof typeof params] || '');
   };
 
   return (
@@ -76,6 +95,7 @@ export default function GuidedInput() {
               <Label htmlFor={currentQuestion.id}>القيمة</Label>
               <Input
                 id={currentQuestion.id}
+                name={currentQuestion.id}
                 type="number"
                 value={getInputValue()}
                 onChange={handleInputChange}

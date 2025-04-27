@@ -1,4 +1,3 @@
-
 /**
  * Business calculation utilities
  */
@@ -15,7 +14,7 @@ export interface BusinessParams {
 
 // Marketing costs parameters
 export interface MarketingCosts {
-  advertisingCost: number;
+  advertisingCostPercentage: number; // New field for percentage of sales
   advertisingTaxRate: number;
   contentProductionCost: number;
   influencerCost: number;
@@ -47,23 +46,26 @@ export function calculateBusinessMetrics(params: BusinessParams): CalculationRes
   // Calculate selling price with profit margin
   const sellingPrice = unitCostWithVariableMargin * (1 + params.profitMargin);
   
-  // Calculate monthly variable cost
-  const monthlyVariableCost = unitCostWithVariableMargin * params.monthlyUnits;
-  
   // Calculate monthly sales revenue
   const totalMonthlySales = sellingPrice * params.monthlyUnits;
   
+  // Calculate advertising cost based on sales percentage
+  const advertisingCost = totalMonthlySales * (params.marketingCosts.advertisingCostPercentage / 100);
+  
   // Calculate advertising tax amount
-  const advertisingTaxAmount = params.marketingCosts.advertisingCost * params.marketingCosts.advertisingTaxRate;
+  const advertisingTaxAmount = advertisingCost * params.marketingCosts.advertisingTaxRate;
   
   // Calculate total advertising cost including tax
-  const totalAdvertisingCost = params.marketingCosts.advertisingCost + advertisingTaxAmount;
+  const totalAdvertisingCost = advertisingCost + advertisingTaxAmount;
   
   // Calculate total marketing costs
   const totalMarketingCost = totalAdvertisingCost + 
     params.marketingCosts.contentProductionCost + 
     params.marketingCosts.influencerCost + 
     params.marketingCosts.marketingTeamCost;
+  
+  // Calculate monthly variable cost
+  const monthlyVariableCost = unitCostWithVariableMargin * params.monthlyUnits;
   
   // Calculate total monthly cost including marketing
   const totalMonthlyCost = params.monthlyFixedCost + monthlyVariableCost + totalMarketingCost;
@@ -72,11 +74,9 @@ export function calculateBusinessMetrics(params: BusinessParams): CalculationRes
   const monthlyProfit = totalMonthlySales - totalMonthlyCost;
   
   // Calculate break-even point in units
-  // At break-even: Revenue = Fixed Costs + Variable Costs
-  // sellingPrice * units = monthlyFixedCost + (unitCostWithVariableMargin * units) + totalMarketingCost
-  // units * (sellingPrice - unitCostWithVariableMargin) = monthlyFixedCost + totalMarketingCost
-  const contributionMarginPerUnit = sellingPrice - unitCostWithVariableMargin;
-  const breakEvenUnits = (params.monthlyFixedCost + totalMarketingCost) / contributionMarginPerUnit;
+  const contributionMarginPerUnit = sellingPrice - unitCostWithVariableMargin - (sellingPrice * (params.marketingCosts.advertisingCostPercentage / 100));
+  const breakEvenUnits = (params.monthlyFixedCost + params.marketingCosts.contentProductionCost + 
+    params.marketingCosts.influencerCost + params.marketingCosts.marketingTeamCost) / contributionMarginPerUnit;
   
   // Calculate break-even revenue
   const breakEvenRevenue = breakEvenUnits * sellingPrice;

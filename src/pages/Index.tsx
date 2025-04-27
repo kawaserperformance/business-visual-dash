@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { OverviewCard } from "@/components/dashboard/OverviewCard";
@@ -17,7 +16,6 @@ import {
 } from "@/utils/calculationUtils";
 
 const Index = () => {
-  // Initial business parameters based on the provided data
   const [businessParams, setBusinessParams] = useState<BusinessParams>({
     monthlyUnits: 1000,
     unitDirectCost: 3500,
@@ -25,7 +23,7 @@ const Index = () => {
     profitMargin: 0.3,
     variableCostMargin: 0.1,
     marketingCosts: {
-      advertisingCost: 20000,
+      advertisingCostPercentage: 10, // 10% of sales
       advertisingTaxRate: 0.14,
       contentProductionCost: 15000,
       influencerCost: 30000,
