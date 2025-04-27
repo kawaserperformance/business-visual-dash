@@ -26,7 +26,7 @@ export function RecommendationsCard({
           <h3 className="font-medium text-lg">نقطة التعادل</h3>
           <p className="text-muted-foreground">
             تحتاج إلى بيع <span className="font-bold">{Math.ceil(results.breakEvenUnits)}</span> وحدة شهرياً للوصول لنقطة التعادل، 
-            وهذا يمثل <span className={breakEvenPercentage > 100 ? "text-dashboard-red font-bold" : "text-dashboard-green font-bold"}>
+            وهذا يمثل <span className={breakEvenPercentage > 100 ? "text-dashboard-red font-bold" : "text-dashboard-blue font-bold"}>
               {breakEvenPercentage.toFixed(1)}%
             </span> من الإنتاج المتوقع.
           </p>
@@ -36,7 +36,7 @@ export function RecommendationsCard({
           <h3 className="font-medium text-lg">تحليل الربحية</h3>
           <p className="text-muted-foreground">
             المشروع {isProfitable ? (
-              <span className="text-dashboard-green font-bold">مربح</span>
+              <span className="text-dashboard-blue font-bold">مربح</span>
             ) : (
               <span className="text-dashboard-red font-bold">غير مربح</span>
             )} حالياً، مع هامش ربح {profitMargin.toFixed(1)}% من إجمالي المبيعات.

@@ -48,6 +48,13 @@ export default function GuidedInput() {
 
   const currentQuestion = questions[step - 1];
 
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setParams({
+      ...params,
+      [currentQuestion.id]: parseFloat(e.target.value) || 0,
+    });
+  };
+
   return (
     <div className="container mx-auto py-8">
       <Card className="max-w-2xl mx-auto">
@@ -64,12 +71,7 @@ export default function GuidedInput() {
                 id={currentQuestion.id}
                 type="number"
                 value={params[currentQuestion.id as keyof BusinessParams] || ""}
-                onChange={(e) =>
-                  setParams({
-                    ...params,
-                    [currentQuestion.id]: parseFloat(e.target.value) || 0,
-                  })
-                }
+                onChange={handleInputChange}
                 className="text-left"
                 dir="ltr"
               />

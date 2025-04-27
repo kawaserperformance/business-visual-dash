@@ -1,3 +1,4 @@
+
 import type { Config } from "tailwindcss";
 
 export default {
@@ -75,6 +76,9 @@ export default {
           secondary: "#6E59A5",
           accent: "#ffde59",
           muted: "#8E9196",
+          red: "#ea384c",
+          amber: "#F97316",
+          blue: "#8B5CF6",
         },
       },
     },

@@ -1,3 +1,4 @@
+
 @import url('https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700&display=swap');
 
 @tailwind base;
@@ -78,27 +79,27 @@
 
   /* Success, warning, danger colors */
   .text-success {
-    @apply text-custom-neon;
+    @apply text-dashboard-blue;
   }
 
   .text-warning {
-    @apply text-custom-yellow;
+    @apply text-dashboard-amber;
   }
 
   .text-danger {
-    @apply text-red-500;
+    @apply text-dashboard-red;
   }
 
   .bg-success {
-    @apply bg-custom-neon;
+    @apply bg-dashboard-blue;
   }
 
   .bg-warning {
-    @apply bg-custom-yellow;
+    @apply bg-dashboard-amber;
   }
 
   .bg-danger {
-    @apply bg-red-500;
+    @apply bg-dashboard-red;
   }
 
   /* RTL support for Arabic */
@@ -135,7 +136,7 @@
 
 /* Success, warning, danger colors */
 .text-success {
-  @apply text-dashboard-green;
+  @apply text-dashboard-blue;
 }
 
 .text-warning {
@@ -147,7 +148,7 @@
 }
 
 .bg-success {
-  @apply bg-dashboard-green;
+  @apply bg-dashboard-blue;
 }
 
 .bg-warning {

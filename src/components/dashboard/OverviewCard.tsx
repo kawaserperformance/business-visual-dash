@@ -21,13 +21,13 @@ export function OverviewCard({
   const getColorClass = () => {
     switch (type) {
       case "success":
-        return "text-dashboard-green";
+        return "text-dashboard-blue";
       case "warning":
         return "text-dashboard-amber";
       case "danger":
         return "text-dashboard-red";
       default:
-        return "text-dashboard-blue";
+        return "text-dashboard-primary";
     }
   };
 
