@@ -65,13 +65,25 @@ export default function GuidedInput() {
     const { name, value } = e.target;
     if (name.includes('.')) {
       const [parent, child] = name.split('.');
-      setParams(prev => ({
-        ...prev,
-        [parent]: {
-          ...(prev[parent as keyof typeof prev] as Record<string, unknown> || {}),
-          [child]: parseFloat(value) || 0
-        }
-      }));
+      
+      if (parent === 'marketingCosts') {
+        setParams(prev => ({
+          ...prev,
+          marketingCosts: {
+            ...prev.marketingCosts,
+            [child]: parseFloat(value) || 0
+          }
+        }));
+      } else {
+        // Handle other nested objects if needed in the future
+        setParams(prev => ({
+          ...prev,
+          [parent]: {
+            ...prev[parent as keyof typeof prev],
+            [child]: parseFloat(value) || 0
+          }
+        }));
+      }
     } else {
       setParams({
         ...params,
@@ -83,11 +95,11 @@ export default function GuidedInput() {
   const getInputValue = (): string => {
     if (currentQuestion.id.includes('.')) {
       const [parent, child] = currentQuestion.id.split('.');
-      const parentObj = params[parent as keyof typeof params];
-      if (parentObj && typeof parentObj === 'object') {
-        const typedParentObj = parentObj as Record<string, unknown>;
-        return String(typedParentObj[child] || '');
+      
+      if (parent === 'marketingCosts' && params.marketingCosts) {
+        return String(params.marketingCosts[child as keyof typeof params.marketingCosts] || '');
       }
+      
       return '';
     }
     return String(params[currentQuestion.id as keyof typeof params] || '');
