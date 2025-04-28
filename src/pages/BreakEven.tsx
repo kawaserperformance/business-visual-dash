@@ -12,7 +12,7 @@ export default function BreakEven() {
     profitMargin: 0.3,
     variableCostMargin: 0.1,
     marketingCosts: {
-      advertisingCost: 20000,
+      advertisingCostPercentage: 10, // Using percentage instead of fixed cost
       advertisingTaxRate: 0.14,
       contentProductionCost: 15000,
       influencerCost: 30000,

@@ -148,17 +148,18 @@ export function InputForm({ businessParams, onUpdateParams }: InputFormProps) {
             <TabsContent value="marketing" className="space-y-4 mt-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="marketingCosts.advertisingCost">تكاليف الإعلانات</Label>
+                  <Label htmlFor="marketingCosts.advertisingCostPercentage">نسبة الإعلانات من المبيعات (%)</Label>
                   <Input
-                    id="marketingCosts.advertisingCost"
-                    name="marketingCosts.advertisingCost"
+                    id="marketingCosts.advertisingCostPercentage"
+                    name="marketingCosts.advertisingCostPercentage"
                     type="number"
-                    value={params.marketingCosts.advertisingCost}
+                    value={params.marketingCosts.advertisingCostPercentage}
                     onChange={handleInputChange}
                     min="0"
                     className="text-left"
                     dir="ltr"
                   />
+                  <p className="text-xs text-muted-foreground">النسبة المئوية من المبيعات (مثال: 10 تعني 10%)</p>
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="marketingCosts.advertisingTaxRate">معدل ضريبة الإعلانات</Label>

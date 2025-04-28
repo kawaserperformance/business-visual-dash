@@ -10,7 +10,15 @@ import { BusinessParams } from "@/utils/calculationUtils";
 export default function GuidedInput() {
   const { toast } = useToast();
   const [step, setStep] = React.useState(1);
-  const [params, setParams] = React.useState<Partial<BusinessParams>>({});
+  const [params, setParams] = React.useState<Partial<BusinessParams>>({
+    marketingCosts: {
+      advertisingCostPercentage: 0,
+      advertisingTaxRate: 0,
+      contentProductionCost: 0,
+      influencerCost: 0,
+      marketingTeamCost: 0
+    }
+  });
 
   const questions = [
     {
@@ -60,7 +68,7 @@ export default function GuidedInput() {
       setParams(prev => ({
         ...prev,
         [parent]: {
-          ...(prev[parent as keyof typeof prev] || {}),
+          ...(prev[parent as keyof typeof prev] as Record<string, unknown> || {}),
           [child]: parseFloat(value) || 0
         }
       }));
@@ -75,8 +83,12 @@ export default function GuidedInput() {
   const getInputValue = (): string => {
     if (currentQuestion.id.includes('.')) {
       const [parent, child] = currentQuestion.id.split('.');
-      const parentObj = params[parent as keyof typeof params] as Record<string, number> || {};
-      return String(parentObj[child] || '');
+      const parentObj = params[parent as keyof typeof params];
+      if (parentObj && typeof parentObj === 'object') {
+        const typedParentObj = parentObj as Record<string, unknown>;
+        return String(typedParentObj[child] || '');
+      }
+      return '';
     }
     return String(params[currentQuestion.id as keyof typeof params] || '');
   };
