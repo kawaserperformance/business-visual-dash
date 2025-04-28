@@ -7,48 +7,26 @@
 
 @layer base {
   :root {
-    --background: 240 33% 98%;
-    --foreground: 240 10% 3.9%;
+    --background: 0 0% 100%;
+    --foreground: 224 71.4% 4.1%;
     --card: 0 0% 100%;
-    --card-foreground: 240 10% 3.9%;
+    --card-foreground: 224 71.4% 4.1%;
     --popover: 0 0% 100%;
-    --popover-foreground: 240 10% 3.9%;
+    --popover-foreground: 224 71.4% 4.1%;
     --primary: 142 80% 52%;
     --primary-foreground: 355.7 100% 97.3%;
     --secondary: 240 45% 31%;
     --secondary-foreground: 0 0% 98%;
-    --muted: 240 4.8% 95.9%;
-    --muted-foreground: 240 3.8% 46.1%;
+    --muted: 220 14.3% 95.9%;
+    --muted-foreground: 220 8.9% 46.1%;
     --accent: 48 100% 67%;
     --accent-foreground: 240 5.9% 10%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
-    --border: 240 5.9% 90%;
-    --input: 240 5.9% 90%;
+    --border: 220 13% 91%;
+    --input: 220 13% 91%;
     --ring: 142 80% 52%;
     --radius: 1rem;
-  }
-
-  .dark {
-    --background: 224 71% 4%;
-    --foreground: 0 0% 95%;
-    --card: 224 71% 4%;
-    --card-foreground: 0 0% 95%;
-    --popover: 224 71% 4%;
-    --popover-foreground: 0 0% 95%;
-    --primary: 142 80% 52%;
-    --primary-foreground: 355.7 100% 97.3%;
-    --secondary: 240 45% 31%;
-    --secondary-foreground: 0 0% 95%;
-    --muted: 0 0% 15%;
-    --muted-foreground: 240 5% 64.9%;
-    --accent: 48 100% 67%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 95%;
-    --border: 240 3.7% 15.9%;
-    --input: 240 3.7% 15.9%;
-    --ring: 142 80% 52%;
   }
 
   * {
@@ -60,101 +38,38 @@
     font-family: 'Rubik', system-ui, -apple-system, sans-serif;
   }
 
-  /* Update dashboard card styles */
-  .dashboard-card {
-    @apply bg-card rounded-xl shadow-lg border border-border/50 hover:shadow-xl transition-all duration-300;
+  /* Glass card styles */
+  .glass-card {
+    @apply bg-white/80 backdrop-blur-md border border-white/20 shadow-lg;
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
   }
 
-  .dashboard-card-header {
-    @apply border-b border-border/50 pb-4 mb-4;
+  /* Card hover effects */
+  .card-hover {
+    @apply transition-all duration-300 hover:shadow-xl hover:bg-white/90;
   }
 
-  .dashboard-card-title {
-    @apply text-xl font-semibold text-foreground;
+  /* Form styles */
+  .form-input {
+    @apply bg-white/90 border border-border/50 focus:border-primary focus:ring-primary;
   }
 
-  .dashboard-card-value {
-    @apply text-3xl font-bold;
+  /* Text hierarchy */
+  .text-title {
+    @apply text-2xl font-semibold tracking-tight;
   }
 
-  /* Success, warning, danger colors */
-  .text-success {
-    @apply text-dashboard-blue;
+  .text-subtitle {
+    @apply text-lg text-muted-foreground;
   }
 
-  .text-warning {
-    @apply text-dashboard-amber;
+  /* Glassmorphism effects */
+  .glass-effect {
+    @apply backdrop-blur-md bg-white/80 border border-white/20;
   }
 
-  .text-danger {
-    @apply text-dashboard-red;
+  /* Animation utilities */
+  .transition-smooth {
+    @apply transition-all duration-300 ease-in-out;
   }
-
-  .bg-success {
-    @apply bg-dashboard-blue;
-  }
-
-  .bg-warning {
-    @apply bg-dashboard-amber;
-  }
-
-  .bg-danger {
-    @apply bg-dashboard-red;
-  }
-
-  /* RTL support for Arabic */
-  [dir="rtl"] {
-    text-align: right;
-  }
-  
-  [dir="rtl"] .recharts-wrapper {
-    direction: ltr;
-  }
-  
-  /* Form elements should be LTR for numbers */
-  [dir="rtl"] input[type="number"] {
-    direction: ltr;
-  }
-}
-
-/* Dashboard card styles */
-.dashboard-card {
-  @apply bg-white rounded-lg shadow-sm border border-gray-100 p-6 hover:shadow-md transition-shadow duration-200;
-}
-
-.dashboard-card-header {
-  @apply border-b border-gray-100 pb-4 mb-4;
-}
-
-.dashboard-card-title {
-  @apply text-lg font-semibold text-gray-900;
-}
-
-.dashboard-card-value {
-  @apply text-3xl font-bold;
-}
-
-/* Success, warning, danger colors */
-.text-success {
-  @apply text-dashboard-blue;
-}
-
-.text-warning {
-  @apply text-dashboard-amber;
-}
-
-.text-danger {
-  @apply text-dashboard-red;
-}
-
-.bg-success {
-  @apply bg-dashboard-blue;
-}
-
-.bg-warning {
-  @apply bg-dashboard-amber;
-}
-
-.bg-danger {
-  @apply bg-dashboard-red;
 }
