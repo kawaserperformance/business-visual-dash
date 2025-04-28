@@ -41,7 +41,7 @@ export default function Marketing() {
           <OverviewCard
             title="تكلفة الإعلانات"
             value={results.totalAdvertisingCost}
-            type="info"
+            type="default"
           />
           <OverviewCard
             title="نسبة التسويق من المبيعات"

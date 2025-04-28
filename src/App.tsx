@@ -10,6 +10,7 @@ import GuidedInput from "./pages/GuidedInput";
 import BreakEven from "./pages/BreakEven";
 import Costs from "./pages/Costs";
 import Settings from "./pages/Settings";
+import Marketing from "./pages/Marketing";
 
 const queryClient = new QueryClient();
 
