@@ -24,6 +24,7 @@ const App = () => (
           <Route path="/guided-input" element={<GuidedInput />} />
           <Route path="/break-even" element={<BreakEven />} />
           <Route path="/costs" element={<Costs />} />
+          <Route path="/marketing" element={<Marketing />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
