@@ -76,17 +76,20 @@ export default function GuidedInput() {
         }));
       } else {
         // Handle other nested objects if needed in the future
-        // Create a type-safe way to handle the parent object
-        const parentObj = prev[parent as keyof typeof prev];
-        if (parentObj && typeof parentObj === 'object') {
-          setParams(prev => ({
-            ...prev,
-            [parent]: {
-              ...parentObj,
-              [child]: parseFloat(value) || 0
-            }
-          }));
-        }
+        setParams(prev => {
+          // Create a type-safe way to handle the parent object
+          const parentObj = prev[parent as keyof typeof prev];
+          if (parentObj && typeof parentObj === 'object') {
+            return {
+              ...prev,
+              [parent]: {
+                ...parentObj,
+                [child]: parseFloat(value) || 0
+              }
+            };
+          }
+          return prev;
+        });
       }
     } else {
       setParams({
