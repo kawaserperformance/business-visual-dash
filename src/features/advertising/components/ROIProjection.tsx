@@ -14,18 +14,18 @@ export const ROIProjection: React.FC = () => {
       <CardContent>
         <ChartContainer 
           config={{
-            sales: { color: '#0088FE', label: 'المبيعات المتوقعة' },
+            sales: { color: '#8B5CF6', label: 'المبيعات المتوقعة' },
             budget: { color: '#00C49F', label: 'الميزانية' }
           }}
           className="h-80"
         >
           <LineChart data={getProjectionData()}>
             <CartesianGrid strokeDasharray="3 3" />
-            <XAxis dataKey="budget" tickFormatter={(value) => `${(value/1000)}k`} />
-            <YAxis tickFormatter={(value) => `${(value/1000000).toFixed(1)}M`} />
+            <XAxis dataKey="budget" tickFormatter={(value: number) => `${(value/1000)}k`} />
+            <YAxis tickFormatter={(value: number) => `${(value/1000000).toFixed(1)}M`} />
             <ChartTooltip formatter={(value: number) => value.toFixed(2)} />
             <Legend />
-            <Line type="monotone" dataKey="sales" stroke="#0088FE" name="المبيعات المتوقعة" />
+            <Line type="monotone" dataKey="sales" stroke="#8B5CF6" name="المبيعات المتوقعة" />
             <Line type="monotone" dataKey="budget" stroke="#00C49F" name="الميزانية" />
           </LineChart>
         </ChartContainer>

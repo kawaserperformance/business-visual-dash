@@ -54,6 +54,7 @@ import {
 } from "lucide-react";
 import { InsightsRecommendations } from "@/features/advertising/components/InsightsRecommendations";
 import { exportToPDF } from "@/features/advertising/utils/pdfExport";
+import { ROIProjection } from "@/features/advertising/components/ROIProjection";
 
 // Types for the budget allocation tool
 interface Platform {
@@ -801,4 +802,3 @@ export default function AdBudgetAllocation() {
               <Calculator className="h-4 w-4" />
               <span>الميزانية والتوزيع</span>
             </TabsTrigger>
-            <TabsTrigger value="funnel" className="flex gap-2 items
