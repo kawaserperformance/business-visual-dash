@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -46,8 +45,15 @@ import {
   Upload,
   Calculator,
   Layers,
-  Share2
+  Share2,
+  FilePdf,
+  Languages,
+  Info,
+  HelpCircle,
+  BookOpen
 } from "lucide-react";
+import { InsightsRecommendations } from "@/features/advertising/components/InsightsRecommendations";
+import { exportToPDF } from "@/features/advertising/utils/pdfExport";
 
 // Types for the budget allocation tool
 interface Platform {
@@ -71,6 +77,21 @@ interface BudgetPlan {
   platforms: Platform[];
   createdAt: Date;
   generalStrategy: string[];
+}
+
+interface BudgetRowWithPlatform {
+  id: string;
+  objective: string;
+  budget: number;
+  percentage: number;
+  costPerResult: number;
+  results: number;
+  cpm: number;
+  impressions: number;
+  isActive: boolean;
+  platform: string;
+  platformName: string;
+  funnelStage: string;
 }
 
 const defaultFunnelDistribution = {
@@ -197,7 +218,15 @@ const generalStrategyTemplate = [
   "راجع أداء الإعلانات بشكل منتظم وأوقف الإعلانات ذات الأداء الضعيف",
 ];
 
-const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#A569BD', '#45B39D', '#F4D03F', '#EC7063'];
+const COLORS = ['#8B5CF6', '#00C49F', '#FFBB28', '#FF8042', '#A569BD', '#45B39D', '#F4D03F', '#EC7063'];
+
+// Sample marketing images
+const marketingImages = [
+  "/ad_performance.jpg",
+  "/digital_marketing.jpg",
+  "/social_media_platforms.jpg",
+  "/funnel_stages.jpg"
+];
 
 export default function AdBudgetAllocation() {
   const [totalBudget, setTotalBudget] = useState<number>(10000);
@@ -531,10 +560,99 @@ export default function AdBudgetAllocation() {
     }
   };
 
-  // Export plan as PDF (mock function)
-  const exportPDF = () => {
-    toast.success("سيتم تنزيل الخطة كملف PDF قريبًا.");
-    // In a real implementation, this would generate and download a PDF
+  // Export plan as PDF with language selection
+  const exportPDF = (language: "ar" | "en" = "ar") => {
+    if (totalPercentage !== 100) {
+      toast.error("يرجى التأكد من أن مجموع النسب يساوي 100% قبل التصدير.");
+      return;
+    }
+
+    // Convert budget rows to BudgetRow type
+    const budgetRows = budgetPlan.platforms
+      .filter(p => p.isSelected)
+      .flatMap(platform => {
+        const rows: BudgetRowWithPlatform[] = [];
+        
+        // TOFU
+        rows.push({
+          id: `${platform.id}-tofu`,
+          objective: platform.funnelStages.tofu.objective,
+          budget: platform.funnelStages.tofu.budget,
+          percentage: platform.funnelStages.tofu.percentage,
+          costPerResult: platform.funnelStages.tofu.budget / 100, // Example calculation
+          results: platform.funnelStages.tofu.budget / 10, // Example calculation
+          cpm: 5, // Example value
+          impressions: platform.funnelStages.tofu.budget * 200, // Example calculation
+          isActive: true,
+          platform: platform.id,
+          platformName: platform.name,
+          funnelStage: "tofu"
+        });
+        
+        // MOFU
+        rows.push({
+          id: `${platform.id}-mofu`,
+          objective: platform.funnelStages.mofu.objective,
+          budget: platform.funnelStages.mofu.budget,
+          percentage: platform.funnelStages.mofu.percentage,
+          costPerResult: platform.funnelStages.mofu.budget / 80, // Example calculation
+          results: platform.funnelStages.mofu.budget / 15, // Example calculation
+          cpm: 7, // Example value
+          impressions: platform.funnelStages.mofu.budget * 150, // Example calculation
+          isActive: true,
+          platform: platform.id,
+          platformName: platform.name,
+          funnelStage: "mofu"
+        });
+        
+        // BOFU
+        rows.push({
+          id: `${platform.id}-bofu`,
+          objective: platform.funnelStages.bofu.objective,
+          budget: platform.funnelStages.bofu.budget,
+          percentage: platform.funnelStages.bofu.percentage,
+          costPerResult: platform.funnelStages.bofu.budget / 50, // Example calculation
+          results: platform.funnelStages.bofu.budget / 25, // Example calculation
+          cpm: 10, // Example value
+          impressions: platform.funnelStages.bofu.budget * 100, // Example calculation
+          isActive: true,
+          platform: platform.id,
+          platformName: platform.name,
+          funnelStage: "bofu"
+        });
+        
+        return rows;
+      });
+    
+    // Calculate result metrics based on budget allocation
+    const totalBudget = budgetPlan.totalBudget;
+    const totalResults = budgetRows.reduce((sum, row) => sum + row.results, 0);
+    const conversionRate = 0.03; // 3% example conversion rate
+    
+    const resultMetrics = {
+      expectedSales: Math.round(totalResults * conversionRate),
+      openDeals: Math.round(totalResults * conversionRate * 1.5),
+      sql: Math.round(totalResults * 0.05),
+      mql: Math.round(totalResults * 0.15),
+      spendingPercentage: 100,
+      conversionValue: Math.round(totalBudget / (totalResults * conversionRate)),
+      sqlConversion: 0.15,
+      mqlConversion: 0.25
+    };
+    
+    // Generate insights
+    const insights = budgetPlan.generalStrategy.slice(0, 5); // Use some of the general strategies as insights
+    
+    // Create scenario object
+    const scenario = {
+      name: budgetPlan.name,
+      budget: budgetPlan.totalBudget,
+      rows: budgetRows
+    };
+    
+    // Export to PDF in selected language
+    exportToPDF(scenario, budgetRows, resultMetrics, insights, language);
+    toast.success(language === "ar" ? "تم تصدير خطة الميزانية بنجاح كملف PDF" : "Budget plan exported successfully as PDF");
   };
 
   // Reset the plan
@@ -617,7 +735,44 @@ export default function AdBudgetAllocation() {
   return (
     <DashboardLayout>
       <div dir="rtl" className="space-y-6">
-        <h2 className="text-3xl font-bold tracking-tight">أداة توزيع ميزانية الإعلانات واستراتيجية التسويق</h2>
+        <div className="space-y-2">
+          <h2 className="text-3xl font-bold tracking-tight bg-gradient-to-r from-primary to-purple-600 bg-clip-text text-transparent">أداة توزيع ميزانية الإعلانات واستراتيجية التسويق</h2>
+          <p className="text-muted-foreground">قم بتوزيع ميزانيتك الإعلانية على مختلف المنصات وتحليل التأثير المتوقع في كل مرحلة من مراحل المسار التسويقي</p>
+        </div>
+        
+        {/* Hero section with image */}
+        <div className="relative overflow-hidden rounded-lg bg-gradient-to-r from-blue-500/20 to-purple-500/20 border border-border/50">
+          <div className="grid md:grid-cols-2 items-center">
+            <div className="space-y-4 p-6">
+              <h3 className="text-xl font-medium">خطة تسويقية ذكية لزيادة العائد على الاستثمار</h3>
+              <p className="text-muted-foreground">
+                وزع ميزانيتك بذكاء على المنصات الرقمية المختلفة واحصل على توصيات مخصصة
+                لتحسين حملاتك وزيادة معدل التحويل في كل مرحلة من مراحل المسار التسويقي.
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <div className="flex items-center text-sm">
+                  <CheckCircle className="h-4 w-4 ml-1 text-primary" />
+                  <span>توزيع ذكي للميزانية</span>
+                </div>
+                <div className="flex items-center text-sm">
+                  <CheckCircle className="h-4 w-4 ml-1 text-primary" />
+                  <span>استراتيجيات مخصصة</span>
+                </div>
+                <div className="flex items-center text-sm">
+                  <CheckCircle className="h-4 w-4 ml-1 text-primary" />
+                  <span>تحليل الأداء</span>
+                </div>
+              </div>
+            </div>
+            <div className="p-6 hidden md:block">
+              <img 
+                src="/digital_marketing.jpg" 
+                alt="التسويق الرقمي" 
+                className="rounded-lg shadow-lg max-h-64 object-cover mx-auto"
+              />
+            </div>
+          </div>
+        </div>
 
         <div className="flex flex-wrap gap-4 justify-between items-center">
           <div className="space-x-2 rtl:space-x-reverse">
@@ -625,11 +780,15 @@ export default function AdBudgetAllocation() {
               <Save size={16} />
               حفظ الخطة
             </Button>
-            <Button onClick={exportPDF} variant="outline" className="gap-2">
-              <Download size={16} />
-              تصدير PDF
+            <Button onClick={() => exportPDF("ar")} variant="outline" className="gap-2">
+              <FilePdf size={16} />
+              تصدير PDF (عربي)
             </Button>
-            <Button onClick={resetPlan} variant="outline" className="gap-2">
+            <Button onClick={() => exportPDF("en")} variant="outline" className="gap-2">
+              <Languages size={16} />
+              تصدير PDF (إنجليزي)
+            </Button>
+            <Button onClick={resetPlan} variant="outline" className="gap-2 border-red-200 hover:border-red-300">
               <Calculator size={16} />
               إعادة تعيين
             </Button>
@@ -638,489 +797,8 @@ export default function AdBudgetAllocation() {
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
           <TabsList className="grid w-full max-w-lg grid-cols-3">
-            <TabsTrigger value="budget">الميزانية والتوزيع</TabsTrigger>
-            <TabsTrigger value="funnel">مراحل المسار التسويقي</TabsTrigger>
-            <TabsTrigger value="strategy">الاستراتيجية</TabsTrigger>
-          </TabsList>
-          
-          {/* Budget Allocation Tab */}
-          <TabsContent value="budget" className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {/* Budget Input */}
-              <Card className="md:col-span-1">
-                <CardHeader>
-                  <CardTitle>الميزانية الإجمالية</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="total-budget">الميزانية الإجمالية:</Label>
-                    <Input
-                      id="total-budget"
-                      type="number"
-                      value={totalBudget}
-                      onChange={(e) => setTotalBudget(Number(e.target.value))}
-                      className="text-left rtl:text-right"
-                      min={0}
-                    />
-                  </div>
-
-                  <Alert className={totalPercentage === 100 ? "bg-green-50 border-green-200" : "bg-amber-50 border-amber-200"}>
-                    <AlertTitle className="flex items-center gap-2">
-                      {totalPercentage === 100 ? "✅ التوزيع مكتمل" : "⚠️ التوزيع غير مكتمل"}
-                    </AlertTitle>
-                    <AlertDescription>
-                      المجموع الحالي: {totalPercentage}% {totalPercentage === 100 ? "" : `(المتبقي: ${100 - totalPercentage}%)`}
-                    </AlertDescription>
-                  </Alert>
-
-                  {validationError && (
-                    <Alert variant="destructive">
-                      <AlertTitle>خطأ في التوزيع</AlertTitle>
-                      <AlertDescription>{validationError}</AlertDescription>
-                    </Alert>
-                  )}
-
-                  <Button 
-                    onClick={autoDistribute} 
-                    disabled={totalPercentage >= 100}
-                    className="w-full"
-                  >
-                    توزيع النسب المتبقية تلقائيًا
-                  </Button>
-                </CardContent>
-              </Card>
-
-              {/* Platform Selection */}
-              <Card className="md:col-span-2">
-                <CardHeader>
-                  <CardTitle>اختيار المنصات وتوزيع الميزانية</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-4">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                      {budgetPlan.platforms.map((platform) => (
-                        <div key={platform.id} className="border rounded-lg p-3 space-y-2">
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-2">
-                              <Checkbox
-                                id={`platform-${platform.id}`}
-                                checked={platform.isSelected}
-                                onCheckedChange={() => handlePlatformSelection(platform.id)}
-                              />
-                              <Label
-                                htmlFor={`platform-${platform.id}`}
-                                className={platform.isSelected ? "font-medium" : "text-muted-foreground"}
-                              >
-                                {platform.name}
-                              </Label>
-                            </div>
-                          </div>
-                          
-                          {platform.isSelected && (
-                            <div className="space-y-2 pt-2">
-                              <div className="flex items-center justify-between gap-2">
-                                <Label htmlFor={`percentage-${platform.id}`} className="text-sm">
-                                  النسبة:
-                                </Label>
-                                <Input
-                                  id={`percentage-${platform.id}`}
-                                  type="number"
-                                  value={platform.percentage}
-                                  onChange={(e) => handlePercentageChange(platform.id, Number(e.target.value))}
-                                  className="max-w-20 text-left rtl:text-right"
-                                  min={0}
-                                  max={100}
-                                />
-                                <span className="text-sm">%</span>
-                              </div>
-                              <div className="text-sm text-muted-foreground">
-                                الميزانية: {platform.budget.toLocaleString()}
-                              </div>
-                            </div>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-
-            {/* Budget Distribution Visualization */}
-            {budgetPlan.platforms.some((p) => p.isSelected && p.percentage > 0) && (
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <PieChartIcon size={20} />
-                    توزيع الميزانية بين المنصات
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="h-80">
-                    <ChartContainer
-                      config={{
-                        platforms: { color: "#0088FE" },
-                      }}
-                      className="h-full"
-                    >
-                      <PieChart>
-                        <Pie
-                          data={getPlatformChartData()}
-                          dataKey="value"
-                          nameKey="name"
-                          cx="50%"
-                          cy="50%"
-                          outerRadius={120}
-                          label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
-                        >
-                          {getPlatformChartData().map((entry, index) => (
-                            <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                          ))}
-                        </Pie>
-                        <ChartTooltip formatter={(value) => value.toLocaleString()} />
-                        <Legend layout="vertical" verticalAlign="middle" align="right" />
-                      </PieChart>
-                    </ChartContainer>
-                  </div>
-                </CardContent>
-              </Card>
-            )}
-          </TabsContent>
-          
-          {/* Funnel Breakdown Tab */}
-          <TabsContent value="funnel" className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle>توزيع مراحل المسار التسويقي</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-8">
-                    {budgetPlan.platforms
-                      .filter((platform) => platform.isSelected && platform.percentage > 0)
-                      .map((platform) => (
-                        <div key={platform.id} className="space-y-4">
-                          <h3 className="text-lg font-medium">{platform.name}</h3>
-                          <div className="space-y-4">
-                            {/* TOFU */}
-                            <div className="space-y-2">
-                              <div className="flex justify-between items-center">
-                                <Label className="flex items-center gap-2">
-                                  <div className="w-3 h-3 rounded-full bg-blue-500"></div>
-                                  مرحلة الوعي (TOFU)
-                                </Label>
-                                <div className="flex items-center gap-2">
-                                  <Input
-                                    type="number"
-                                    value={platform.funnelStages.tofu.percentage}
-                                    onChange={(e) =>
-                                      handleFunnelPercentageChange(
-                                        platform.id,
-                                        "tofu",
-                                        Number(e.target.value)
-                                      )
-                                    }
-                                    className="max-w-16 text-left rtl:text-right"
-                                    min={0}
-                                    max={100}
-                                  />
-                                  <span>%</span>
-                                </div>
-                              </div>
-                              <div className="text-sm">
-                                الميزانية: {platform.funnelStages.tofu.budget.toLocaleString()}
-                              </div>
-                              <div className="text-sm text-muted-foreground">
-                                الهدف: {platform.funnelStages.tofu.objective}
-                              </div>
-                            </div>
-
-                            {/* MOFU */}
-                            <div className="space-y-2">
-                              <div className="flex justify-between items-center">
-                                <Label className="flex items-center gap-2">
-                                  <div className="w-3 h-3 rounded-full bg-green-500"></div>
-                                  مرحلة الاهتمام (MOFU)
-                                </Label>
-                                <div className="flex items-center gap-2">
-                                  <Input
-                                    type="number"
-                                    value={platform.funnelStages.mofu.percentage}
-                                    onChange={(e) =>
-                                      handleFunnelPercentageChange(
-                                        platform.id,
-                                        "mofu",
-                                        Number(e.target.value)
-                                      )
-                                    }
-                                    className="max-w-16 text-left rtl:text-right"
-                                    min={0}
-                                    max={100}
-                                  />
-                                  <span>%</span>
-                                </div>
-                              </div>
-                              <div className="text-sm">
-                                الميزانية: {platform.funnelStages.mofu.budget.toLocaleString()}
-                              </div>
-                              <div className="text-sm text-muted-foreground">
-                                الهدف: {platform.funnelStages.mofu.objective}
-                              </div>
-                            </div>
-
-                            {/* BOFU */}
-                            <div className="space-y-2">
-                              <div className="flex justify-between items-center">
-                                <Label className="flex items-center gap-2">
-                                  <div className="w-3 h-3 rounded-full bg-orange-500"></div>
-                                  مرحلة التحويل (BOFU)
-                                </Label>
-                                <div className="flex items-center gap-2">
-                                  <Input
-                                    type="number"
-                                    value={platform.funnelStages.bofu.percentage}
-                                    onChange={(e) =>
-                                      handleFunnelPercentageChange(
-                                        platform.id,
-                                        "bofu",
-                                        Number(e.target.value)
-                                      )
-                                    }
-                                    className="max-w-16 text-left rtl:text-right"
-                                    min={0}
-                                    max={100}
-                                  />
-                                  <span>%</span>
-                                </div>
-                              </div>
-                              <div className="text-sm">
-                                الميزانية: {platform.funnelStages.bofu.budget.toLocaleString()}
-                              </div>
-                              <div className="text-sm text-muted-foreground">
-                                الهدف: {platform.funnelStages.bofu.objective}
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-
-                    {!budgetPlan.platforms.some((p) => p.isSelected && p.percentage > 0) && (
-                      <div className="text-center py-10 text-muted-foreground">
-                        يرجى اختيار منصة وتخصيص ميزانية أولاً
-                      </div>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Funnel Visualizations */}
-              {budgetPlan.platforms.some((p) => p.isSelected && p.percentage > 0) && (
-                <div className="space-y-6">
-                  {/* Funnel Stage Distribution */}
-                  <Card>
-                    <CardHeader>
-                      <CardTitle className="flex items-center gap-2">
-                        <Layers size={20} />
-                        توزيع الميزانية حسب مراحل المسار
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="h-80">
-                        <ChartContainer
-                          config={{
-                            TOFU: { color: "#0088FE", label: "الوعي والوصول" },
-                            MOFU: { color: "#00C49F", label: "الاهتمام والتفكير" },
-                            BOFU: { color: "#FFBB28", label: "التحويل والشراء" },
-                          }}
-                          className="h-full"
-                        >
-                          <PieChart>
-                            <Pie
-                              data={getFunnelChartData()}
-                              dataKey="value"
-                              nameKey="name"
-                              cx="50%"
-                              cy="50%"
-                              outerRadius={120}
-                              label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
-                            >
-                              {getFunnelChartData().map((entry, index) => (
-                                <Cell key={`cell-${index}`} fill={COLORS[index]} />
-                              ))}
-                            </Pie>
-                            <ChartTooltip formatter={(value) => value.toLocaleString()} />
-                            <Legend />
-                          </PieChart>
-                        </ChartContainer>
-                      </div>
-                    </CardContent>
-                  </Card>
-
-                  {/* Platform Comparison */}
-                  <Card>
-                    <CardHeader>
-                      <CardTitle className="flex items-center gap-2">
-                        <BarChartIcon size={20} />
-                        مقارنة توزيع المراحل بين المنصات
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="h-80">
-                        <ChartContainer
-                          config={{
-                            TOFU: { color: "#0088FE", label: "الوعي والوصول" },
-                            MOFU: { color: "#00C49F", label: "الاهتمام والتفكير" },
-                            BOFU: { color: "#FFBB28", label: "التحويل والشراء" },
-                          }}
-                          className="h-full"
-                        >
-                          <BarChart data={getPlatformComparisonData()}>
-                            <CartesianGrid strokeDasharray="3 3" />
-                            <XAxis dataKey="name" />
-                            <YAxis />
-                            <Tooltip formatter={(value) => value.toLocaleString()} />
-                            <Legend />
-                            <Bar dataKey="TOFU" name="مرحلة الوعي" fill="#0088FE" />
-                            <Bar dataKey="MOFU" name="مرحلة الاهتمام" fill="#00C49F" />
-                            <Bar dataKey="BOFU" name="مرحلة التحويل" fill="#FFBB28" />
-                          </BarChart>
-                        </ChartContainer>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </div>
-              )}
-            </div>
-          </TabsContent>
-          
-          {/* Strategy Tab */}
-          <TabsContent value="strategy" className="space-y-6">
-            {budgetPlan.platforms.some((p) => p.isSelected && p.percentage > 0) ? (
-              <div className="space-y-6">
-                {/* General Strategy */}
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      <Lightbulb size={20} />
-                      الاستراتيجية العامة
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <ul className="space-y-2 list-disc list-inside">
-                      {budgetPlan.generalStrategy.map((item, index) => (
-                        <li key={index}>{item}</li>
-                      ))}
-                    </ul>
-                  </CardContent>
-                </Card>
-
-                {/* Platform Strategies */}
-                <div className="grid grid-cols-1 gap-6">
-                  <Accordion type="multiple" className="w-full">
-                    {budgetPlan.platforms
-                      .filter((platform) => platform.isSelected && platform.percentage > 0)
-                      .map((platform) => (
-                        <AccordionItem key={platform.id} value={platform.id}>
-                          <AccordionTrigger className="text-lg">
-                            استراتيجية {platform.name}
-                          </AccordionTrigger>
-                          <AccordionContent>
-                            <div className="space-y-4">
-                              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                                <div className="border rounded-lg p-3 bg-blue-50">
-                                  <h4 className="font-medium mb-2">مرحلة الوعي (TOFU)</h4>
-                                  <div className="text-sm mb-1">
-                                    الميزانية: {platform.funnelStages.tofu.budget.toLocaleString()} ({platform.funnelStages.tofu.percentage}%)
-                                  </div>
-                                  <div className="text-sm font-medium">الهدف: {platform.funnelStages.tofu.objective}</div>
-                                </div>
-                                <div className="border rounded-lg p-3 bg-green-50">
-                                  <h4 className="font-medium mb-2">مرحلة الاهتمام (MOFU)</h4>
-                                  <div className="text-sm mb-1">
-                                    الميزانية: {platform.funnelStages.mofu.budget.toLocaleString()} ({platform.funnelStages.mofu.percentage}%)
-                                  </div>
-                                  <div className="text-sm font-medium">الهدف: {platform.funnelStages.mofu.objective}</div>
-                                </div>
-                                <div className="border rounded-lg p-3 bg-orange-50">
-                                  <h4 className="font-medium mb-2">مرحلة التحويل (BOFU)</h4>
-                                  <div className="text-sm mb-1">
-                                    الميزانية: {platform.funnelStages.bofu.budget.toLocaleString()} ({platform.funnelStages.bofu.percentage}%)
-                                  </div>
-                                  <div className="text-sm font-medium">الهدف: {platform.funnelStages.bofu.objective}</div>
-                                </div>
-                              </div>
-                              
-                              <div className="mt-4">
-                                <h4 className="font-medium mb-2">توصيات استراتيجية:</h4>
-                                <ul className="space-y-2 list-disc list-inside">
-                                  {platform.strategy.map((item, index) => (
-                                    <li key={index}>{item}</li>
-                                  ))}
-                                </ul>
-                              </div>
-                            </div>
-                          </AccordionContent>
-                        </AccordionItem>
-                      ))}
-                  </Accordion>
-                </div>
-              </div>
-            ) : (
-              <Card>
-                <CardContent className="py-8">
-                  <div className="text-center space-y-3">
-                    <Lightbulb className="mx-auto h-12 w-12 text-muted-foreground" />
-                    <h3 className="font-medium text-lg">لم يتم توزيع الميزانية بعد</h3>
-                    <p className="text-muted-foreground">
-                      يرجى اختيار المنصات وتخصيص الميزانية أولاً لعرض الاستراتيجية المقترحة
-                    </p>
-                    <Button onClick={() => setActiveTab("budget")} variant="outline">
-                      العودة إلى توزيع الميزانية
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            )}
-          </TabsContent>
-        </Tabs>
-
-        {/* Saved Plans */}
-        {savedPlans.length > 0 && (
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Save size={20} />
-                الخطط المحفوظة
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {savedPlans.map((plan) => (
-                  <div
-                    key={plan.id}
-                    className={`border rounded-lg p-4 cursor-pointer hover:bg-accent/10 transition-colors ${
-                      budgetPlan.id === plan.id ? "border-primary ring-1 ring-primary" : ""
-                    }`}
-                    onClick={() => loadSavedPlan(plan.id)}
-                  >
-                    <h3 className="font-medium">{plan.name}</h3>
-                    <p className="text-sm text-muted-foreground">
-                      الميزانية: {plan.totalBudget.toLocaleString()}
-                    </p>
-                    <p className="text-sm text-muted-foreground">
-                      {plan.platforms.filter((p) => p.isSelected).length} منصات
-                    </p>
-                    <p className="text-xs text-muted-foreground mt-2">
-                      {new Date(plan.createdAt).toLocaleDateString()}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-        )}
-      </div>
-    </DashboardLayout>
-  );
-}
-
+            <TabsTrigger value="budget" className="flex gap-2 items-center">
+              <Calculator className="h-4 w-4" />
+              <span>الميزانية والتوزيع</span>
+            </TabsTrigger>
+            <TabsTrigger value="funnel" className="flex gap-2
