@@ -10,9 +10,9 @@ export interface BudgetRow {
   cpm: number;
   impressions: number;
   isActive: boolean;
-  platform: string;
-  platformName: string;
-  funnelStage: string;
+  platform?: string;
+  platformName?: string;
+  funnelStage?: string;
 }
 
 export interface ResultMetrics {
@@ -32,4 +32,10 @@ export interface BudgetScenario {
   budget: number;
   rows: BudgetRow[];
   createdAt: Date;
+}
+
+export interface Scenario {
+  name: string;
+  budget: number;
+  rows: BudgetRow[];
 }
