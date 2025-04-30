@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { Button } from "@/components/ui/button";
@@ -242,7 +241,7 @@ export default function AdvertisingBudget() {
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <ExpectedResults totalResults={totalResults} />
-          <ROIProjection />
+          <ROIProjection totalBudget={totalBudget} />
         </div>
 
         <InsightsRecommendations
