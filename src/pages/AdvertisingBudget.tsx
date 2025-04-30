@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -23,7 +22,7 @@ import {
 } from "recharts";
 import { ChartContainer, ChartTooltip } from "@/components/ui/chart";
 import { toast } from "@/components/ui/sonner";
-import { Pencil, Save, Compare, ChartPie, Calculator } from "lucide-react";
+import { Pencil, Save, GitCompare, ChartPie, Calculator } from "lucide-react";
 
 interface BudgetRow {
   id: string;
@@ -558,7 +557,7 @@ export default function AdvertisingBudget() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center">
-                <Compare className="ml-2" size={20} />
+                <GitCompare className="ml-2" size={20} />
                 السيناريوهات المحفوظة
               </CardTitle>
             </CardHeader>
