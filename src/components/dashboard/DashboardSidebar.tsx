@@ -18,6 +18,7 @@ export function DashboardSidebar({ open }: DashboardSidebarProps) {
     { icon: ChartPie, label: "تحليل التكاليف", path: "/costs" },
     { icon: ChartBar, label: "تحليل التسويق", path: "/marketing" },
     { icon: Calculator, label: "تخطيط الميزانية", path: "/advertising-budget" },
+    { icon: Megaphone, label: "توزيع ميزانية الإعلان", path: "/ad-budget-allocation" },
     { icon: Settings, label: "الإعدادات", path: "/settings" },
   ];
 
