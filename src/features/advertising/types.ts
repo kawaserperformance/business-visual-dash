@@ -9,9 +9,12 @@ export interface BudgetRow {
   cpm: number;
   impressions: number;
   isActive: boolean;
+  platform?: string;
+  platformName?: string;
+  funnelStage?: string;
 }
 
-export type ResultMetrics = {
+export interface ResultMetrics {
   expectedSales: number;
   openDeals: number;
   sql: number;
@@ -23,6 +26,7 @@ export type ResultMetrics = {
 }
 
 export interface Scenario {
+  id?: string;
   name: string;
   budget: number;
   rows: BudgetRow[];
