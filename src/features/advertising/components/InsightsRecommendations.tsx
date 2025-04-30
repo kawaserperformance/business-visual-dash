@@ -1,7 +1,7 @@
 
 import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Lightbulb, TrendingUp, Target, AlertTriangle, CheckCircle } from "lucide-react";
+import { Lightbulb, TrendingUp, Target, AlertCircle, CheckCircle } from "lucide-react";
 import { BudgetRow, ResultMetrics } from "../types";
 import { getInsights } from "../utils";
 
@@ -25,7 +25,7 @@ export const InsightsRecommendations: React.FC<InsightsRecommendationsProps> = (
 
   const getIconForInsight = (insight: string) => {
     if (insight.includes("منخفض") || insight.includes("خطر")) {
-      return <AlertTriangle className="ml-2 text-amber-500" size={20} />;
+      return <AlertCircle className="ml-2 text-amber-500" size={20} />;
     } else if (insight.includes("جيد") || insight.includes("مقبول")) {
       return <CheckCircle className="ml-2 text-blue-500" size={20} />;
     } else if (insight.includes("استراتيج") || insight.includes("توزيع")) {
