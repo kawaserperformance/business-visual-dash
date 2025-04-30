@@ -23,7 +23,7 @@ export const ROIProjection: React.FC = () => {
             <CartesianGrid strokeDasharray="3 3" />
             <XAxis dataKey="budget" tickFormatter={(value) => `${(value/1000)}k`} />
             <YAxis tickFormatter={(value) => `${(value/1000000).toFixed(1)}M`} />
-            <ChartTooltip />
+            <ChartTooltip formatter={(value: number) => value.toFixed(2)} />
             <Legend />
             <Line type="monotone" dataKey="sales" stroke="#0088FE" name="المبيعات المتوقعة" />
             <Line type="monotone" dataKey="budget" stroke="#00C49F" name="الميزانية" />

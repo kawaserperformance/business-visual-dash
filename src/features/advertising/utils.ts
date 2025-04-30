@@ -1,4 +1,35 @@
-import { BudgetRow, ResultMetrics } from "../types";
+
+import { BudgetRow, ResultMetrics } from "./types";
+
+// For charts
+export const COLORS = ['#8B5CF6', '#00C49F', '#FFBB28', '#FF8042', '#A569BD', '#45B39D', '#F4D03F', '#EC7063'];
+
+// For budget chart data conversion
+export const getBudgetChartData = (budgetRows: BudgetRow[]) => {
+  return budgetRows
+    .filter((row) => row.isActive)
+    .map((row) => ({
+      name: row.objective,
+      value: row.budget,
+    }));
+};
+
+// For ROI projection data
+export const getProjectionData = () => {
+  const data = [];
+  let budget = 5000;
+  
+  for (let i = 0; i < 10; i++) {
+    const sales = budget * (1.5 + Math.random() * 0.5);
+    data.push({
+      budget,
+      sales,
+    });
+    budget += 5000;
+  }
+  
+  return data;
+};
 
 export const getInsights = (budgetRows: BudgetRow[], totalBudget: number, resultMetrics: ResultMetrics): string[] => {
   const insights: string[] = [];
