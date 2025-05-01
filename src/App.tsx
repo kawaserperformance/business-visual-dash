@@ -11,6 +11,8 @@ import BreakEven from "./pages/BreakEven";
 import Costs from "./pages/Costs";
 import Settings from "./pages/Settings";
 import Marketing from "./pages/Marketing";
+import AdBudgetAllocation from "./pages/AdBudgetAllocation";
+import AdvertisingBudget from "./pages/AdvertisingBudget";
 
 const queryClient = new QueryClient();
 
@@ -26,6 +28,8 @@ const App = () => (
           <Route path="/break-even" element={<BreakEven />} />
           <Route path="/costs" element={<Costs />} />
           <Route path="/marketing" element={<Marketing />} />
+          <Route path="/advertising-budget" element={<AdvertisingBudget />} />
+          <Route path="/ad-budget-allocation" element={<AdBudgetAllocation />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
