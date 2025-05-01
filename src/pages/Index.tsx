@@ -48,7 +48,7 @@ export default function Index() {
           <Card className="hover:shadow-md transition-all duration-300 hover:border-primary/50">
             <CardHeader className="pb-2">
               <div className="h-12 w-12 bg-primary/10 rounded-lg flex items-center justify-center">
-                <ChartBarBig className="h-6 w-6 text-primary" />
+                <ChartBar className="h-6 w-6 text-primary" />
               </div>
             </CardHeader>
             <CardContent className="space-y-2">
