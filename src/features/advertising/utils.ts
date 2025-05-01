@@ -1,5 +1,5 @@
 
-import { BudgetRow, ResultMetrics } from "./types";
+import { BudgetRow, ResultMetrics } from "./types/index";
 
 export const COLORS = ['#8B5CF6', '#00C49F', '#FFBB28', '#FF8042', '#A569BD', '#45B39D', '#F4D03F', '#EC7063'];
 

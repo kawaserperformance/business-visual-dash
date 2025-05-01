@@ -13,12 +13,11 @@ export function DashboardSidebar({ open }: DashboardSidebarProps) {
   const location = useLocation();
   
   const menuItems = [
-    { icon: Home, label: "لوحة القيادة", path: "/" },
+    { icon: Home, label: "لوحة القيادة", path: "/dashboard" },
     { icon: ChartBarBig, label: "نقطة التعادل", path: "/break-even" },
     { icon: ChartPie, label: "تحليل التكاليف", path: "/costs" },
     { icon: ChartBar, label: "تحليل التسويق", path: "/marketing" },
-    { icon: Calculator, label: "تخطيط الميزانية", path: "/advertising-budget" },
-    { icon: Megaphone, label: "توزيع ميزانية الإعلان", path: "/ad-budget-allocation" },
+    { icon: Calculator, label: "تخطيط وتوزيع الميزانية", path: "/budget-planner" },
     { icon: Settings, label: "الإعدادات", path: "/settings" },
   ];
 
@@ -31,7 +30,9 @@ export function DashboardSidebar({ open }: DashboardSidebarProps) {
     >
       <div className="flex flex-col h-full">
         <div className="flex items-center justify-center h-16 border-b border-gray-200">
-          <h2 className="text-xl font-bold text-primary">تحليل الأعمال</h2>
+          <Link to="/" className="flex items-center">
+            <h2 className="text-xl font-bold text-primary">تحليل الأعمال</h2>
+          </Link>
         </div>
         <nav className="flex-1 px-2 py-4 space-y-1">
           {menuItems.map((item) => (
@@ -54,8 +55,10 @@ export function DashboardSidebar({ open }: DashboardSidebarProps) {
           ))}
         </nav>
         <div className="p-4 border-t border-gray-200">
-          <Button variant="outline" className="w-full">
-            تسجيل الخروج
+          <Button variant="outline" asChild className="w-full">
+            <Link to="/">
+              العودة للصفحة الرئيسية
+            </Link>
           </Button>
         </div>
       </div>
