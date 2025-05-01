@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
+import { InfoTooltip } from "@/components/ui/info-tooltip";
 import { Calculator, Download, Languages, Save } from "lucide-react";
 import { toast } from "@/components/ui/sonner";
 
@@ -17,6 +18,8 @@ interface BudgetFormProps {
   exportPDF: (language: "ar" | "en") => void;
   simulatedBudget: number;
   setSimulatedBudget: (value: number) => void;
+  planName: string;
+  setPlanName: (value: string) => void;
 }
 
 export const BudgetForm: React.FC<BudgetFormProps> = ({
@@ -27,13 +30,29 @@ export const BudgetForm: React.FC<BudgetFormProps> = ({
   resetPlan,
   exportPDF,
   simulatedBudget,
-  setSimulatedBudget
+  setSimulatedBudget,
+  planName,
+  setPlanName
 }) => {
   return (
     <>
       <div className="space-y-2">
         <h2 className="text-3xl font-bold tracking-tight bg-gradient-to-r from-primary to-purple-600 bg-clip-text text-transparent">أداة توزيع ميزانية الإعلانات واستراتيجية التسويق</h2>
-        <p className="text-muted-foreground">قم بتوزيع ميزانيتك الإعلانية على مختلف المنصات وتحليل التأثير المتوقع في كل مرحلة من مراحل المسار التسويقي</p>
+        <div className="flex items-baseline gap-2">
+          <p className="text-muted-foreground">قم بتوزيع ميزانيتك الإعلانية على مختلف المنصات وتحليل التأثير المتوقع في كل مرحلة من مراحل المسار التسويقي</p>
+          <InfoTooltip content={
+            <div className="space-y-2">
+              <p>هذه الأداة تساعدك على:</p>
+              <ul className="list-disc list-inside">
+                <li>توزيع الميزانية الإعلانية بين المنصات المختلفة</li>
+                <li>تخصيص ميزانية لكل مرحلة من مراحل المسار التسويقي</li>
+                <li>تقدير النتائج المتوقعة من الإنفاق الإعلاني</li>
+                <li>الحصول على توصيات لتحسين أداء حملاتك الإعلانية</li>
+              </ul>
+              <p className="mt-2 font-medium">لمعرفة كيفية استخدام الأداة، يمكنك زيارة <a href="/how-to-use" className="text-primary underline">دليل الاستخدام</a></p>
+            </div>
+          } />
+        </div>
       </div>
       
       <div className="relative overflow-hidden rounded-lg bg-gradient-to-r from-blue-500/20 to-purple-500/20 border border-border/50">
@@ -92,24 +111,42 @@ export const BudgetForm: React.FC<BudgetFormProps> = ({
 
       <Card>
         <CardHeader>
-          <CardTitle>تحديد الميزانية وتوزيعها على المنصات</CardTitle>
+          <CardTitle className="flex items-center gap-2">
+            تحديد الميزانية وتوزيعها على المنصات
+            <InfoTooltip content="حدد الميزانية الإجمالية التي ترغب بتخصيصها للإعلانات، ثم وزعها على المنصات المختلفة" />
+          </CardTitle>
         </CardHeader>
         <CardContent>
           <div className="space-y-6">
-            <div className="space-y-2">
-              <Label htmlFor="totalBudget">الميزانية الإجمالية</Label>
-              <Input
-                id="totalBudget"
-                type="number"
-                min={1000}
-                value={totalBudget}
-                onChange={(e) => setTotalBudget(Number(e.target.value))}
-                className="max-w-xs"
-              />
+            <div className="grid md:grid-cols-2 gap-6">
+              <div className="space-y-2">
+                <Label htmlFor="planName">اسم الخطة</Label>
+                <Input
+                  id="planName"
+                  value={planName}
+                  onChange={(e) => setPlanName(e.target.value)}
+                  placeholder="أدخل اسماً للخطة الإعلانية"
+                  className="max-w-xs"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="totalBudget">الميزانية الإجمالية</Label>
+                <Input
+                  id="totalBudget"
+                  type="number"
+                  min={1000}
+                  value={totalBudget}
+                  onChange={(e) => setTotalBudget(Number(e.target.value))}
+                  className="max-w-xs"
+                />
+              </div>
             </div>
             
             <div className="pt-2">
-              <Label className="text-sm font-medium pb-1 block">محاكاة تأثير تغيير الميزانية:</Label>
+              <div className="flex items-center gap-2">
+                <Label className="text-sm font-medium pb-1 block">محاكاة تأثير تغيير الميزانية:</Label>
+                <InfoTooltip content="استخدم شريط التمرير لمحاكاة تأثير زيادة أو تقليل الميزانية الإجمالية على النتائج المتوقعة" />
+              </div>
               <Slider
                 defaultValue={[totalBudget]}
                 max={500000}

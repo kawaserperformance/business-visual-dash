@@ -13,6 +13,7 @@ import Settings from "./pages/Settings";
 import Marketing from "./pages/Marketing";
 import LandingPage from "./pages/LandingPage";
 import BudgetPlanner from "./pages/BudgetPlanner";
+import HowToUse from "./pages/HowToUse";
 
 const queryClient = new QueryClient();
 
@@ -30,6 +31,7 @@ const App = () => (
           <Route path="/costs" element={<Costs />} />
           <Route path="/marketing" element={<Marketing />} />
           <Route path="/budget-planner" element={<BudgetPlanner />} />
+          <Route path="/how-to-use" element={<HowToUse />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
