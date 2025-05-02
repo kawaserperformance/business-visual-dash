@@ -1,7 +1,8 @@
+
 import React, { useState, useEffect } from "react";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "@/components/ui/sonner";
 import { 
@@ -12,7 +13,8 @@ import {
   Lightbulb, 
   Pencil, 
   Save, 
-  Languages
+  Languages,
+  HelpCircle
 } from "lucide-react";
 
 import { BudgetForm } from "@/features/advertising/components/BudgetForm";
@@ -878,4 +880,266 @@ export default function BudgetPlanner() {
                               checked={platform.isSelected}
                               onChange={() => handlePlatformSelection(platform.id)}
                               disabled={!isEditing}
-                              className="ml-2 h-4 w
+                              className="ml-2 h-4 w-4"
+                            />
+                            <span className="font-medium">{platform.name}</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <label className="text-sm text-muted-foreground ml-2">
+                              النسبة:
+                            </label>
+                            <input
+                              type="number"
+                              min={0}
+                              max={100}
+                              value={platform.percentage}
+                              onChange={(e) => handlePercentageChange(platform.id, Number(e.target.value))}
+                              disabled={!isEditing || !platform.isSelected}
+                              className="w-16 border border-gray-200 rounded px-2 py-1"
+                            />
+                            <span className="text-sm">%</span>
+                          </div>
+                        </div>
+                        
+                        {platform.isSelected && (
+                          <div className="mt-4 border-t pt-3">
+                            <div className="text-sm font-medium mb-2">توزيع المراحل:</div>
+                            <div className="grid grid-cols-3 gap-3">
+                              <div>
+                                <label className="text-sm text-muted-foreground block mb-1">
+                                  الوعي (TOFU):
+                                </label>
+                                <div className="flex items-center">
+                                  <input
+                                    type="number"
+                                    min={0}
+                                    max={100}
+                                    value={platform.funnelStages.tofu.percentage}
+                                    onChange={(e) => handleFunnelPercentageChange(
+                                      platform.id,
+                                      "tofu",
+                                      Number(e.target.value)
+                                    )}
+                                    disabled={!isEditing}
+                                    className="w-14 border border-gray-200 rounded px-2 py-1"
+                                  />
+                                  <span className="text-sm ml-1">%</span>
+                                </div>
+                              </div>
+                              <div>
+                                <label className="text-sm text-muted-foreground block mb-1">
+                                  الاهتمام (MOFU):
+                                </label>
+                                <div className="flex items-center">
+                                  <input
+                                    type="number"
+                                    min={0}
+                                    max={100}
+                                    value={platform.funnelStages.mofu.percentage}
+                                    onChange={(e) => handleFunnelPercentageChange(
+                                      platform.id,
+                                      "mofu",
+                                      Number(e.target.value)
+                                    )}
+                                    disabled={!isEditing}
+                                    className="w-14 border border-gray-200 rounded px-2 py-1"
+                                  />
+                                  <span className="text-sm ml-1">%</span>
+                                </div>
+                              </div>
+                              <div>
+                                <label className="text-sm text-muted-foreground block mb-1">
+                                  التحويل (BOFU):
+                                </label>
+                                <div className="flex items-center">
+                                  <input
+                                    type="number"
+                                    min={0}
+                                    max={100}
+                                    value={platform.funnelStages.bofu.percentage}
+                                    onChange={(e) => handleFunnelPercentageChange(
+                                      platform.id,
+                                      "bofu",
+                                      Number(e.target.value)
+                                    )}
+                                    disabled={!isEditing}
+                                    className="w-14 border border-gray-200 rounded px-2 py-1"
+                                  />
+                                  <span className="text-sm ml-1">%</span>
+                                </div>
+                              </div>
+                            </div>
+                            <div className="text-xs text-muted-foreground mt-2">
+                              المجموع: {(
+                                platform.funnelStages.tofu.percentage +
+                                platform.funnelStages.mofu.percentage +
+                                platform.funnelStages.bofu.percentage
+                              )}% {(
+                                platform.funnelStages.tofu.percentage +
+                                platform.funnelStages.mofu.percentage +
+                                platform.funnelStages.bofu.percentage
+                              ) === 100 ? "✓" : ""}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+          
+          {/* Analysis Tab */}
+          <TabsContent value="analysis">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle>توزيع الميزانية حسب المنصة</CardTitle>
+                </CardHeader>
+                <CardContent className="pt-0">
+                  <ResponsiveContainer width="100%" height={300}>
+                    <PieChart>
+                      <Pie
+                        data={platforms
+                          .filter(p => p.isSelected)
+                          .map(p => ({
+                            name: p.name,
+                            value: (p.percentage / 100) * totalBudget
+                          }))}
+                        dataKey="value"
+                        nameKey="name"
+                        cx="50%"
+                        cy="50%"
+                        outerRadius={80}
+                        fill="#8884d8"
+                        label={({name, percent}) => `${name} ${(percent * 100).toFixed(0)}%`}
+                      >
+                        {platforms.filter(p => p.isSelected).map((entry, index) => (
+                          <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                        ))}
+                      </Pie>
+                      <Tooltip formatter={(value) => value.toLocaleString()} />
+                      <Legend />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </CardContent>
+              </Card>
+              
+              <Card>
+                <CardHeader>
+                  <CardTitle>توزيع الميزانية حسب مراحل المسار التسويقي</CardTitle>
+                </CardHeader>
+                <CardContent className="pt-0">
+                  <ResponsiveContainer width="100%" height={300}>
+                    <PieChart>
+                      <Pie
+                        data={getFunnelStageData()}
+                        dataKey="value"
+                        nameKey="name"
+                        cx="50%"
+                        cy="50%"
+                        outerRadius={80}
+                        fill="#8884d8"
+                        label={({name, percent}) => `${name} ${(percent * 100).toFixed(0)}%`}
+                      >
+                        {getFunnelStageData().map((entry, index) => (
+                          <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                        ))}
+                      </Pie>
+                      <Tooltip formatter={(value) => value.toLocaleString()} />
+                      <Legend />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </CardContent>
+              </Card>
+              
+              <Card className="md:col-span-2">
+                <CardHeader>
+                  <CardTitle>مقارنة توزيع الميزانية بين المنصات والمراحل</CardTitle>
+                </CardHeader>
+                <CardContent className="pt-0">
+                  <ResponsiveContainer width="100%" height={400}>
+                    <BarChart
+                      data={getPlatformComparisonData()}
+                      margin={{
+                        top: 20,
+                        right: 30,
+                        left: 20,
+                        bottom: 5,
+                      }}
+                    >
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis dataKey="name" />
+                      <YAxis />
+                      <Tooltip formatter={(value) => value.toLocaleString()} />
+                      <Legend />
+                      <Bar dataKey="tofu" name="الوعي (TOFU)" stackId="a" fill="#8884d8" />
+                      <Bar dataKey="mofu" name="الاهتمام (MOFU)" stackId="a" fill="#82ca9d" />
+                      <Bar dataKey="bofu" name="التحويل (BOFU)" stackId="a" fill="#ffc658" />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+          
+          {/* Insights Tab */}
+          <TabsContent value="insights">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Lightbulb className="h-5 w-5" />
+                  التوصيات والأفكار لتحسين أداء الحملات
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-6">
+                  <div className="grid md:grid-cols-2 gap-6">
+                    <div className="border rounded-lg p-4 bg-blue-50/30">
+                      <h3 className="text-lg font-medium mb-2">تحليل التوزيع الحالي</h3>
+                      <ul className="list-disc list-inside space-y-1 text-sm">
+                        {getCurrentInsights().map((insight, index) => (
+                          <li key={index} className="mb-2">{insight}</li>
+                        ))}
+                      </ul>
+                    </div>
+                    
+                    <div className="border rounded-lg p-4 bg-green-50/30">
+                      <h3 className="text-lg font-medium mb-2">توصيات لتحسين العائد على الاستثمار</h3>
+                      <ul className="list-disc list-inside space-y-1 text-sm">
+                        <li>زيادة الإنفاق على منصات التواصل الاجتماعي التي تظهر أداءً أفضل من حيث التكلفة لكل نتيجة.</li>
+                        <li>تخصيص ما لا يقل عن 30% من الميزانية لمرحلة الوعي بالعلامة التجارية (TOFU).</li>
+                        <li>إعادة توزيع الميزانية بين المنصات بناءً على أداء كل منصة والجمهور المستهدف.</li>
+                        <li>تخصيص 10-15% من الإنفاق على تجربة استراتيجيات وقنوات جديدة لاكتشاف فرص النمو.</li>
+                      </ul>
+                    </div>
+                  </div>
+                  
+                  <div className="border rounded-lg p-4 bg-purple-50/30">
+                    <h3 className="text-lg font-medium mb-2">اختبارات مقترحة</h3>
+                    <div className="grid md:grid-cols-2 gap-4">
+                      <div>
+                        <h4 className="font-medium text-sm">اختبار A: زيادة ميزانية مرحلة الوعي</h4>
+                        <p className="text-sm text-muted-foreground mt-1">
+                          زيادة ميزانية مرحلة الوعي بنسبة 15% وقياس التأثير على العملاء المؤهلين للتسويق.
+                        </p>
+                      </div>
+                      <div>
+                        <h4 className="font-medium text-sm">اختبار B: تعديل استراتيجية توزيع المنصات</h4>
+                        <p className="text-sm text-muted-foreground mt-1">
+                          إعادة توزيع 20% من ميزانية المنصات الحالية على منصات جديدة وقياس أداء العائد على الاستثمار.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
+      </div>
+    </DashboardLayout>
+  );
+}
+
