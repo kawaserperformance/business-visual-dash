@@ -520,6 +520,7 @@ export default function BudgetPlanner() {
                 budgetData={budgetRows}
                 insights={getInsights()}
                 totalResults={totalResults}
+                totalBudget={totalBudget}
               />
             </Card>
           </TabsContent>
