@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { Card, CardContent } from "@/components/ui/card";
@@ -17,6 +16,7 @@ import { ResultMetrics } from "@/features/advertising/types";
 export default function AdBudgetAllocation() {
   const [totalBudget, setTotalBudget] = useState<number>(10000);
   const [simulatedBudget, setSimulatedBudget] = useState<number>(10000);
+  const [planName, setPlanName] = useState<string>("خطة تسويق جديدة");
   const [budgetPlan, setBudgetPlan] = useState<BudgetPlan>({
     id: "1",
     name: "خطة تسويق جديدة",
@@ -591,6 +591,8 @@ export default function AdBudgetAllocation() {
           exportPDF={exportPDF}
           simulatedBudget={simulatedBudget}
           setSimulatedBudget={setSimulatedBudget}
+          planName={planName}
+          setPlanName={setPlanName}
         />
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
