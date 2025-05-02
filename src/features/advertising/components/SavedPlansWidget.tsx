@@ -7,8 +7,18 @@ import { getAllBudgetPlans, getAllScenarios } from "../services/budgetStorage";
 import { Scenario } from "../types";
 import { BudgetPlan } from "../types/budget-plan";
 
+// Create a unified type that has all required properties
+type SavedPlan = {
+  id: string;
+  name: string;
+  budget?: number;
+  totalBudget?: number;
+  createdAt?: string;
+  platforms?: any;
+};
+
 export function SavedPlansWidget() {
-  const [savedPlans, setSavedPlans] = useState<(BudgetPlan | Scenario)[]>([]);
+  const [savedPlans, setSavedPlans] = useState<SavedPlan[]>([]);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -16,10 +26,28 @@ export function SavedPlansWidget() {
     const budgetPlans = getAllBudgetPlans();
     const scenarios = getAllScenarios();
     
-    const allPlans = [
-      ...(budgetPlans.success && budgetPlans.data ? budgetPlans.data : []),
-      ...(scenarios.success && scenarios.data ? scenarios.data : [])
-    ];
+    // Map the plans to our unified type
+    const formattedBudgetPlans: SavedPlan[] = (budgetPlans.success && budgetPlans.data) 
+      ? budgetPlans.data.map(plan => ({
+          id: plan.id,
+          name: plan.name,
+          budget: plan.totalBudget || 0,
+          createdAt: plan.createdAt || new Date().toISOString()
+        }))
+      : [];
+      
+    const formattedScenarios: SavedPlan[] = (scenarios.success && scenarios.data)
+      ? scenarios.data.map(scenario => ({
+          id: scenario.id,
+          name: scenario.name,
+          budget: scenario.budget || 0,
+          platforms: scenario.platforms,
+          createdAt: scenario.createdAt || new Date().toISOString()
+        }))
+      : [];
+    
+    // Combine and sort plans
+    const allPlans = [...formattedBudgetPlans, ...formattedScenarios];
     
     // Remove duplicates based on ID
     const uniquePlans = allPlans.filter((plan, index, self) => 
@@ -55,7 +83,7 @@ export function SavedPlansWidget() {
             <div key={plan.id} className="border rounded-md p-4 hover:bg-secondary/5 transition-colors">
               <div className="font-medium">{plan.name}</div>
               <div className="text-sm text-muted-foreground mt-1">
-                الميزانية: {plan.budget.toLocaleString()}
+                الميزانية: {(plan.budget || 0).toLocaleString()}
               </div>
               <div className="text-xs text-muted-foreground mt-1">
                 تاريخ الإنشاء: {plan.createdAt ? new Date(plan.createdAt).toLocaleDateString('ar-SA') : 'غير متوفر'}

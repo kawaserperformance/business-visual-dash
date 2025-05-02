@@ -6,9 +6,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/components/ui/use-toast";
 import { BusinessParams } from "@/utils/calculationUtils";
+import { useNavigate } from "react-router-dom";
 
 export default function GuidedInput() {
   const { toast } = useToast();
+  const navigate = useNavigate();
   const [step, setStep] = React.useState(1);
   const [params, setParams] = React.useState<Partial<BusinessParams>>({
     marketingCosts: {
@@ -52,10 +54,29 @@ export default function GuidedInput() {
     if (step < questions.length) {
       setStep(step + 1);
     } else {
+      // Save data to localStorage for persistence between pages
+      const existingData = localStorage.getItem('businessParams');
+      const businessParams = existingData ? JSON.parse(existingData) : {};
+      
+      // Merge new params with existing data
+      const updatedParams = {
+        ...businessParams,
+        ...params
+      };
+      
+      // Save updated params
+      localStorage.setItem('businessParams', JSON.stringify(updatedParams));
+      
       toast({
         title: "تم إدخال البيانات بنجاح",
         description: "يمكنك الآن مشاهدة التحليل في لوحة القيادة",
       });
+      
+      // Navigate to dashboard after successful data submission
+      // Use setTimeout to ensure toast is visible before navigation
+      setTimeout(() => {
+        navigate('/dashboard');
+      }, 1000);
     }
   };
 
