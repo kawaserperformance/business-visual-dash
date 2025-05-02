@@ -1,4 +1,3 @@
-
 import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PieChart, Pie, Cell, Legend } from "recharts";
@@ -7,10 +6,53 @@ import { BudgetRow } from "../types";
 import { getBudgetChartData, COLORS } from "../utils";
 
 interface BudgetDistributionChartProps {
-  budgetRows: BudgetRow[];
+  budgetRows?: BudgetRow[];
+  platforms?: {
+    id: string;
+    name: string;
+    percentage: number;
+    isSelected: boolean;
+    funnelStages: {
+      tofu: { percentage: number };
+      mofu: { percentage: number };
+      bofu: { percentage: number };
+    };
+  }[];
+  handlePlatformPercentageChange?: (platformId: string, value: number) => void;
+  handlePlatformSelection?: (platformId: string) => void;
+  totalPercentage?: number;
+  validationError?: string | null;
 }
 
-export const BudgetDistributionChart: React.FC<BudgetDistributionChartProps> = ({ budgetRows }) => {
+export const BudgetDistributionChart: React.FC<BudgetDistributionChartProps> = ({ 
+  budgetRows = [],
+  platforms,
+  handlePlatformPercentageChange,
+  handlePlatformSelection,
+  totalPercentage,
+  validationError
+}) => {
+  // If platforms are provided, render platform distribution UI
+  if (platforms) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle>توزيع الميزانية على المنصات</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {/* Render platform distribution UI */}
+          <div>
+            {/* Platform UI would go here */}
+            {validationError && (
+              <div className="text-red-500 mt-2">{validationError}</div>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+  
+  // Otherwise render budget row distribution
   return (
     <Card>
       <CardHeader>

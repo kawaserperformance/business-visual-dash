@@ -32,17 +32,17 @@ export function SavedPlansWidget() {
           id: plan.id,
           name: plan.name,
           budget: plan.totalBudget || 0,
-          createdAt: plan.createdAt || new Date().toISOString()
+          createdAt: plan.createdAt instanceof Date ? plan.createdAt.toISOString() : (plan.createdAt || new Date().toISOString())
         }))
       : [];
       
     const formattedScenarios: SavedPlan[] = (scenarios.success && scenarios.data)
       ? scenarios.data.map(scenario => ({
-          id: scenario.id,
+          id: scenario.id || '',
           name: scenario.name,
           budget: scenario.budget || 0,
-          platforms: scenario.platforms,
-          createdAt: scenario.createdAt || new Date().toISOString()
+          platforms: scenario.rows ? scenario.rows.filter(row => row.platform) : [],
+          createdAt: new Date().toISOString()
         }))
       : [];
     
