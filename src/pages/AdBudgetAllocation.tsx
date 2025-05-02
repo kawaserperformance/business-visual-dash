@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -12,6 +13,7 @@ import { StrategiesView } from "@/features/advertising/components/StrategiesView
 import { platformObjectives, platformStrategies, generalStrategyTemplate } from "@/features/advertising/constants";
 import { exportToPDF } from "@/features/advertising/utils/pdfExport";
 import { ResultMetrics } from "@/features/advertising/types";
+import { saveBudgetPlan as saveBudgetPlanToStorage, getAllBudgetPlans, getCurrentPlan, deletePlan } from "@/features/advertising/services/budgetStorage";
 
 export default function AdBudgetAllocation() {
   const [totalBudget, setTotalBudget] = useState<number>(10000);
@@ -134,6 +136,24 @@ export default function AdBudgetAllocation() {
   const [totalPercentage, setTotalPercentage] = useState<number>(0);
   const [validationError, setValidationError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<string>("budget");
+  const navigate = useNavigate();
+
+  // Load saved plans on mount
+  useEffect(() => {
+    const response = getAllBudgetPlans();
+    if (response.success && response.data) {
+      setSavedPlans(response.data);
+    }
+    
+    // Load current plan if exists
+    const currentPlanResponse = getCurrentPlan();
+    if (currentPlanResponse.success && currentPlanResponse.data) {
+      setBudgetPlan(currentPlanResponse.data);
+      setTotalBudget(currentPlanResponse.data.totalBudget);
+      setSimulatedBudget(currentPlanResponse.data.totalBudget);
+      setPlanName(currentPlanResponse.data.name);
+    }
+  }, []);
 
   // Calculate total percentage and budget distribution
   useEffect(() => {
@@ -321,20 +341,50 @@ export default function AdBudgetAllocation() {
       return;
     }
 
-    const planName = prompt("أدخل اسمًا لخطة الميزانية:", budgetPlan.name);
-    
-    if (!planName) return; // User canceled
-    
-    const newPlan = {
+    const updatedBudgetPlan: BudgetPlan = {
       ...budgetPlan,
-      id: Date.now().toString(),
+      id: budgetPlan.id || Date.now().toString(),
       name: planName,
+      totalBudget: totalBudget,
       createdAt: new Date(),
     };
     
-    setSavedPlans((prev) => [...prev, newPlan]);
-    setBudgetPlan(newPlan);
-    toast.success("تم حفظ خطة الميزانية بنجاح.");
+    const response = saveBudgetPlanToStorage(updatedBudgetPlan);
+    
+    if (response.success) {
+      setBudgetPlan(updatedBudgetPlan);
+      
+      // Update saved plans list
+      const plansResponse = getAllBudgetPlans();
+      if (plansResponse.success && plansResponse.data) {
+        setSavedPlans(plansResponse.data);
+      }
+      
+      toast.success(`تم حفظ خطة "${planName}" بنجاح.`);
+    } else {
+      toast.error(response.error || "حدث خطأ أثناء حفظ الخطة. يرجى المحاولة مرة أخرى.");
+    }
+  };
+
+  // Reset the plan
+  const resetPlan = () => {
+    if (window.confirm("هل أنت متأكد من رغبتك في إعادة تعيين الخطة؟")) {
+      setBudgetPlan({
+        ...budgetPlan,
+        platforms: budgetPlan.platforms.map((platform) => ({
+          ...platform,
+          isSelected: false,
+          percentage: 0,
+          budget: 0,
+          funnelStages: {
+            tofu: { ...platform.funnelStages.tofu, budget: 0 },
+            mofu: { ...platform.funnelStages.mofu, budget: 0 },
+            bofu: { ...platform.funnelStages.bofu, budget: 0 },
+          },
+        })),
+      });
+      toast.success("تم إعادة تعيين الخطة.");
+    }
   };
 
   // Export plan as PDF with language selection
@@ -417,27 +467,6 @@ export default function AdBudgetAllocation() {
     // Export to PDF in selected language
     exportToPDF(scenario, budgetRows, resultMetrics, insights, language);
     toast.success(language === "ar" ? "تم تصدير خطة الميزانية بنجاح كملف PDF" : "Budget plan exported successfully as PDF");
-  };
-
-  // Reset the plan
-  const resetPlan = () => {
-    if (window.confirm("هل أنت متأكد من رغبتك في إعادة تعيين الخطة؟")) {
-      setBudgetPlan({
-        ...budgetPlan,
-        platforms: budgetPlan.platforms.map((platform) => ({
-          ...platform,
-          isSelected: false,
-          percentage: 0,
-          budget: 0,
-          funnelStages: {
-            tofu: { ...platform.funnelStages.tofu, budget: 0 },
-            mofu: { ...platform.funnelStages.mofu, budget: 0 },
-            bofu: { ...platform.funnelStages.bofu, budget: 0 },
-          },
-        })),
-      });
-      toast.success("تم إعادة تعيين الخطة.");
-    }
   };
 
   // Prepare data for the platform budget chart
@@ -593,6 +622,7 @@ export default function AdBudgetAllocation() {
           setSimulatedBudget={setSimulatedBudget}
           planName={planName}
           setPlanName={setPlanName}
+          scenarios={savedPlans}
         />
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">

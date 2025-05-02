@@ -1,5 +1,5 @@
 
-import React from "react";
+import React, { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -7,6 +7,7 @@ import { GitCompare, Save, Trash2 } from "lucide-react";
 import { Scenario } from "../types";
 import { toast } from "@/components/ui/sonner";
 import { InfoTooltip } from "@/components/ui/info-tooltip";
+import { useNavigate } from "react-router-dom";
 
 interface BudgetScenariosProps {
   scenarios: Scenario[];
@@ -27,6 +28,9 @@ export const BudgetScenarios: React.FC<BudgetScenariosProps> = ({
   planName,
   setPlanName
 }) => {
+  const [showSaveDialog, setShowSaveDialog] = useState(false);
+  const navigate = useNavigate();
+
   const handleSave = () => {
     if (!planName.trim()) {
       toast.error("الرجاء إدخال اسم للخطة");
@@ -39,6 +43,25 @@ export const BudgetScenarios: React.FC<BudgetScenariosProps> = ({
     }
     
     saveCurrentScenario(planName);
+  };
+  
+  const handleSaveAndReturn = () => {
+    if (!planName.trim()) {
+      toast.error("الرجاء إدخال اسم للخطة");
+      return;
+    }
+    
+    if (scenarios.some(s => s.name === planName && s.name !== currentScenario)) {
+      toast.error("يوجد خطة بنفس الاسم بالفعل، الرجاء اختيار اسم آخر");
+      return;
+    }
+    
+    saveCurrentScenario(planName);
+    toast.success("تم حفظ السيناريو بنجاح، جاري العودة للوحة التحكم...");
+    
+    setTimeout(() => {
+      navigate("/marketing");
+    }, 1500);
   };
   
   return (
@@ -64,6 +87,15 @@ export const BudgetScenarios: React.FC<BudgetScenariosProps> = ({
           >
             <Save className="h-4 w-4" />
             حفظ
+          </Button>
+          <Button 
+            size="sm" 
+            variant="default" 
+            onClick={handleSaveAndReturn} 
+            className="gap-1"
+          >
+            <Save className="h-4 w-4" />
+            حفظ والعودة
           </Button>
         </div>
       </CardHeader>

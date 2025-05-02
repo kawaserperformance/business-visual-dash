@@ -6,6 +6,9 @@ import { MarketingCostsChart } from "@/components/dashboard/MarketingCostsChart"
 import { RecommendationsCard } from "@/components/dashboard/RecommendationsCard";
 import { OverviewCard } from "@/components/dashboard/OverviewCard";
 import { generateMarketingCostData, calculateBusinessMetrics, BusinessParams } from "@/utils/calculationUtils";
+import { SavedPlansWidget } from "@/features/advertising/components/SavedPlansWidget";
+import { Button } from "@/components/ui/button";
+import { useNavigate } from "react-router-dom";
 
 export default function Marketing() {
   const [businessParams] = React.useState<BusinessParams>({
@@ -23,13 +26,24 @@ export default function Marketing() {
     },
   });
 
+  const navigate = useNavigate();
   const results = calculateBusinessMetrics(businessParams);
   const marketingCostData = generateMarketingCostData(businessParams, results);
 
   return (
     <DashboardLayout>
       <div dir="rtl" className="space-y-6">
-        <h2 className="text-3xl font-bold tracking-tight">تحليل التسويق</h2>
+        <div className="flex justify-between items-center">
+          <h2 className="text-3xl font-bold tracking-tight">تحليل التسويق</h2>
+          <div className="space-x-2 rtl:space-x-reverse">
+            <Button onClick={() => navigate("/ad-budget-allocation")} variant="outline">
+              تخطيط ميزانية الإعلانات
+            </Button>
+            <Button onClick={() => navigate("/budget-planner")} variant="default">
+              التخطيط التفصيلي للميزانية
+            </Button>
+          </div>
+        </div>
         
         {/* Marketing metrics overview */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -57,12 +71,12 @@ export default function Marketing() {
           />
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Marketing Costs Chart */}
           <MarketingCostsChart data={marketingCostData} />
           
           {/* Marketing Analysis Card */}
-          <Card>
+          <Card className="lg:col-span-1">
             <CardHeader>
               <CardTitle>تحليل الأداء التسويقي</CardTitle>
             </CardHeader>
@@ -104,6 +118,9 @@ export default function Marketing() {
               </div>
             </CardContent>
           </Card>
+          
+          {/* Saved Plans Widget */}
+          <SavedPlansWidget />
         </div>
 
         {/* Recommendations */}

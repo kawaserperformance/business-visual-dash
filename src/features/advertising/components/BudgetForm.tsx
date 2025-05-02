@@ -1,5 +1,5 @@
 
-import React from "react";
+import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -8,6 +8,8 @@ import { Slider } from "@/components/ui/slider";
 import { InfoTooltip } from "@/components/ui/info-tooltip";
 import { Calculator, Download, Languages, Save } from "lucide-react";
 import { toast } from "@/components/ui/sonner";
+import { SavePlanDialog } from "./SavePlanDialog";
+import { useNavigate } from "react-router-dom";
 
 interface BudgetFormProps {
   totalBudget: number;
@@ -20,6 +22,7 @@ interface BudgetFormProps {
   setSimulatedBudget: (value: number) => void;
   planName: string;
   setPlanName: (value: string) => void;
+  scenarios?: any[];
 }
 
 export const BudgetForm: React.FC<BudgetFormProps> = ({
@@ -32,8 +35,29 @@ export const BudgetForm: React.FC<BudgetFormProps> = ({
   simulatedBudget,
   setSimulatedBudget,
   planName,
-  setPlanName
+  setPlanName,
+  scenarios = []
 }) => {
+  const [saveDialogOpen, setSaveDialogOpen] = useState(false);
+  const navigate = useNavigate();
+
+  // Check if a scenario with this name already exists
+  const scenarioExists = scenarios.some(s => s && s.name === planName);
+
+  const handleSavePlan = () => {
+    saveBudgetPlan();
+  };
+
+  const handleSavePlanAndReturn = () => {
+    saveBudgetPlan();
+    toast.success("تم حفظ الخطة بنجاح، جاري العودة للوحة التحكم...");
+    
+    // Give time for the toast to be visible before navigating
+    setTimeout(() => {
+      navigate("/marketing");
+    }, 1500);
+  };
+
   return (
     <>
       <div className="space-y-2">
@@ -90,7 +114,7 @@ export const BudgetForm: React.FC<BudgetFormProps> = ({
 
       <div className="flex flex-wrap gap-4 justify-between items-center">
         <div className="space-x-2 rtl:space-x-reverse">
-          <Button onClick={saveBudgetPlan} variant="outline" className="gap-2">
+          <Button onClick={() => setSaveDialogOpen(true)} variant="outline" className="gap-2">
             <Save size={16} />
             حفظ الخطة
           </Button>
@@ -173,6 +197,16 @@ export const BudgetForm: React.FC<BudgetFormProps> = ({
           </div>
         </CardContent>
       </Card>
+
+      <SavePlanDialog
+        open={saveDialogOpen}
+        onOpenChange={setSaveDialogOpen}
+        planName={planName}
+        setPlanName={setPlanName}
+        onSave={handleSavePlan}
+        onSaveAndReturn={handleSavePlanAndReturn}
+        scenarioExists={scenarioExists}
+      />
     </>
   );
 };
