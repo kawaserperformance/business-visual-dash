@@ -1,7 +1,7 @@
 
 import React from "react";
 import { Button } from "@/components/ui/button";
-import { ChartBar, ChartPie, Home, Settings, Calculator, HelpCircle } from "lucide-react";
+import { ChartBar, ChartPie, Home, Settings, Calculator, HelpCircle, Database } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useLocation, Link } from "react-router-dom";
 
@@ -14,6 +14,7 @@ export function DashboardSidebar({ open }: DashboardSidebarProps) {
   
   const menuItems = [
     { icon: Home, label: "لوحة القيادة", path: "/dashboard" },
+    { icon: Database, label: "مركز المعلومات", path: "/business-info" },
     { icon: ChartBar, label: "نقطة التعادل", path: "/break-even" },
     { icon: ChartPie, label: "تحليل التكاليف", path: "/costs" },
     { icon: ChartBar, label: "تحليل التسويق", path: "/marketing" },

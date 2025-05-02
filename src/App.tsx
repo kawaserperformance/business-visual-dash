@@ -15,6 +15,7 @@ import LandingPage from "./pages/LandingPage";
 import BudgetPlanner from "./pages/BudgetPlanner";
 import HowToUse from "./pages/HowToUse";
 import AdBudgetAllocation from "./pages/AdBudgetAllocation";
+import BusinessInfo from "./pages/BusinessInfo";
 
 const queryClient = new QueryClient();
 
@@ -35,6 +36,7 @@ const App = () => (
           <Route path="/ad-budget-allocation" element={<AdBudgetAllocation />} />
           <Route path="/how-to-use" element={<HowToUse />} />
           <Route path="/settings" element={<Settings />} />
+          <Route path="/business-info" element={<BusinessInfo />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>
