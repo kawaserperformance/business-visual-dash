@@ -16,7 +16,8 @@ export default function Marketing() {
     results, 
     marketingCostData, 
     handleFunnelDistributionChange, 
-    validationError 
+    validationError,
+    businessParams
   } = useMarketingData();
 
   return (
@@ -57,7 +58,7 @@ export default function Marketing() {
 
       {/* Recommendations */}
       <RecommendationsCard
-        businessParams={results.businessParams}
+        businessParams={businessParams}
         results={results}
       />
     </div>

@@ -108,6 +108,7 @@ export function useMarketingData() {
     marketingCostData,
     handleFunnelDistributionChange,
     validationError,
-    funnelChartData
+    funnelChartData,
+    businessParams
   };
 }
