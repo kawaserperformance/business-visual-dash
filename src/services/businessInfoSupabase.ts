@@ -1,4 +1,3 @@
-
 import { BusinessInformation } from "@/types/business-info";
 import { toast } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
