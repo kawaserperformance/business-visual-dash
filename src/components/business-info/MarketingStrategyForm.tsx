@@ -22,7 +22,8 @@ export const MarketingStrategyForm: React.FC<MarketingStrategyFormProps> = ({ da
   });
 
   const calculateTotalChannelBudget = () => {
-    return data.channels.reduce((total, channel) => total + channel.budget, 0);
+    // Add null check to prevent the error when data.channels is undefined
+    return data.channels?.reduce((total, channel) => total + channel.budget, 0) || 0;
   };
 
   const openAddDialog = () => {
@@ -46,7 +47,8 @@ export const MarketingStrategyForm: React.FC<MarketingStrategyFormProps> = ({ da
   };
 
   const handleSaveChannel = () => {
-    const newChannels = [...data.channels];
+    // Ensure channels array exists before using it
+    const newChannels = Array.isArray(data.channels) ? [...data.channels] : [];
     
     if (currentChannel) {
       // Edit existing channel
@@ -70,14 +72,18 @@ export const MarketingStrategyForm: React.FC<MarketingStrategyFormProps> = ({ da
   };
 
   const handleDeleteChannel = (id: string) => {
+    // Ensure channels array exists before filtering
+    if (!Array.isArray(data.channels)) return;
+    
     const newChannels = data.channels.filter(c => c.id !== id);
     onUpdate({
       channels: newChannels
     });
   };
 
+  // Calculate totals with safety checks
   const totalChannelBudget = calculateTotalChannelBudget();
-  const remainingBudget = data.marketingBudget - totalChannelBudget;
+  const remainingBudget = (data.marketingBudget || 0) - totalChannelBudget;
 
   return (
     <>
@@ -91,7 +97,7 @@ export const MarketingStrategyForm: React.FC<MarketingStrategyFormProps> = ({ da
           <Separator className="my-4" />
           
           <MarketingChannelsList 
-            channels={data.channels}
+            channels={data.channels || []}
             remainingBudget={remainingBudget}
             onAddChannel={openAddDialog}
             onEditChannel={openEditDialog}

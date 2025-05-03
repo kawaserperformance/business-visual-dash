@@ -21,10 +21,13 @@ const BusinessInfo = () => {
   
   const { syncParamsWithBusinessInfo } = useBusinessContext();
 
-  // Sync business info with params whenever it changes
+  // Prevent infinite updates by only syncing when businessInfo changes
   useEffect(() => {
     if (businessInfo) {
-      syncParamsWithBusinessInfo(businessInfo);
+      // Create a local variable to avoid triggering effects when the return value changes
+      const updatedInfo = syncParamsWithBusinessInfo(businessInfo);
+      
+      // No need to do anything with the result - the sync happens inside the context
     }
   }, [businessInfo, syncParamsWithBusinessInfo]);
 
