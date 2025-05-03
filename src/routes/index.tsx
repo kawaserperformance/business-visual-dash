@@ -46,7 +46,10 @@ export default function AppRoutes() {
         {/* Business Info Routes */}
         <Route element={
           <ProtectedRoute>
-            <DashboardLayout />
+            <DashboardLayout>
+              {/* Adding children prop */}
+              <React.Suspense fallback={<div className="p-4 text-center">جاري تحميل البيانات...</div>} />
+            </DashboardLayout>
           </ProtectedRoute>
         }>
           {BusinessInfoRoutes}

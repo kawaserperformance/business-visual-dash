@@ -33,8 +33,8 @@ export default function BusinessInfoMarketing() {
         أدخل معلومات عن استراتيجية التسويق وقنوات التسويق المختلفة. هذه البيانات تساعد في تحسين توزيع الميزانية.
       </p>
       <MarketingStrategyForm 
-        marketingStrategy={businessInfo.marketingStrategy}
-        updateMarketingStrategy={(data) => updateBusinessInfo('marketingStrategy', data)}
+        data={businessInfo.marketingStrategy}
+        onUpdate={(data) => updateBusinessInfo('marketingStrategy', data)}
         onFieldChange={scheduleAutoSave}
       />
     </>

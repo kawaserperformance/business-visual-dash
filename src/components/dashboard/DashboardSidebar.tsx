@@ -21,7 +21,7 @@ import {
 import { useAuth } from "@/contexts/AuthContext";
 import { cn } from "@/lib/utils";
 import { useDataSync } from "@/contexts/DataSyncContext";
-import { UserProfileButton } from "@/components/auth/UserProfileButton";
+import UserProfileButton from "@/components/auth/UserProfileButton";
 import { Button } from "@/components/ui/button";
 
 interface DashboardSidebarProps {

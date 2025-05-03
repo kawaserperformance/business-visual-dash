@@ -33,8 +33,8 @@ export default function BusinessInfoProducts() {
         أدخل معلومات المنتجات والخدمات التي يقدمها نشاطك التجاري. هذه البيانات تؤثر على تحليلات التكاليف والأرباح.
       </p>
       <ProductsServicesForm 
-        productsServices={businessInfo.productsServices}
-        updateProductsServices={(data) => updateBusinessInfo('productsServices', data)}
+        data={businessInfo.productsServices}
+        onUpdate={(data) => updateBusinessInfo('productsServices', data)}
         onFieldChange={scheduleAutoSave}
       />
     </>

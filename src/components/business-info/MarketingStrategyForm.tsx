@@ -10,9 +10,10 @@ import { MarketingChannelDialog } from "./marketing/MarketingChannelDialog";
 interface MarketingStrategyFormProps {
   data: MarketingStrategy;
   onUpdate: (data: Partial<MarketingStrategy>) => void;
+  onFieldChange?: () => void;
 }
 
-export const MarketingStrategyForm: React.FC<MarketingStrategyFormProps> = ({ data, onUpdate }) => {
+export const MarketingStrategyForm: React.FC<MarketingStrategyFormProps> = ({ data, onUpdate, onFieldChange }) => {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [currentChannel, setCurrentChannel] = useState<MarketingChannel | null>(null);
   const [formData, setFormData] = useState<Omit<MarketingChannel, "id">>({
@@ -69,6 +70,10 @@ export const MarketingStrategyForm: React.FC<MarketingStrategyFormProps> = ({ da
     onUpdate({
       channels: newChannels
     });
+
+    if (onFieldChange) {
+      onFieldChange();
+    }
     
     setIsDialogOpen(false);
   };
@@ -81,6 +86,10 @@ export const MarketingStrategyForm: React.FC<MarketingStrategyFormProps> = ({ da
     onUpdate({
       channels: newChannels
     });
+
+    if (onFieldChange) {
+      onFieldChange();
+    }
   };
 
   // حساب الإجماليات مع التحقق من السلامة

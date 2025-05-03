@@ -33,8 +33,8 @@ export default function BusinessInfoFinancial() {
         أدخل البيانات المالية للنشاط التجاري. هذه المعلومات أساسية لتحليلات نقطة التعادل وتوقعات الأرباح.
       </p>
       <FinancialPlanForm 
-        financialPlan={businessInfo.financialPlan}
-        updateFinancialPlan={(data) => updateBusinessInfo('financialPlan', data)}
+        data={businessInfo.financialPlan}
+        onUpdate={(data) => updateBusinessInfo('financialPlan', data)}
         onFieldChange={scheduleAutoSave}
       />
     </>

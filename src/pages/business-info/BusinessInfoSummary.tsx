@@ -14,7 +14,7 @@ interface BusinessInfoContext {
 }
 
 export default function BusinessInfoSummary() {
-  const { businessInfo, updateBusinessInfo, completionData } = useOutletContext<BusinessInfoContext>();
+  const { businessInfo } = useOutletContext<BusinessInfoContext>();
   
   if (!businessInfo) {
     return <div>جاري تحميل البيانات...</div>;
@@ -25,7 +25,6 @@ export default function BusinessInfoSummary() {
       <h2 className="text-2xl font-bold mb-6 text-center">ملخص بيانات النشاط التجاري</h2>
       <BusinessInfoSummaryComponent 
         businessInfo={businessInfo}
-        updateBusinessInfo={updateBusinessInfo}
       />
     </>
   );

@@ -33,8 +33,8 @@ export default function BusinessInfoMarket() {
         أدخل معلومات عن السوق المستهدف والمنافسين. هذه البيانات تساعد في تحليل الفرص وتحسين استراتيجية التسويق.
       </p>
       <MarketInfoForm 
-        marketInfo={businessInfo.marketInfo}
-        updateMarketInfo={(data) => updateBusinessInfo('marketInfo', data)}
+        data={businessInfo.marketInfo}
+        onUpdate={(data) => updateBusinessInfo('marketInfo', data)}
         onFieldChange={scheduleAutoSave}
       />
     </>

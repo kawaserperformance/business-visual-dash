@@ -33,8 +33,8 @@ export default function BusinessInfoBasic() {
         أدخل المعلومات الأساسية عن نشاطك التجاري، هذه البيانات تساعد في بناء جميع التقارير والتحليلات.
       </p>
       <BasicInfoForm 
-        basicInfo={businessInfo.basicInfo}
-        updateBasicInfo={(data) => updateBusinessInfo('basicInfo', data)}
+        data={businessInfo.basicInfo}
+        onUpdate={(data) => updateBusinessInfo('basicInfo', data)}
         onFieldChange={scheduleAutoSave}
       />
     </>
