@@ -98,12 +98,17 @@ export const BusinessProvider = ({ children }: { children: ReactNode }) => {
       marketingStrategy: 'استراتيجية التسويق',
     }[field] || field;
     
-    await logActivity({
-      action_type: 'business_info_updated',
-      title: `تحديث ${activityTitle}`,
-      description: `تم تحديث بيانات ${activityTitle}`,
-      related_data: { field, updatedAt: new Date().toISOString() }
-    });
+    try {
+      await logActivity({
+        action_type: 'business_info_updated',
+        title: `تحديث ${activityTitle}`,
+        description: `تم تحديث بيانات ${activityTitle}`,
+        related_data: { field, updatedAt: new Date().toISOString() }
+      });
+    } catch (error) {
+      console.error("Failed to log activity:", error);
+      // Continue execution even if logging fails
+    }
   };
 
   // Load business data on initial mount
@@ -127,15 +132,20 @@ export const BusinessProvider = ({ children }: { children: ReactNode }) => {
       await saveBusinessData(updatedInfo);
       
       // Log activity after successful save
-      await logActivity({
-        action_type: 'business_data_saved',
-        title: 'حفظ بيانات النشاط',
-        description: 'تم حفظ جميع بيانات النشاط التجاري',
-        related_data: { 
-          savedAt: new Date().toISOString(),
-          hasPendingChanges: !isOnline
-        }
-      });
+      try {
+        await logActivity({
+          action_type: 'business_data_saved',
+          title: 'حفظ بيانات النشاط',
+          description: 'تم حفظ جميع بيانات النشاط التجاري',
+          related_data: { 
+            savedAt: new Date().toISOString(),
+            hasPendingChanges: !isOnline
+          }
+        });
+      } catch (error) {
+        console.error("Failed to log activity:", error);
+        // Continue execution even if logging fails
+      }
       
       if (!isOnline) {
         setHasPendingChanges(true);

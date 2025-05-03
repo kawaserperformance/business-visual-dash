@@ -40,6 +40,8 @@ export function RecentActivity() {
       case "budget_created":
       case "budget_updated":
         return "/ad-budget";
+      case "business_data_saved":
+        return "/";
       default:
         return "/";
     }
