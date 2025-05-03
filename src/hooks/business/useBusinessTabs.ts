@@ -66,7 +66,7 @@ export const useBusinessTabs = (businessInfo: BusinessInformation | null) => {
             if (value.length > 0) completedFields++;
           } 
           else if (typeof value === 'string') {
-            if (value.trim() !== '') completedFields++;
+            if ((value as string).trim() !== '') completedFields++;
           } 
           else if (typeof value === 'number') {
             if (value > 0) completedFields++;
@@ -112,7 +112,7 @@ function calculateCompletionPercentage(sectionData: any, fields: string[]): numb
       }
       // For strings, check if not empty
       else if (typeof value === 'string') {
-        if (value.trim() !== '') completedFields++;
+        if ((value as string).trim() !== '') completedFields++;
       }
       // For objects, check if it exists and has properties
       else if (typeof value === 'object') {
