@@ -1,37 +1,28 @@
 
 import React from "react";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
-import { Menu, X } from "lucide-react";
+import { Menu } from "lucide-react";
+import { DashboardSidebar } from "./DashboardSidebar";
+import UserProfileButton from "../auth/UserProfileButton";
 
-interface DashboardHeaderProps {
-  sidebarOpen: boolean;
-  setSidebarOpen: (open: boolean) => void;
-}
-
-export function DashboardHeader({ sidebarOpen, setSidebarOpen }: DashboardHeaderProps) {
+export function DashboardHeader() {
   return (
-    <header className="sticky top-0 z-10 bg-white border-b border-gray-200 shadow-sm">
-      <div className="px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16">
-          <div className="flex items-center">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => setSidebarOpen(!sidebarOpen)}
-              className="mr-2 md:hidden"
-            >
-              {sidebarOpen ? <X size={20} /> : <Menu size={20} />}
+    <header className="sticky top-0 z-10 border-b bg-background/80 backdrop-blur-sm">
+      <div className="container flex h-16 items-center px-4">
+        <Sheet>
+          <SheetTrigger asChild>
+            <Button size="icon" variant="outline" className="md:hidden">
+              <Menu className="h-5 w-5" />
+              <span className="sr-only">فتح القائمة</span>
             </Button>
-            <h1 className="text-xl font-bold text-gray-900">لوحة تحليل الأعمال</h1>
-          </div>
-          <div className="flex items-center space-x-4">
-            <Button variant="outline" size="sm">
-              تحميل البيانات
-            </Button>
-            <Button size="sm">
-              مشاركة
-            </Button>
-          </div>
+          </SheetTrigger>
+          <SheetContent side="right">
+            <DashboardSidebar className="px-2" />
+          </SheetContent>
+        </Sheet>
+        <div className="ml-auto flex items-center space-x-2 space-x-reverse">
+          <UserProfileButton />
         </div>
       </div>
     </header>
