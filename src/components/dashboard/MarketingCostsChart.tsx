@@ -3,7 +3,7 @@ import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import ChartThemeProvider from "@/components/charts/ChartThemeProvider";
 import { ModernPieChart } from "@/components/charts/ModernPieChart";
-import { formatCurrency } from "@/utils/formatting/formatters";
+import { chartCurrencyFormatter } from "@/utils/formatting/formatters";
 
 interface MarketingCostsChartProps {
   data: {
@@ -27,14 +27,14 @@ export function MarketingCostsChart({ data }: MarketingCostsChartProps) {
             <ModernPieChart
               data={data}
               colorScheme="secondary"
-              formatter={(value) => formatCurrency(value)}
+              formatter={chartCurrencyFormatter}
               type="donut"
             />
           </div>
           <div className="mt-1 md:mt-4">
             <div className="text-center">
               <p className="text-xs sm:text-sm text-muted-foreground">إجمالي تكاليف التسويق</p>
-              <p className="text-base sm:text-lg md:text-2xl font-bold">{formatCurrency(totalCost)}</p>
+              <p className="text-base sm:text-lg md:text-2xl font-bold">{chartCurrencyFormatter(totalCost)}</p>
             </div>
           </div>
         </ChartThemeProvider>

@@ -3,7 +3,7 @@ import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import ChartThemeProvider from "@/components/charts/ChartThemeProvider";
 import { ModernBarChart } from "@/components/charts/ModernBarChart";
-import { formatCurrency } from "@/utils/formatting/formatters";
+import { chartCurrencyFormatter } from "@/utils/formatting/formatters";
 
 interface ProfitabilityChartProps {
   revenue: number;
@@ -44,7 +44,7 @@ export function ProfitabilityChart({
               dataKey="value"
               barShape="rounded"
               colorScheme="success"
-              formatter={(value) => formatCurrency(value)}
+              formatter={chartCurrencyFormatter}
             />
           </div>
         </ChartThemeProvider>

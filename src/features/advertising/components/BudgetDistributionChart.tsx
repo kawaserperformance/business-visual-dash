@@ -5,7 +5,7 @@ import ChartThemeProvider from "@/components/charts/ChartThemeProvider";
 import { ModernPieChart } from "@/components/charts/ModernPieChart";
 import { BudgetRow } from "../types";
 import { getBudgetChartData } from "../utils";
-import { formatCurrency } from "@/utils/formatting/formatters";
+import { chartCurrencyFormatter } from "@/utils/formatting/formatters";
 
 interface BudgetDistributionChartProps {
   budgetRows?: BudgetRow[];
@@ -30,10 +30,6 @@ interface BudgetDistributionChartProps {
 export const BudgetDistributionChart: React.FC<BudgetDistributionChartProps> = ({ 
   budgetRows = [],
   platforms,
-  handlePlatformPercentageChange,
-  handlePlatformSelection,
-  totalPercentage,
-  validationError,
   totalBudget = 0
 }) => {
   // If platforms are provided, render platform distribution data
@@ -47,8 +43,6 @@ export const BudgetDistributionChart: React.FC<BudgetDistributionChartProps> = (
   
   // Figure out which dataset to use
   const chartData = platformData || budgetData;
-  
-  const formatter = (value: number) => formatCurrency(value);
 
   return (
     <Card>
@@ -61,7 +55,7 @@ export const BudgetDistributionChart: React.FC<BudgetDistributionChartProps> = (
             <ModernPieChart
               data={chartData}
               colorScheme="primary"
-              formatter={formatter}
+              formatter={chartCurrencyFormatter}
               showLegend={true}
             />
           </div>

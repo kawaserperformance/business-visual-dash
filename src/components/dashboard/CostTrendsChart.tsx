@@ -3,7 +3,8 @@ import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import ChartThemeProvider from "@/components/charts/ChartThemeProvider";
 import { ModernLineChart } from "@/components/charts/ModernLineChart";
-import { BusinessParams, CalculationResults, formatCurrency } from "@/utils/calculationUtils";
+import { BusinessParams, CalculationResults } from "@/utils/calculationUtils";
+import { chartCurrencyFormatter } from "@/utils/formatting/formatters";
 
 interface CostTrendsChartProps {
   businessParams: BusinessParams;
@@ -87,7 +88,7 @@ export function CostTrendsChart({ businessParams, results }: CostTrendsChartProp
                   activeDot: { r: 6 },
                 }
               ]}
-              formatter={formatCurrency}
+              formatter={chartCurrencyFormatter}
             />
           </div>
         </ChartThemeProvider>

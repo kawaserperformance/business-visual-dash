@@ -2,9 +2,12 @@
 import React from "react";
 import { 
   PieChart, Pie, Cell, Tooltip, Legend, 
-  ResponsiveContainer, Label, Sector 
+  ResponsiveContainer, Label
 } from "recharts";
 import { chartColors, CustomTooltip, useChartTheme } from "./ChartThemeProvider";
+import { ActiveShapeRenderer } from "./pie/ActiveShapeRenderer";
+import { PieChartLabel } from "./pie/PieChartLabel";
+import { getRadiusPercentage, useScreenSize, getValidChartData } from "./pie/PieChartUtils";
 import { formatCurrency } from "@/utils/formatting/formatters";
 
 type ModernPieChartProps = {
@@ -27,7 +30,7 @@ type ModernPieChartProps = {
 export const ModernPieChart: React.FC<ModernPieChartProps> = ({
   data,
   className,
-  formatter = formatCurrency,
+  formatter = (value) => formatCurrency(value),
   title,
   type = "donut",
   colorScheme = "primary",
@@ -39,120 +42,22 @@ export const ModernPieChart: React.FC<ModernPieChartProps> = ({
   const { colors, isDarkMode } = useChartTheme();
   const colorPalette = colors[colorScheme] || colors.primary;
   const [localActiveIndex, setLocalActiveIndex] = React.useState<number | undefined>(undefined);
+  const isSmallScreen = useScreenSize();
   
   // Make sure we have valid data to avoid errors
-  const validData = React.useMemo(() => {
-    return Array.isArray(data) && data.length > 0 ? 
-      data.filter(item => item && typeof item.value === 'number' && !isNaN(item.value) && item.value > 0) : 
-      [];
-  }, [data]);
+  const validData = React.useMemo(() => getValidChartData(data), [data]);
   
   const effectiveActiveIndex = activeIndex !== undefined ? activeIndex : localActiveIndex;
   const handleSetActiveIndex = setActiveIndex || setLocalActiveIndex;
 
   const totalValue = validData.reduce((sum, item) => sum + item.value, 0);
 
-  // Check if we're on a small screen
-  const isSmallScreen = React.useMemo(() => {
-    if (typeof window === 'undefined') return false;
-    return window.innerWidth < 640;
-  }, []);
-
-  const renderCustomizedLabel = ({
-    cx, cy, midAngle, innerRadius, outerRadius, percent, index
-  }: any) => {
-    if (!showPercentage) return null;
-    
-    const RADIAN = Math.PI / 180;
-    const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
-    const x = cx + radius * Math.cos(-midAngle * RADIAN);
-    const y = cy + radius * Math.sin(-midAngle * RADIAN);
-
-    // Only show percentage if it's significant (> 5%), or > 10% on small screens
-    const threshold = isSmallScreen ? 0.1 : 0.05;
-    if (percent < threshold) return null;
-
-    // Adjust font size based on screen size
-    const fontSize = isSmallScreen ? 9 : 12;
-
-    return (
-      <text
-        x={x}
-        y={y}
-        fill="#fff"
-        fontSize={fontSize}
-        fontWeight="bold"
-        textAnchor="middle"
-        dominantBaseline="central"
-        className="select-none"
-      >
-        {`${(percent * 100).toFixed(0)}%`}
-      </text>
-    );
-  };
-
-  const renderActiveShape = (props: any) => {
-    const { 
-      cx, cy, innerRadius, outerRadius, startAngle, endAngle,
-      fill, payload, percent, value 
-    } = props;
-    
-    // Adjust hover effect size based on screen size
-    const extraRadius = isSmallScreen ? 3 : 6;
-    
-    return (
-      <g>
-        <Sector
-          cx={cx}
-          cy={cy}
-          innerRadius={innerRadius}
-          outerRadius={outerRadius + extraRadius}
-          startAngle={startAngle}
-          endAngle={endAngle}
-          fill={fill}
-          opacity={0.95}
-        />
-        <Sector
-          cx={cx}
-          cy={cy}
-          startAngle={startAngle}
-          endAngle={endAngle}
-          innerRadius={outerRadius + (isSmallScreen ? 2 : 3)}
-          outerRadius={outerRadius + extraRadius}
-          fill={fill}
-        />
-        {showPercentage && (
-          <text
-            x={cx}
-            y={cy}
-            textAnchor="middle"
-            dominantBaseline="central"
-            fontSize={isSmallScreen ? 10 : 12}
-            fontWeight="bold"
-            fill={isDarkMode ? "#ffffff" : "#333333"}
-            className="select-none"
-          >
-            {`${(percent * 100).toFixed(0)}%`}
-          </text>
-        )}
-      </g>
-    );
-  };
-
   const onPieEnter = (_: any, index: number) => {
     handleSetActiveIndex(index);
   };
 
   // Adjust inner and outer radius based on container size
-  const getRadiusPercentage = () => {
-    // For small screens, make the pie chart bigger relative to container
-    return {
-      innerRadius: type === "donut" ? (isSmallScreen ? "45%" : "50%") : 0,
-      outerRadius: isSmallScreen ? "80%" : "75%"
-    };
-  };
-
-  const { innerRadius, outerRadius } = getRadiusPercentage();
+  const { innerRadius, outerRadius } = getRadiusPercentage(type, isSmallScreen);
 
   // If we don't have valid data, render an empty chart with a message
   if (!validData.length) {
@@ -170,7 +75,14 @@ export const ModernPieChart: React.FC<ModernPieChartProps> = ({
         <PieChart margin={{ top: 0, right: 0, bottom: 0, left: 0 }}>
           <Pie
             activeIndex={effectiveActiveIndex}
-            activeShape={renderActiveShape}
+            activeShape={(props) => (
+              <ActiveShapeRenderer 
+                {...props} 
+                showPercentage={showPercentage} 
+                isDarkMode={isDarkMode}
+                isSmallScreen={isSmallScreen}
+              />
+            )}
             data={validData}
             cx="50%"
             cy="50%"
@@ -179,7 +91,7 @@ export const ModernPieChart: React.FC<ModernPieChartProps> = ({
             dataKey="value"
             onMouseEnter={onPieEnter}
             labelLine={false}
-            label={type === "pie" ? renderCustomizedLabel : undefined}
+            label={(props) => type === "pie" ? <PieChartLabel {...props} isSmallScreen={isSmallScreen} /> : undefined}
             strokeWidth={1}
             stroke={isDarkMode ? "#1f2937" : "#fff"}
             className="drop-shadow-sm"
@@ -218,7 +130,7 @@ export const ModernPieChart: React.FC<ModernPieChartProps> = ({
           <Tooltip 
             content={
               <CustomTooltip 
-                formatter={formatter} 
+                formatter={(value: any, name?: string) => formatter(value, name)} 
                 labelFormatter={(name) => `${name}`} 
               />
             } 
