@@ -1,3 +1,4 @@
+
 export interface ContactInfo {
   email: string;
   phone: string;
@@ -78,6 +79,25 @@ export interface BusinessRules {
   rules: BusinessRule[];
 }
 
+export interface InventoryItem {
+  id: string;
+  name: string;
+  sku: string;
+  category: string;
+  currentQuantity: number;
+  minQuantity: number;
+  optimalQuantity: number;
+  unitCost: number;
+  supplier: string;
+  lastRestockDate: string;
+  location: string;
+  notes?: string;
+}
+
+export interface Inventory {
+  items: InventoryItem[];
+}
+
 export interface MarketingStrategy {
   channels: MarketingChannel[];
   marketingBudget: number;
@@ -94,6 +114,7 @@ export interface BusinessInformation {
   financialPlan: FinancialPlan;
   marketingStrategy: MarketingStrategy;
   businessRules?: BusinessRules;
+  inventory?: Inventory;
 }
 
 // Add the default business information export
@@ -144,5 +165,8 @@ export const DEFAULT_BUSINESS_INFO: BusinessInformation = {
   },
   businessRules: {
     rules: []
+  },
+  inventory: {
+    items: []
   }
 };

@@ -9,6 +9,7 @@ import AdBudgetAllocation from "@/pages/AdBudgetAllocation";
 import DataRelationships from "@/pages/DataRelationships";
 import BusinessInfo from "@/pages/BusinessInfo";
 import BusinessRules from "@/pages/BusinessRules";
+import Inventory from "@/pages/Inventory";
 import Settings from "@/pages/Settings";
 import NotFound from "@/pages/NotFound";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -36,6 +37,7 @@ function App() {
               <Route path="/data-relationships" element={<ProtectedRoute><DataRelationships /></ProtectedRoute>} />
               <Route path="/business-info" element={<ProtectedRoute><BusinessInfo /></ProtectedRoute>} />
               <Route path="/business-rules" element={<ProtectedRoute><BusinessRules /></ProtectedRoute>} />
+              <Route path="/inventory" element={<ProtectedRoute><Inventory /></ProtectedRoute>} />
               <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
               <Route path="/auth" element={<Auth />} />
               <Route path="/landing" element={<LandingPage />} />
