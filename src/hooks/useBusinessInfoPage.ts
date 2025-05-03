@@ -261,8 +261,8 @@ export const useBusinessInfoPage = () => {
 
   // الحصول على العلاقات بين البيانات
   const dataRelationships = useMemo(() => {
-    return businessInfo ? getDataRelationships() : {};
-  }, [businessInfo, getDataRelationships]);
+    return getDataRelationships();
+  }, [getDataRelationships]);
 
   return {
     activeTab,
@@ -279,4 +279,3 @@ export const useBusinessInfoPage = () => {
     isOnline
   };
 };
-

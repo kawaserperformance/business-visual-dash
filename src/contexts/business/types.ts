@@ -15,7 +15,7 @@ export interface BusinessContextType {
   saveAllData: () => Promise<void>;
   refreshData: () => Promise<void>;
   triggerSync: () => void;
-  getDataRelationships: (businessInfo: BusinessInformation | null) => any;
+  getDataRelationships: () => any;
   syncParamsWithBusinessInfo: (businessInfo: BusinessInformation) => BusinessInformation | null;
   syncBusinessInfoWithParams: (businessInfo: BusinessInformation) => Partial<BusinessParams>;
 }
@@ -27,7 +27,6 @@ export const defaultBusinessParams: BusinessParams = {
   monthlyFixedCost: 60000,
   profitMargin: 0.3,
   variableCostMargin: 0.1,
-  revenuePerUnit: 0,
   funnelDistribution: {
     tofu: 50,
     mofu: 30,

@@ -63,7 +63,7 @@ export function DataRelationshipView() {
       </CardHeader>
       <CardContent className="p-4">
         <div className="space-y-4">
-          {Object.entries(relationships).map(([section, relatedSections]) => (
+          {Object.entries(relationships || {}).map(([section, relatedSections]) => (
             <div key={section} className="border rounded-md p-3">
               <div className="flex justify-between items-center mb-2">
                 <h3 className="font-medium">{sectionNames[section]}</h3>
@@ -72,11 +72,11 @@ export function DataRelationshipView() {
                 </Badge>
               </div>
               
-              {relatedSections.length > 0 && (
+              {Array.isArray(relatedSections) && relatedSections.length > 0 && (
                 <div className="space-y-2 mt-3">
                   <p className="text-sm text-muted-foreground">تؤثر في:</p>
                   <div className="flex flex-wrap gap-2">
-                    {relatedSections.map(relatedSection => (
+                    {relatedSections.map((relatedSection: string) => (
                       <div key={`${section}-${relatedSection}`} className="flex items-center bg-muted/50 rounded-md px-2 py-1 text-sm">
                         <span>{sectionNames[relatedSection]}</span>
                         <ArrowRight className="h-3 w-3 mx-1" />
