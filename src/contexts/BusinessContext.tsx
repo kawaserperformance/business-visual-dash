@@ -2,7 +2,7 @@ import React, { createContext, useContext, useState, useEffect, ReactNode } from
 import { BusinessInformation } from "@/types/business-info";
 import { BusinessParams, CalculationResults, calculateBusinessMetrics } from "@/utils/calculationUtils";
 import { getBusinessInfo, saveBusinessInfo } from "@/services/businessInfoSupabase";
-import { toast } from "@/components/ui/sonner";
+import { toast } from "sonner";
 
 type BusinessContextType = {
   businessInfo: BusinessInformation | null;
@@ -115,8 +115,7 @@ export const BusinessProvider = ({ children }: { children: ReactNode }) => {
           }
         }));
         
-        toast({
-          title: "تم تحميل البيانات",
+        toast("تم تحميل البيانات", {
           description: "تم تحميل بيانات النشاط التجاري بنجاح"
         });
       } else if (!businessInfo) {
@@ -125,8 +124,7 @@ export const BusinessProvider = ({ children }: { children: ReactNode }) => {
       }
     } catch (error) {
       console.error("Error loading business data:", error);
-      toast({
-          title: "خطأ في تحميل البيانات",
+      toast("خطأ في تحميل البيانات", {
           description: "لم نتمكن من تحميل البيانات المحفوظة."
       });
       
@@ -252,8 +250,7 @@ export const BusinessProvider = ({ children }: { children: ReactNode }) => {
       const saveResult = await saveBusinessInfo(updatedInfo);
       
       if (saveResult.success) {
-        toast({
-          title: "تم الحفظ بنجاح",
+        toast("تم الحفظ بنجاح", {
           description: "تم حفظ بيانات النشاط التجاري والحسابات المالية بنجاح"
         });
         
@@ -265,8 +262,7 @@ export const BusinessProvider = ({ children }: { children: ReactNode }) => {
       throw new Error(saveResult.error || "فشل في حفظ البيانات");
     } catch (error: any) {
       console.error("Error saving business data:", error);
-      toast({
-          title: "خطأ في حفظ البيانات",
+      toast("خطأ في حفظ البيانات", {
           description: error.message || "لم نتمكن من حفظ البيانات، يرجى المحاولة مرة أخرى."
       });
     }

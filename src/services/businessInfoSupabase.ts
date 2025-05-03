@@ -1,6 +1,6 @@
 
 import { BusinessInformation } from "@/types/business-info";
-import { toast } from "@/components/ui/sonner";
+import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 
 /**

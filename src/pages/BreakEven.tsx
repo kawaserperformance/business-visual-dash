@@ -15,7 +15,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Save, Download, RefreshCcw } from "lucide-react";
 import { useBusinessContext } from "@/contexts/BusinessContext";
-import { toast } from "@/components/ui/sonner";
+import { toast } from "sonner";
 
 export default function BreakEven() {
   const [activeTab, setActiveTab] = useState("input");
@@ -32,8 +32,7 @@ export default function BreakEven() {
 
   const handleExportPDF = () => {
     // Will be implemented in future updates
-    toast({
-      title: "قريباً",
+    toast("قريباً", {
       description: "سيتم إضافة ميزة تصدير التقرير كملف PDF في التحديثات القادمة."
     });
   };
