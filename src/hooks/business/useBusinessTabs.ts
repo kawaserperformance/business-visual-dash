@@ -63,7 +63,7 @@ export const useBusinessTabs = (businessInfo: BusinessInformation | null) => {
         
         if (value !== undefined && value !== null) {
           if (Array.isArray(value)) {
-            if (value.length > 0) completedFields++;
+            if ((value as any[]).length > 0) completedFields++;
           } 
           else if (typeof value === 'string') {
             if ((value as string).trim() !== '') completedFields++;
@@ -104,7 +104,7 @@ function calculateCompletionPercentage(sectionData: any, fields: string[]): numb
     if (value !== undefined && value !== null) {
       // For arrays, check if there are items
       if (Array.isArray(value)) {
-        if (value.length > 0) completedFields++;
+        if ((value as any[]).length > 0) completedFields++;
       }
       // For numbers, check if not zero
       else if (typeof value === 'number') {
