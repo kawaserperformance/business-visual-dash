@@ -15,15 +15,12 @@ export const saveBusinessInfoToSupabase = async (info: BusinessInformation) => {
       throw new Error("يجب تسجيل الدخول لحفظ البيانات");
     }
     
-    // Use a raw query to bypass type checking since the business_info table 
-    // isn't in the generated types yet
+    // Use the rpc method to safely bypass type checking 
     const { error } = await supabase
-      .from('business_info' as any)
-      .upsert({ 
-        user_id: userId,
-        data: info
-      } as any)
-      .select();
+      .rpc('upsert_business_info', {
+        p_user_id: userId,
+        p_data: info
+      });
 
     if (error) throw error;
     
@@ -52,22 +49,21 @@ export const getBusinessInfoFromSupabase = async () => {
       throw new Error("يجب تسجيل الدخول لاسترجاع البيانات");
     }
     
-    // Use a raw query to bypass type checking since the business_info table
-    // isn't in the generated types yet
+    // Use the rpc method to safely bypass type checking
     const response = await supabase
-      .from('business_info' as any)
-      .select('*')
-      .eq('user_id', userId)
-      .maybeSingle();
+      .rpc('get_business_info', {
+        p_user_id: userId
+      });
 
     if (response.error) throw response.error;
     
-    // Safely access data with proper type handling
-    const result = response.data as { data: BusinessInformation } | null;
+    // Handle the response data with a type assertion
+    // This assumes the RPC function returns { data: BusinessInformation } or null
+    const result = response.data as BusinessInformation | null;
     
     return {
       success: true,
-      data: result ? result.data : null
+      data: result
     };
   } catch (error: any) {
     console.error('Error getting business information from Supabase:', error);

@@ -8,25 +8,34 @@
 @layer base {
   :root {
     --background: 0 0% 100%;
-    --foreground: 224 71.4% 4.1%;
+    --foreground: 238 71% 11%;
     --card: 0 0% 100%;
-    --card-foreground: 224 71.4% 4.1%;
+    --card-foreground: 238 71% 11%;
     --popover: 0 0% 100%;
-    --popover-foreground: 224 71.4% 4.1%;
-    --primary: 252 56% 57%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 240 45% 31%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 220 14.3% 95.9%;
-    --muted-foreground: 220 8.9% 46.1%;
+    --popover-foreground: 238 71% 11%;
+    --primary: 143 71% 53%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 238 71% 11%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 220 16% 80%;
+    --muted-foreground: 238 15% 46%;
     --accent: 48 100% 67%;
-    --accent-foreground: 240 5.9% 10%;
-    --destructive: 0 84.2% 60.2%;
+    --accent-foreground: 238 71% 11%;
+    --destructive: 0 84% 43%;
     --destructive-foreground: 0 0% 98%;
     --border: 220 13% 91%;
     --input: 220 13% 91%;
-    --ring: 252 56% 57%;
+    --ring: 143 71% 53%;
     --radius: 1rem;
+    
+    /* Custom brand colors */
+    --brand-green: 143 71% 53%;
+    --brand-navy: 238 71% 11%;
+    --brand-white: 0 0% 99%;
+    --brand-purple: 240 26% 40%;
+    --brand-gray: 220 16% 80%;
+    --brand-yellow: 48 100% 67%;
+    --brand-red: 0 84% 43%;
   }
 
   * {

@@ -67,18 +67,22 @@ export default {
           ring: 'hsl(var(--sidebar-ring))'
         },
         custom: {
+          green: "#29e45c",
           navy: "#03062f",
+          white: "#fdfdfd",
           purple: "#3e3f5f",
+          gray: "#c1c1cb",
           yellow: "#ffde59",
+          red: "#c60c0c",
         },
         dashboard: {
-          primary: "#3e3f5f",
-          secondary: "#6E59A5",
-          accent: "#ffde59",
-          muted: "#8E9196",
-          red: "#ea384c",
-          amber: "#F97316",
-          blue: "#8B5CF6",
+          primary: "#03062f", // Navy
+          secondary: "#3e3f5f", // Purple
+          accent: "#ffde59", // Yellow
+          muted: "#c1c1cb", // Gray
+          red: "#c60c0c", // Red
+          green: "#29e45c", // Green
+          white: "#fdfdfd", // White
         },
       },
     },

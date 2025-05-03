@@ -1,3 +1,4 @@
+
 #root {
   max-width: 1280px;
   margin: 0 auto;
@@ -12,10 +13,10 @@
   transition: filter 300ms;
 }
 .logo:hover {
-  filter: drop-shadow(0 0 2em #646cffaa);
+  filter: drop-shadow(0 0 2em #29e45caa);
 }
 .logo.react:hover {
-  filter: drop-shadow(0 0 2em #61dafbaa);
+  filter: drop-shadow(0 0 2em #29e45caa);
 }
 
 @keyframes logo-spin {
@@ -38,5 +39,62 @@
 }
 
 .read-the-docs {
-  color: #888;
+  color: #3e3f5f;
+}
+
+/* Brand color utility classes */
+.bg-brand-green {
+  background-color: #29e45c;
+}
+
+.bg-brand-navy {
+  background-color: #03062f;
+}
+
+.bg-brand-white {
+  background-color: #fdfdfd;
+}
+
+.bg-brand-purple {
+  background-color: #3e3f5f;
+}
+
+.bg-brand-gray {
+  background-color: #c1c1cb;
+}
+
+.bg-brand-yellow {
+  background-color: #ffde59;
+}
+
+.bg-brand-red {
+  background-color: #c60c0c;
+}
+
+.text-brand-green {
+  color: #29e45c;
+}
+
+.text-brand-navy {
+  color: #03062f;
+}
+
+.text-brand-white {
+  color: #fdfdfd;
+}
+
+.text-brand-purple {
+  color: #3e3f5f;
+}
+
+.text-brand-gray {
+  color: #c1c1cb;
+}
+
+.text-brand-yellow {
+  color: #ffde59;
+}
+
+.text-brand-red {
+  color: #c60c0c;
 }

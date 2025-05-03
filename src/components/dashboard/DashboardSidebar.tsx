@@ -27,15 +27,15 @@ export function DashboardSidebar({ className, open = true }: DashboardSidebarPro
   return (
     <aside
       className={cn(
-        "bg-sidebar border-r border-gray-200 fixed inset-y-0 left-0 z-20 w-64 transform transition-transform duration-200 ease-in-out md:translate-x-0 md:static md:inset-auto md:flex-shrink-0",
+        "bg-custom-navy text-custom-white border-r border-custom-navy/20 fixed inset-y-0 left-0 z-20 w-64 transform transition-transform duration-200 ease-in-out md:translate-x-0 md:static md:inset-auto md:flex-shrink-0",
         open ? "translate-x-0" : "-translate-x-full",
         className
       )}
     >
       <div className="flex flex-col h-full">
-        <div className="flex items-center justify-center h-16 border-b border-gray-200">
+        <div className="flex items-center justify-center h-16 border-b border-custom-purple/30">
           <Link to="/" className="flex items-center">
-            <h2 className="text-xl font-bold text-primary">تحليل الأعمال</h2>
+            <h2 className="text-xl font-bold text-custom-green">تحليل الأعمال</h2>
           </Link>
         </div>
         <nav className="flex-1 px-2 py-4 space-y-1">
@@ -46,8 +46,8 @@ export function DashboardSidebar({ className, open = true }: DashboardSidebarPro
               className={cn(
                 "w-full justify-start text-right",
                 location.pathname === item.path
-                  ? "bg-secondary/20 text-primary hover:bg-secondary/30"
-                  : "text-muted-foreground hover:bg-secondary/10"
+                  ? "bg-custom-green/20 text-custom-green hover:bg-custom-green/30"
+                  : "text-custom-gray hover:bg-custom-purple/10 hover:text-custom-white"
               )}
               asChild
             >
@@ -58,8 +58,8 @@ export function DashboardSidebar({ className, open = true }: DashboardSidebarPro
             </Button>
           ))}
         </nav>
-        <div className="p-4 border-t border-gray-200">
-          <Button variant="outline" asChild className="w-full">
+        <div className="p-4 border-t border-custom-purple/30">
+          <Button variant="outline" asChild className="w-full bg-transparent border-custom-green/50 text-custom-white hover:bg-custom-green/10">
             <Link to="/">
               العودة للصفحة الرئيسية
             </Link>
