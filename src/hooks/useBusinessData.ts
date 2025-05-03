@@ -12,7 +12,7 @@ export const useBusinessData = (businessParams: BusinessParams) => {
   const [lastSavedAt, setLastSavedAt] = useState<Date | null>(null);
   const { user } = useAuth();
   
-  // Initialize default business information
+  // تهيئة معلومات النشاط التجاري الافتراضية
   const initializeDefaultBusinessInfo = () => {
     const defaultInfo = {
       ...DEFAULT_BUSINESS_INFO,
@@ -39,6 +39,11 @@ export const useBusinessData = (businessParams: BusinessParams) => {
     setBusinessInfo(defaultInfo);
     setIsLoading(false);
     
+    // حفظ البيانات الافتراضية محلياً
+    if (user) {
+      localStorage.setItem(`business_info_${user.id}`, JSON.stringify(defaultInfo));
+    }
+    
     toast.success("تم تهيئة البيانات الافتراضية", {
       description: "لم نتمكن من العثور على بيانات محفوظة، تم تهيئة بيانات افتراضية"
     });
@@ -46,28 +51,35 @@ export const useBusinessData = (businessParams: BusinessParams) => {
     return defaultInfo;
   };
 
-  // Update specific field in business info
+  // تحديث حقل محدد في معلومات النشاط التجاري
   const updateBusinessInfo = (field: keyof BusinessInformation, data: any) => {
     setBusinessInfo((prev) => {
       if (!prev) return null;
-      return { ...prev, [field]: data };
+      const updated = { ...prev, [field]: data };
+      
+      // حفظ التحديث محلياً
+      if (user) {
+        localStorage.setItem(`business_info_${user.id}`, JSON.stringify(updated));
+      }
+      
+      return updated;
     });
   };
 
-  // Save business data to database with debounced autosave
+  // حفظ بيانات النشاط التجاري في قاعدة البيانات مع حفظ تلقائي مؤجل
   useEffect(() => {
     if (businessInfo && user && lastSavedAt) {
       const now = new Date();
       const timeSinceLastSave = now.getTime() - lastSavedAt.getTime();
       
-      // Only autosave if it's been more than 30 seconds since the last save
+      // حفظ تلقائي فقط إذا مر أكثر من 30 ثانية منذ آخر حفظ
       if (timeSinceLastSave > 30000) {
         saveAllData();
       }
     }
   }, [businessInfo, user]);
 
-  // Save business data to database
+  // حفظ بيانات النشاط التجاري في قاعدة البيانات
   const saveAllData = async (updatedInfo?: BusinessInformation) => {
     try {
       setIsLoading(true);
@@ -77,14 +89,20 @@ export const useBusinessData = (businessParams: BusinessParams) => {
         throw new Error("No data to save");
       }
       
+      // حفظ البيانات محلياً أولاً
+      if (user) {
+        localStorage.setItem(`business_info_${user.id}`, JSON.stringify(dataToSave));
+      }
+      
       if (!user) {
         toast.warning("لم يتم تسجيل الدخول", {
           description: "تم حفظ البيانات محلياً فقط، قم بتسجيل الدخول لحفظها على السيرفر"
         });
-        return false;
+        setIsLoading(false);
+        return true;
       }
       
-      // Pass the actual user ID from the auth context
+      // محاولة حفظ البيانات على السيرفر
       const result = await saveBusinessInfo(user.id, dataToSave);
       setLastSavedAt(new Date());
       
@@ -94,7 +112,11 @@ export const useBusinessData = (businessParams: BusinessParams) => {
         });
         return true;
       } else {
-        throw new Error("Failed to save data");
+        // إظهار رسالة تنبيه بأن البيانات تم حفظها محلياً فقط
+        toast.warning("تم الحفظ محلياً", {
+          description: "تم حفظ البيانات محلياً فقط، سيتم مزامنتها عند توفر الاتصال"
+        });
+        return true;
       }
     } catch (error) {
       console.error("Error saving business data:", error);

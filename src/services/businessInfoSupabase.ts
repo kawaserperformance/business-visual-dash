@@ -1,246 +1,155 @@
 
-import { supabase, isOffline } from "@/integrations/supabase/client";
+import { supabase } from "@/integrations/supabase/client";
 import { BusinessInformation } from "@/types/business-info";
 import { toast } from "sonner";
 
-// Default sync interval in milliseconds (5 minutes)
-const DEFAULT_SYNC_INTERVAL = 5 * 60 * 1000;
-
-// Storage keys
-const LAST_SYNCED_KEY = 'business_info_last_synced';
-const OFFLINE_CHANGES_KEY = 'business_info_offline_changes';
-const BUSINESS_INFO_CACHE_KEY = 'business_info_cache';
-
-// Get the last synced timestamp from local storage
-const getLastSyncedTimestamp = (): string | null => {
-  return localStorage.getItem(LAST_SYNCED_KEY);
-};
-
-// Set the last synced timestamp in local storage
-const setLastSyncedTimestamp = (timestamp: string): void => {
-  localStorage.setItem(LAST_SYNCED_KEY, timestamp);
-};
-
-// Check if we have pending offline changes
-const hasPendingOfflineChanges = (): boolean => {
-  return localStorage.getItem(OFFLINE_CHANGES_KEY) === 'true';
-};
-
-// Mark that we have pending offline changes
-const setPendingOfflineChanges = (hasPending: boolean): void => {
-  if (hasPending) {
-    localStorage.setItem(OFFLINE_CHANGES_KEY, 'true');
-  } else {
-    localStorage.removeItem(OFFLINE_CHANGES_KEY);
-  }
-};
-
-// Get cached business info from local storage
-const getCachedBusinessInfo = (): BusinessInformation | null => {
-  const cached = localStorage.getItem(BUSINESS_INFO_CACHE_KEY);
-  return cached ? JSON.parse(cached) : null;
-};
-
-// Set cached business info in local storage
-const setCachedBusinessInfo = (businessInfo: BusinessInformation): void => {
-  localStorage.setItem(BUSINESS_INFO_CACHE_KEY, JSON.stringify(businessInfo));
-};
-
-/**
- * Get business info from Supabase with offline support
- */
-export const getBusinessInfoFromSupabase = async (userId: string): Promise<BusinessInformation | null> => {
+// التحقق من وجود جدول business_info
+export async function checkTableExists() {
   try {
-    // If we're offline, return cached data
-    if (isOffline()) {
-      console.log("App is offline, using cached data");
-      const cachedData = getCachedBusinessInfo();
-      return cachedData;
+    const { data, error } = await supabase
+      .from('information_schema.tables')
+      .select('table_name')
+      .eq('table_schema', 'public')
+      .eq('table_name', 'business_info')
+      .single();
+      
+    return !error && data;
+  } catch (error) {
+    console.error("Error checking if table exists:", error);
+    return false;
+  }
+}
+
+// جلب بيانات النشاط التجاري من Supabase
+export async function getBusinessInfo(userId: string) {
+  try {
+    // التحقق من وجود الجدول قبل الاستعلام
+    const tableExists = await checkTableExists();
+    if (!tableExists) {
+      console.info("Table 'business_info' does not exist yet");
+      return null;
     }
 
-    // Get business info from Supabase
-    const { data, error } = await supabase.rpc(
-      'get_business_info', 
-      { p_user_id: userId }
-    );
+    const { data, error } = await supabase
+      .from('business_info')
+      .select('data')
+      .eq('user_id', userId)
+      .maybeSingle();
 
     if (error) {
       console.error("Error fetching business info from Supabase:", error);
-      
-      // If there's an error but we have cached data, return that
-      const cachedData = getCachedBusinessInfo();
-      if (cachedData) {
-        toast.warning("استخدام البيانات المخزنة مؤقتاً بسبب خطأ في الاتصال");
-        return cachedData;
-      }
       return null;
     }
 
-    if (data && Object.keys(data).length > 0) {
-      // Cache the data we received from the server
-      setCachedBusinessInfo(data as BusinessInformation);
-      setLastSyncedTimestamp(new Date().toISOString());
-      setPendingOfflineChanges(false);
-      return data as BusinessInformation;
-    } else {
+    if (!data) {
+      console.info("No business info found for user:", userId);
       return null;
     }
+
+    return data.data as BusinessInformation;
   } catch (error) {
-    console.error("Unexpected error fetching business info:", error);
-    
-    // If there's an exception but we have cached data, return that
-    const cachedData = getCachedBusinessInfo();
-    if (cachedData) {
-      toast.warning("استخدام البيانات المخزنة مؤقتاً بسبب خطأ غير متوقع");
-      return cachedData;
-    }
+    console.error("Error fetching business info from Supabase:", error);
     return null;
   }
-};
+}
 
-/**
- * Save business info to Supabase with offline support
- */
-export const saveBusinessInfoToSupabase = async (userId: string, businessInfo: BusinessInformation): Promise<boolean> => {
+// حفظ بيانات النشاط التجاري في Supabase
+export async function saveBusinessInfo(userId: string, businessInfo: BusinessInformation) {
   try {
-    // Always cache the latest data locally
-    setCachedBusinessInfo(businessInfo);
-    
-    // If we're offline, mark that we have pending changes and return
-    if (isOffline()) {
-      setPendingOfflineChanges(true);
-      toast.info("تم حفظ التغييرات محلياً، سيتم مزامنتها عند توفر الاتصال");
+    // التحقق من وجود الجدول قبل الاستعلام
+    const tableExists = await checkTableExists();
+    if (!tableExists) {
+      console.info("Table 'business_info' does not exist yet, will use local storage only");
+      
+      // تخزين البيانات محلياً في حال عدم وجود الجدول
+      localStorage.setItem(`business_info_${userId}`, JSON.stringify(businessInfo));
+      
       return true;
     }
-
-    // Save to Supabase
-    const { data, error } = await supabase.rpc(
-      'upsert_business_info',
-      { 
-        p_user_id: userId, 
-        p_data: businessInfo 
-      }
-    );
+    
+    const { error } = await supabase
+      .from('business_info')
+      .upsert({
+        user_id: userId,
+        data: businessInfo,
+        updated_at: new Date().toISOString()
+      }, {
+        onConflict: 'user_id'
+      });
 
     if (error) {
       console.error("Error saving business info to Supabase:", error);
-      setPendingOfflineChanges(true);
-      return false;
+      // تخزين البيانات محلياً في حال فشل الحفظ على السيرفر
+      localStorage.setItem(`business_info_${userId}`, JSON.stringify(businessInfo));
+      throw error;
     }
 
-    // Update last synced timestamp and clear pending changes flag
-    setLastSyncedTimestamp(new Date().toISOString());
-    setPendingOfflineChanges(false);
     return true;
   } catch (error) {
-    console.error("Unexpected error saving business info:", error);
-    setPendingOfflineChanges(true);
+    console.error("Error saving business info to Supabase:", error);
     return false;
   }
-};
+}
 
-/**
- * Sync business info between local storage and Supabase
- */
-export const syncBusinessInfo = async (userId: string): Promise<BusinessInformation | null> => {
+// مزامنة بيانات النشاط التجاري
+export async function syncBusinessInfo(userId: string) {
   try {
-    // If we're offline, can't sync
-    if (isOffline()) {
-      return getCachedBusinessInfo();
+    // التحقق من وجود بيانات محلية
+    const localData = localStorage.getItem(`business_info_${userId}`);
+    if (!localData) {
+      return await getBusinessInfo(userId);
     }
 
-    const cachedData = getCachedBusinessInfo();
-    const lastSynced = getLastSyncedTimestamp();
+    // محاولة حفظ البيانات المحلية على السيرفر
+    const businessInfo = JSON.parse(localData) as BusinessInformation;
+    const saveSucceeded = await saveBusinessInfo(userId, businessInfo);
     
-    // If we have no cached data, just fetch from server
-    if (!cachedData) {
-      return getBusinessInfoFromSupabase(userId);
+    if (saveSucceeded) {
+      // في حال نجاح الحفظ، جلب البيانات المحدثة من السيرفر
+      return await getBusinessInfo(userId);
     }
-
-    // Try to synchronize with server
-    try {
-      // Since the sync_business_info function might not be available yet, 
-      // we'll just use a simple save and fetch approach
-      if (hasPendingOfflineChanges()) {
-        // Save local data to server
-        await saveBusinessInfoToSupabase(userId, cachedData);
-      }
-      
-      // Fetch the latest data from server
-      const serverData = await getBusinessInfoFromSupabase(userId);
-      if (serverData) {
-        setLastSyncedTimestamp(new Date().toISOString());
-        setPendingOfflineChanges(false);
-        setCachedBusinessInfo(serverData);
-        return serverData;
-      }
-      
-      return cachedData;
-    } catch (syncError) {
-      console.error("Error during sync:", syncError);
-      return cachedData;
-    }
+    
+    return businessInfo;
   } catch (error) {
-    console.error("Unexpected error during sync:", error);
-    return getCachedBusinessInfo();
-  }
-};
-
-/**
- * Setup periodic sync
- */
-export const setupPeriodicSync = (userId: string, onSync?: (syncTime: Date) => void, interval = DEFAULT_SYNC_INTERVAL): () => void => {
-  // Initial sync
-  syncBusinessInfo(userId).then(result => {
-    if (result) {
-      onSync?.(new Date());
-    }
-  });
-  
-  // Setup interval
-  const intervalId = setInterval(() => {
-    if (!isOffline() && (hasPendingOfflineChanges() || userId)) {
-      syncBusinessInfo(userId).then(result => {
-        if (result) {
-          onSync?.(new Date());
-        }
-      });
-    }
-  }, interval);
-  
-  // Return cleanup function
-  return () => clearInterval(intervalId);
-};
-
-/**
- * Listen for online/offline events
- */
-export const setupOnlineListener = (userId: string, onConnectionChange?: (online: boolean) => void): () => void => {
-  const handleOnline = () => {
-    toast.success("تم استعادة الاتصال بالإنترنت");
-    onConnectionChange?.(true);
+    console.error("Error syncing business info:", error);
     
-    if (hasPendingOfflineChanges()) {
-      toast.info("جاري مزامنة التغييرات...");
-      syncBusinessInfo(userId);
+    // في حال فشل المزامنة، إرجاع البيانات المحلية
+    const localData = localStorage.getItem(`business_info_${userId}`);
+    return localData ? JSON.parse(localData) as BusinessInformation : null;
+  }
+}
+
+// إعداد مزامنة دورية
+export function setupPeriodicSync(userId: string, onSync: (syncTime: Date) => void) {
+  const syncInterval = 5 * 60 * 1000; // 5 minutes
+  const intervalId = setInterval(async () => {
+    if (navigator.onLine) {
+      const syncedData = await syncBusinessInfo(userId);
+      if (syncedData) {
+        onSync(new Date());
+      }
     }
-  };
+  }, syncInterval);
 
+  return () => clearInterval(intervalId);
+}
+
+// إعداد مراقبة الاتصال بالإنترنت
+export function setupOnlineListener(userId: string, onStatusChange: (online: boolean) => void) {
+  const handleOnline = async () => {
+    onStatusChange(true);
+    await syncBusinessInfo(userId);
+  };
+  
   const handleOffline = () => {
-    toast.warning("انقطع الاتصال بالإنترنت، التغييرات ستحفظ محلياً");
-    onConnectionChange?.(false);
+    onStatusChange(false);
   };
-
+  
   window.addEventListener('online', handleOnline);
   window.addEventListener('offline', handleOffline);
   
-  // Return cleanup function
   return () => {
     window.removeEventListener('online', handleOnline);
     window.removeEventListener('offline', handleOffline);
   };
-};
-
-// Make exports compatible with existing code
-export const getBusinessInfo = getBusinessInfoFromSupabase;
-export const saveBusinessInfo = saveBusinessInfoToSupabase;
+}

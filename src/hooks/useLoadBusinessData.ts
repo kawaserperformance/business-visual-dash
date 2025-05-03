@@ -27,7 +27,20 @@ export const useLoadBusinessData = (
   const [syncTimeoutId, setSyncTimeoutId] = useState<NodeJS.Timeout | null>(null);
   const [lastSyncedAt, setLastSyncedAt] = useState<Date | null>(null);
   
-  // Function to refresh data from backend
+  // استخدام البيانات المحلية إذا لم يتم العثور على بيانات على السيرفر
+  const getLocalBusinessInfo = (userId: string): BusinessInformation | null => {
+    try {
+      const localData = localStorage.getItem(`business_info_${userId}`);
+      if (localData) {
+        return JSON.parse(localData);
+      }
+    } catch (error) {
+      console.error("Error reading local business info:", error);
+    }
+    return null;
+  };
+  
+  // دالة لتحديث البيانات من السيرفر أو المصادر المحلية
   const refreshData = async () => {
     try {
       setIsLoading(true);
@@ -41,19 +54,22 @@ export const useLoadBusinessData = (
         return;
       }
       
-      // Get business info from database using the authenticated user's ID
-      const result = await getBusinessInfo(user.id);
+      // محاولة جلب البيانات من السيرفر
+      const serverData = await getBusinessInfo(user.id);
       
-      // Create a proper response object
+      // استخدام البيانات المحلية إذا لم يتم العثور على بيانات على السيرفر
+      const finalData = serverData || getLocalBusinessInfo(user.id);
+      
+      // إنشاء كائن استجابة مناسب
       const response: BusinessInfoResponse = {
-        success: !!result,
-        data: result || null
+        success: !!finalData,
+        data: finalData
       };
       
       if (response.success && response.data) {
         setBusinessInfo(response.data);
         
-        // Sync business params with loaded data
+        // مزامنة معلمات العمل مع البيانات المحملة
         const financialPlan = response.data.financialPlan;
         const marketingStrategy = response.data.marketingStrategy;
         const productsServices = response.data.productsServices;
@@ -80,8 +96,11 @@ export const useLoadBusinessData = (
           description: "تم تحميل بيانات النشاط التجاري بنجاح"
         });
       } else if (!businessInfo) {
-        // Initialize with default data if no data found and we don't have any data yet
+        // تهيئة البيانات الافتراضية إذا لم يتم العثور على بيانات ولم يكن لدينا بيانات حالية
         initializeDefaultBusinessInfo();
+        toast.info("تم تهيئة البيانات الافتراضية", {
+          description: "لم نتمكن من العثور على بيانات محفوظة"
+        });
       }
     } catch (error) {
       console.error("Error loading business data:", error);
@@ -89,7 +108,7 @@ export const useLoadBusinessData = (
           description: "لم نتمكن من تحميل البيانات المحفوظة."
       });
       
-      // Initialize with default data if an error occurs
+      // تهيئة البيانات الافتراضية في حال حدوث خطأ
       if (!businessInfo) {
         initializeDefaultBusinessInfo();
       }
@@ -98,16 +117,16 @@ export const useLoadBusinessData = (
     }
   };
 
-  // Set up data synchronization when user changes
+  // إعداد مزامنة البيانات عند تغير المستخدم
   useEffect(() => {
     if (user) {
-      // Set up periodic sync
+      // إعداد مزامنة دورية
       const stopPeriodicSync = setupPeriodicSync(user.id, (newSyncTime) => {
         setLastSyncedAt(newSyncTime);
         setHasPendingChanges(false);
       });
       
-      // Set up online/offline listener
+      // إعداد مراقب الاتصال بالإنترنت/عدم الاتصال
       const stopOnlineListener = setupOnlineListener(user.id, (online) => {
         setIsOnline(online);
         if (online && hasPendingChanges) {
@@ -115,25 +134,25 @@ export const useLoadBusinessData = (
         }
       });
       
-      // Initial data load
+      // تحميل البيانات الأولي
       refreshData();
       
       return () => {
         stopPeriodicSync();
         stopOnlineListener();
         
-        // Clear any pending sync timeout
+        // إلغاء أي مؤقت مزامنة معلق
         if (syncTimeoutId) {
           clearTimeout(syncTimeoutId);
         }
       };
     } else {
-      // Load data on initial mount even if no user
+      // تحميل البيانات على التركيب الأولي حتى لو لم يكن هناك مستخدم
       refreshData();
     }
   }, [user?.id]);
 
-  // Function to trigger a manual sync with debounce
+  // دالة لتشغيل مزامنة يدوية مع مهلة
   const triggerSync = () => {
     if (syncTimeoutId) {
       clearTimeout(syncTimeoutId);
@@ -147,7 +166,7 @@ export const useLoadBusinessData = (
           setLastSyncedAt(new Date());
           setHasPendingChanges(false);
         }
-      }, 500); // Debounce for 500ms
+      }, 500); // مهلة لمدة 500 مللي ثانية
       
       setSyncTimeoutId(timeoutId);
     }
