@@ -1,7 +1,7 @@
 
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Home, Calculator, Information, Settings, RefreshCw, DollarSign, BarChart3, PieChart, LineChart, Share2, Users, ShoppingBag } from "lucide-react";
+import { Home, Calculator, Info, Settings, RefreshCw, DollarSign, BarChart3, PieChart, LineChart, Share2, Users, ShoppingBag } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
 import { useBusinessContext } from "@/contexts/BusinessContext";
@@ -43,7 +43,7 @@ export function DashboardSidebar({ open }: DashboardSidebarProps) {
       title: "عام",
       links: [
         { to: "/", icon: Home, text: "الرئيسية" },
-        { to: "/business-info", icon: Information, text: "بيانات النشاط" },
+        { to: "/business-info", icon: Info, text: "بيانات النشاط" },
         { to: "/data-relationships", icon: Share2, text: "علاقات البيانات" },
       ]
     },

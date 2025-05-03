@@ -3,7 +3,7 @@ import React, { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useBusinessContext } from "@/contexts/BusinessContext";
-import { CheckCircle2, CloudOff, CloudSync, Info } from "lucide-react";
+import { CheckCircle2, CloudOff, RefreshCw, Info } from "lucide-react";
 
 export function SyncStatusIndicator() {
   const { lastSyncedAt, isOnline, hasPendingChanges, triggerSync } = useBusinessContext();
@@ -54,7 +54,7 @@ export function SyncStatusIndicator() {
     
     if (hasPendingChanges) {
       return {
-        icon: <CloudSync className="h-4 w-4 ml-1 animate-pulse" />,
+        icon: <RefreshCw className="h-4 w-4 ml-1 animate-pulse" />,
         label: "غير متزامن",
         description: "لديك تغييرات غير متزامنة. انقر لمزامنة البيانات.",
         variant: "outline" as const
