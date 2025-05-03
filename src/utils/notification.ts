@@ -1,5 +1,5 @@
 
-import { toast, Toast } from "sonner";
+import { toast } from "sonner";
 
 // Interface for notification options
 export interface NotificationOptions {
@@ -86,21 +86,13 @@ export const notification = {
   // Promise notification helper
   promise: <T>(
     promise: Promise<T>,
-    {
-      loading,
-      success,
-      error,
-    }: {
+    messages: {
       loading: string;
       success: (data: T) => string;
       error: (error: Error) => string;
     },
     options?: NotificationOptions
   ) => {
-    return toast.promise(promise, {
-      loading,
-      success,
-      error,
-    }, options);
+    return toast.promise(promise, messages, options);
   },
 };

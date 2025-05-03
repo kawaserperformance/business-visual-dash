@@ -1,6 +1,7 @@
 
 import React, { Suspense, ReactNode, lazy, ComponentType, useState, useEffect } from 'react';
 import { Skeleton } from './skeleton';
+import { cn } from "@/lib/utils";
 
 interface LazyLoadProps {
   component: () => Promise<{ default: ComponentType<any> }>;
