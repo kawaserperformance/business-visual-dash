@@ -34,15 +34,57 @@ export const BusinessInfoSummary: React.FC<BusinessInfoSummaryProps> = ({ busine
   
   const relationships = getDataRelationships();
 
+  // Make sure we always have proper default objects that match the expected types
+  const basicInfoData = businessInfo.basicInfo || {
+    businessName: "",
+    industry: "",
+    description: "",
+    foundedDate: "",
+    employeesCount: 0,
+    location: "",
+    contactInfo: {
+      email: "",
+      phone: "",
+      website: "",
+      address: ""
+    }
+  };
+
+  const productsServicesData = businessInfo.productsServices || {
+    items: [],
+    averageUnitCost: 0,
+    averageSellingPrice: 0,
+    averageProfitMargin: 0
+  };
+
+  const marketInfoData = businessInfo.marketInfo || {
+    targetMarket: "",
+    marketSize: 0,
+    competitors: [],
+    marketShare: 0,
+    marketGrowthRate: 0,
+    targetAudience: ""
+  };
+
+  const marketingStrategyData = businessInfo.marketingStrategy || {
+    channels: [],
+    marketingBudget: 0,
+    advertisingCostPercentage: 0,
+    contentProductionCost: 0,
+    influencerMarketingCost: 0,
+    marketingTeamCost: 0,
+    advertisingTaxRate: 0.14
+  };
+
   return (
     <div className="space-y-6">
-      <BusinessOverview basicInfo={businessInfo.basicInfo || {}} />
+      <BusinessOverview basicInfo={basicInfoData} />
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <SectionCard
           section="productsServices"
           title="المنتجات والخدمات"
-          icon={<ProductsServicesSummary productsServices={businessInfo.productsServices || {}} />}
+          icon={<ProductsServicesSummary productsServices={productsServicesData} />}
           content={null}
           relationships={relationships}
         />
@@ -50,7 +92,7 @@ export const BusinessInfoSummary: React.FC<BusinessInfoSummaryProps> = ({ busine
         <SectionCard
           section="marketInfo"
           title="بيانات السوق"
-          icon={<MarketInfoSummary marketInfo={businessInfo.marketInfo || {}} />}
+          icon={<MarketInfoSummary marketInfo={marketInfoData} />}
           content={null}
           relationships={relationships}
         />
@@ -58,7 +100,7 @@ export const BusinessInfoSummary: React.FC<BusinessInfoSummaryProps> = ({ busine
         <SectionCard
           section="marketingStrategy"
           title="استراتيجية التسويق"
-          icon={<MarketingStrategySummary marketingStrategy={businessInfo.marketingStrategy || {}} />}
+          icon={<MarketingStrategySummary marketingStrategy={marketingStrategyData} />}
           content={null}
           relationships={relationships}
         />
