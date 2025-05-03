@@ -26,10 +26,19 @@ export function BusinessInfoLayout() {
     hasPendingChanges,
     isOnline,
     updateBusinessInfo,
+    refreshData,
   } = useBusinessContext();
   
   const { handleSave, lastSaveTime, cleanup, scheduleAutoSave } = useBusinessSave();
   const { handleExport, handleImport } = useBusinessImportExport();
+  
+  // التحقق من وجود بيانات وإعادة تحميلها إذا كانت فارغة
+  useEffect(() => {
+    if (!businessInfo && !isLoading) {
+      console.log("No business data found, refreshing data...");
+      refreshData();
+    }
+  }, [businessInfo, isLoading, refreshData]);
   
   // Calculate completion percentage for each section
   const getCompletionData = () => {
@@ -173,6 +182,26 @@ export function BusinessInfoLayout() {
     }
   };
 
+  // إضافة رسالة توضيحية إذا كانت البيانات فارغة
+  if (!businessInfo) {
+    return (
+      <div className="p-6">
+        <Card className="p-6">
+          <h2 className="text-2xl font-bold mb-6 text-center">بيانات النشاط التجاري</h2>
+          <div className="text-center p-8 space-y-4">
+            <p className="text-lg">لم يتم العثور على بيانات النشاط التجاري</p>
+            <button 
+              onClick={refreshData}
+              className="px-4 py-2 bg-primary text-white rounded-md hover:bg-primary/90"
+            >
+              تحميل البيانات
+            </button>
+          </div>
+        </Card>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6 animate-fade-in">
       {/* Hidden file input for import functionality */}
@@ -212,7 +241,7 @@ export function BusinessInfoLayout() {
         {/* محتوى الصفحة الرئيسي */}
         <Card className={`md:col-span-9 ${isMobile ? 'p-2' : 'p-6'}`}>
           <div className="animate-content-fade">
-            <Outlet context={{ updateBusinessInfo, completionData, businessInfo, scheduleAutoSave }} />
+            <Outlet context={{ updateBusinessInfo, completionData, businessInfo, scheduleAutoSave, refreshData }} />
           </div>
         </Card>
       </div>

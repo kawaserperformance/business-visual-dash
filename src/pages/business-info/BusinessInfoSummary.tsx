@@ -5,7 +5,8 @@ import { BusinessInfoSummary as BusinessInfoSummaryComponent } from "@/component
 import { BusinessInformation } from "@/types/business-info";
 import { BusinessLoadingState } from "@/components/business-info/layout/BusinessLoadingState";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
-import { AlertCircle } from "lucide-react";
+import { AlertCircle, RefreshCw } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 interface BusinessInfoContext {
   updateBusinessInfo: (field: keyof BusinessInformation, data: any) => Promise<void>;
@@ -14,11 +15,12 @@ interface BusinessInfoContext {
     sections: Record<string, number>;
   };
   businessInfo: BusinessInformation | null;
+  refreshData: () => Promise<void>;
   isLoading?: boolean;
 }
 
 export default function BusinessInfoSummary() {
-  const { businessInfo, updateBusinessInfo, isLoading } = useOutletContext<BusinessInfoContext>();
+  const { businessInfo, updateBusinessInfo, isLoading, refreshData } = useOutletContext<BusinessInfoContext>();
   
   if (isLoading) {
     return <BusinessLoadingState />;
@@ -29,8 +31,17 @@ export default function BusinessInfoSummary() {
       <Alert variant="destructive" className="mb-6">
         <AlertCircle className="h-4 w-4" />
         <AlertTitle>خطأ في تحميل البيانات</AlertTitle>
-        <AlertDescription>
-          لم يتم العثور على بيانات النشاط التجاري. يرجى الانتقال إلى الصفحة الرئيسية وإعادة المحاولة.
+        <AlertDescription className="flex flex-col gap-2">
+          لم يتم العثور على بيانات النشاط التجاري. يرجى إعادة تحميل البيانات.
+          <Button 
+            onClick={refreshData}
+            variant="outline" 
+            size="sm" 
+            className="w-fit flex gap-2 items-center"
+          >
+            <RefreshCw className="h-4 w-4" />
+            إعادة تحميل البيانات
+          </Button>
         </AlertDescription>
       </Alert>
     );

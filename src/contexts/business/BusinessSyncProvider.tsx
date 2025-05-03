@@ -6,6 +6,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useBusinessSync as useBusinessSyncHook } from '@/hooks/business/useBusinessSync';
 import { useBusinessOnlineStatus } from '@/hooks/business/useBusinessOnlineStatus';
 import { useBusinessDataOperations } from '@/hooks/business/useBusinessData';
+import { notification } from '@/utils/notification';
 
 interface BusinessSyncState {
   isOnline: boolean;
@@ -92,19 +93,31 @@ export const BusinessSyncProvider = ({ children }: { children: ReactNode }) => {
   // Setup data sync on user change
   useEffect(() => {
     if (user) {
+      console.log("User is authenticated, setting up data sync");
+      
       // Setup online/offline listeners
       const { stopPeriodicSync, stopOnlineListener } = setupOnlineListeners();
       
       // Initial data load
-      refreshData();
+      refreshData().then(() => {
+        console.log("Initial data loaded");
+        notification.success("تم تحميل البيانات", {
+          description: "تم تحميل بيانات النشاط التجاري بنجاح"
+        });
+      }).catch(err => {
+        console.error("Error loading initial data:", err);
+      });
       
       return () => {
         stopPeriodicSync();
         stopOnlineListener();
       };
     } else {
+      console.log("No authenticated user, loading default data");
       // Initial load without user
-      refreshData();
+      refreshData().catch(err => {
+        console.error("Error loading default data:", err);
+      });
     }
   }, [user?.id, refreshData, setupOnlineListeners]);
 
@@ -115,11 +128,33 @@ export const BusinessSyncProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [lastSyncedAt]);
 
+  // Modified wrapper for refreshData to better handle errors and provide feedback
+  const enhancedRefreshData = useCallback(async () => {
+    try {
+      console.log("Refreshing business data...");
+      setIsLoading(true);
+      await refreshData();
+      console.log("Data refreshed successfully");
+      notification.success("تم تحديث البيانات", {
+        description: "تم تحديث بيانات النشاط التجاري بنجاح"
+      });
+      return true;
+    } catch (error) {
+      console.error("Error refreshing data:", error);
+      notification.error("خطأ في تحديث البيانات", {
+        description: "حدث خطأ أثناء تحديث البيانات، يرجى المحاولة مرة أخرى"
+      });
+      return false;
+    } finally {
+      setIsLoading(false);
+    }
+  }, [refreshData, setIsLoading]);
+
   return (
     <BusinessSyncContext.Provider
       value={{
         ...state,
-        refreshData,
+        refreshData: enhancedRefreshData,
         triggerSync,
         getDataRelationships,
         setHasPendingChanges

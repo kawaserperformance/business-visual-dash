@@ -13,6 +13,8 @@ export const BusinessOverview: React.FC<BusinessOverviewProps> = ({ basicInfo })
   const hasBasicInfo = basicInfo && 
     (basicInfo.businessName || basicInfo.industry || basicInfo.description);
   
+  console.log("Basic Info in Overview Component:", basicInfo); // إضافة للتشخيص
+  
   return (
     <Card>
       <CardHeader>
@@ -55,4 +57,4 @@ export const BusinessOverview: React.FC<BusinessOverviewProps> = ({ basicInfo })
       </CardContent>
     </Card>
   );
-};
+}
