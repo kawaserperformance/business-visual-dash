@@ -47,13 +47,13 @@ export default function BreakEven() {
   };
   
   const handleSave = async () => {
-    const success = await saveAllData();
+    await saveAllData();
     
     if (isOffline()) {
       toast.info("تم حفظ البيانات محلياً", {
         description: "ستتم مزامنة البيانات عند استعادة الاتصال بالإنترنت."
       });
-    } else if (success) {
+    } else {
       toast.success("تم حفظ البيانات بنجاح", {
         description: "تم حفظ وتخزين بيانات النشاط التجاري."
       });
@@ -96,7 +96,7 @@ export default function BreakEven() {
         </div>
 
         {isOffline() && (
-          <Alert variant="warning" className="bg-amber-50 border-amber-200">
+          <Alert>
             <AlertTitle className="flex items-center gap-2">
               وضع عدم الاتصال <Badge variant="outline" className="bg-amber-100">Offline</Badge>
             </AlertTitle>

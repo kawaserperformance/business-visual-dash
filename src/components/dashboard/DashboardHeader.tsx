@@ -1,15 +1,17 @@
 
 import React from "react";
 import { DashboardSyncIndicator } from "./DashboardSyncIndicator";
-import { UserProfileButton } from "../auth/UserProfileButton";
+import UserProfileButton from "../auth/UserProfileButton";
 
 interface DashboardHeaderProps {
   heading: string;
   subheading?: string;
   children?: React.ReactNode;
+  setSidebarOpen?: React.Dispatch<React.SetStateAction<boolean>>;
+  sidebarOpen?: boolean;
 }
 
-export function DashboardHeader({ heading, subheading, children }: DashboardHeaderProps) {
+export function DashboardHeader({ heading, subheading, children, setSidebarOpen, sidebarOpen }: DashboardHeaderProps) {
   return (
     <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center pb-4 border-b mb-6">
       <div>
