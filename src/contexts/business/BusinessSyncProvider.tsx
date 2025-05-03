@@ -129,7 +129,7 @@ export const BusinessSyncProvider = ({ children }: { children: ReactNode }) => {
   }, [lastSyncedAt]);
 
   // Modified wrapper for refreshData to better handle errors and provide feedback
-  const enhancedRefreshData = useCallback(async () => {
+  const enhancedRefreshData = useCallback(async (): Promise<void> => {
     try {
       console.log("Refreshing business data...");
       setIsLoading(true);
@@ -138,13 +138,11 @@ export const BusinessSyncProvider = ({ children }: { children: ReactNode }) => {
       notification.success("تم تحديث البيانات", {
         description: "تم تحديث بيانات النشاط التجاري بنجاح"
       });
-      return true;
     } catch (error) {
       console.error("Error refreshing data:", error);
       notification.error("خطأ في تحديث البيانات", {
         description: "حدث خطأ أثناء تحديث البيانات، يرجى المحاولة مرة أخرى"
       });
-      return false;
     } finally {
       setIsLoading(false);
     }
