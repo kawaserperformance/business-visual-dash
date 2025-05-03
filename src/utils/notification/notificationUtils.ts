@@ -52,7 +52,7 @@ export const notificationUtils = {
     }
     
     // Use toast.promise with the combined options
-    return toast.promise(promise, messages, options);
+    return toast.promise(promise, messages, { ...options });
   },
   
   /**
