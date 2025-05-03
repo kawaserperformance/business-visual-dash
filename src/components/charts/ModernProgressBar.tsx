@@ -25,27 +25,31 @@ export const ModernProgressBar: React.FC<ModernProgressBarProps> = ({
   formatter = (value: number) => `${value.toFixed(0)}%`,
 }) => {
   const { colors } = useChartTheme();
-  const colorPalette = colors[colorScheme];
+  const colorPalette = colors[colorScheme] || colors.primary;
   
   const percentage = target ? Math.min((value / target) * 100, 100) : 0;
   const displayValue = formatter(value);
 
   const heightClass = {
-    sm: "h-2",
-    md: "h-3",
-    lg: "h-4",
-  }[size];
+    sm: "h-1.5",
+    md: "h-2.5",
+    lg: "h-3.5",
+  }[size] || "h-2.5";
 
   // Get gradient colors for the progress bar
-  const startColor = colorPalette[0];
-  const endColor = colorPalette[1] || colorPalette[0];
+  const startColor = Array.isArray(colorPalette) && colorPalette.length > 0 
+    ? colorPalette[0] 
+    : "#2563eb";
+  const endColor = Array.isArray(colorPalette) && colorPalette.length > 1
+    ? colorPalette[1] 
+    : startColor;
 
   return (
     <div className={`w-full ${className}`}>
-      <div className="flex justify-between items-center mb-2">
-        <span className="text-sm font-medium">{title}</span>
+      <div className="flex justify-between items-center mb-1 md:mb-2">
+        <span className="text-xs md:text-sm font-medium truncate max-w-[75%]">{title}</span>
         {showPercentage && (
-          <span className="text-sm font-bold" style={{ color: startColor }}>
+          <span className="text-xs md:text-sm font-bold" style={{ color: startColor }}>
             {displayValue}
           </span>
         )}
@@ -53,8 +57,8 @@ export const ModernProgressBar: React.FC<ModernProgressBarProps> = ({
       <div className="relative">
         <Progress 
           value={percentage}
-          className={`w-full ${heightClass} bg-gray-200 dark:bg-gray-700`}
-          indicatorClassName={`bg-gradient-to-r transition-all duration-300`}
+          className={`w-full ${heightClass} bg-gray-100 dark:bg-gray-700`}
+          indicatorClassName="transition-all duration-500"
           style={{
             backgroundImage: `linear-gradient(to right, ${startColor}, ${endColor})`,
           }}

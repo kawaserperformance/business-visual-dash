@@ -25,24 +25,17 @@ export function CostEfficiencyMetrics({ businessParams, results }: CostEfficienc
   
   // Calculate cost per revenue
   const costPerRevenueRatio = (results.totalMonthlyCost / results.totalMonthlySales) * 100;
-
-  // Utility function to determine color based on value
-  const getColorScheme = (value: number, thresholds: [number, number]): "success" | "warning" | "danger" => {
-    if (value < thresholds[0]) return "success";
-    if (value < thresholds[1]) return "warning";
-    return "danger";
-  };
   
   return (
     <Card>
-      <CardHeader>
-        <CardTitle>مؤشرات كفاءة التكاليف</CardTitle>
+      <CardHeader className="pb-2">
+        <CardTitle className="text-lg md:text-xl">مؤشرات كفاءة التكاليف</CardTitle>
       </CardHeader>
       <CardContent>
         {/* Cost Ratios Section */}
         <div className="mb-6">
-          <h4 className="text-md font-medium mb-3">توزيع التكاليف</h4>
-          <div className="space-y-4">
+          <h4 className="text-sm md:text-md font-medium mb-3">توزيع التكاليف</h4>
+          <div className="space-y-3 md:space-y-4">
             <ModernProgressBar 
               title="نسبة التكاليف الثابتة" 
               value={fixedCostRatio} 
@@ -68,43 +61,43 @@ export function CostEfficiencyMetrics({ businessParams, results }: CostEfficienc
         </div>
 
         {/* Unit Cost & Efficiency Metrics */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-          <div className="bg-gray-50 dark:bg-gray-800 p-3 rounded-lg border">
-            <p className="text-sm text-muted-foreground">تكلفة الوحدة الإجمالية</p>
-            <p className="font-bold text-lg">{formatCurrency(results.unitCostWithVariableMargin)} ريال</p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 md:gap-3">
+          <div className="bg-gray-50 dark:bg-gray-800 p-2 md:p-3 rounded-lg border">
+            <p className="text-xs md:text-sm text-muted-foreground">تكلفة الوحدة الإجمالية</p>
+            <p className="font-bold text-base md:text-lg">{formatCurrency(results.unitCostWithVariableMargin)} ريال</p>
           </div>
           
-          <div className="bg-gray-50 dark:bg-gray-800 p-3 rounded-lg border">
-            <p className="text-sm text-muted-foreground">التكلفة الثابتة للوحدة</p>
-            <p className="font-bold text-lg">{formatCurrency(fixedCostPerUnit)} ريال</p>
+          <div className="bg-gray-50 dark:bg-gray-800 p-2 md:p-3 rounded-lg border">
+            <p className="text-xs md:text-sm text-muted-foreground">التكلفة الثابتة للوحدة</p>
+            <p className="font-bold text-base md:text-lg">{formatCurrency(fixedCostPerUnit)} ريال</p>
           </div>
           
-          <div className="bg-gray-50 dark:bg-gray-800 p-3 rounded-lg border">
-            <p className="text-sm text-muted-foreground">التكلفة المتغيرة للوحدة</p>
-            <p className="font-bold text-lg">{formatCurrency(variableCostPerUnit)} ريال</p>
+          <div className="bg-gray-50 dark:bg-gray-800 p-2 md:p-3 rounded-lg border">
+            <p className="text-xs md:text-sm text-muted-foreground">التكلفة المتغيرة للوحدة</p>
+            <p className="font-bold text-base md:text-lg">{formatCurrency(variableCostPerUnit)} ريال</p>
           </div>
           
-          <div className="bg-gray-50 dark:bg-gray-800 p-3 rounded-lg border">
-            <p className="text-sm text-muted-foreground">تكلفة التسويق للوحدة</p>
-            <p className="font-bold text-lg">{formatCurrency(marketingCostPerUnit)} ريال</p>
+          <div className="bg-gray-50 dark:bg-gray-800 p-2 md:p-3 rounded-lg border">
+            <p className="text-xs md:text-sm text-muted-foreground">تكلفة التسويق للوحدة</p>
+            <p className="font-bold text-base md:text-lg">{formatCurrency(marketingCostPerUnit)} ريال</p>
           </div>
           
-          <div className="bg-gray-50 dark:bg-gray-800 p-3 rounded-lg border">
-            <p className="text-sm text-muted-foreground">نسبة التكلفة إلى الإيرادات</p>
-            <p className={`font-bold text-lg ${costPerRevenueRatio < 80 ? 'text-green-600' : costPerRevenueRatio < 95 ? 'text-yellow-600' : 'text-red-600'}`}>
+          <div className="bg-gray-50 dark:bg-gray-800 p-2 md:p-3 rounded-lg border">
+            <p className="text-xs md:text-sm text-muted-foreground">نسبة التكلفة إلى الإيرادات</p>
+            <p className={`font-bold text-base md:text-lg ${costPerRevenueRatio < 80 ? 'text-green-600' : costPerRevenueRatio < 95 ? 'text-yellow-600' : 'text-red-600'}`}>
               {costPerRevenueRatio.toFixed(1)}%
             </p>
           </div>
           
-          <div className="bg-gray-50 dark:bg-gray-800 p-3 rounded-lg border">
-            <p className="text-sm text-muted-foreground">استغلال الطاقة الإنتاجية</p>
-            <p className="font-bold text-lg">{capacityUtilization}%</p>
+          <div className="bg-gray-50 dark:bg-gray-800 p-2 md:p-3 rounded-lg border">
+            <p className="text-xs md:text-sm text-muted-foreground">استغلال الطاقة الإنتاجية</p>
+            <p className="font-bold text-base md:text-lg">{capacityUtilization}%</p>
             <p className="text-xs text-muted-foreground">(تقدير افتراضي)</p>
           </div>
           
-          <div className="bg-gray-50 dark:bg-gray-800 p-3 rounded-lg border">
-            <p className="text-sm text-muted-foreground">هامش الربح الإجمالي</p>
-            <p className={`font-bold text-lg ${results.roi > 20 ? 'text-green-600' : results.roi > 10 ? 'text-yellow-600' : 'text-red-600'}`}>
+          <div className="bg-gray-50 dark:bg-gray-800 p-2 md:p-3 rounded-lg border">
+            <p className="text-xs md:text-sm text-muted-foreground">هامش الربح الإجمالي</p>
+            <p className={`font-bold text-base md:text-lg ${results.roi > 20 ? 'text-green-600' : results.roi > 10 ? 'text-yellow-600' : 'text-red-600'}`}>
               {results.roi.toFixed(1)}%
             </p>
           </div>

@@ -24,37 +24,39 @@ export function CostsReportView({
   results
 }: CostsReportViewProps) {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-      <div>
-        <CostBreakdownChart data={costBreakdownData} />
+    <div className="space-y-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+        <div className="h-full">
+          <CostBreakdownChart data={costBreakdownData} />
+        </div>
+        
+        <div className="h-full">
+          <MarketingCostsChart data={marketingCostData} />
+        </div>
       </div>
       
       <div>
-        <MarketingCostsChart data={marketingCostData} />
-      </div>
-      
-      <div className="col-span-1 md:col-span-2">
         <CostEfficiencyMetrics 
           businessParams={businessParams}
           results={results}
         />
       </div>
       
-      <div className="col-span-1 md:col-span-2">
+      <div>
         <CostTrendsChart 
           businessParams={businessParams}
           results={results}
         />
       </div>
       
-      <div className="col-span-1 md:col-span-2">
+      <div>
         <CostOptimizationCard 
           businessParams={businessParams}
           results={results}
         />
       </div>
       
-      <div className="col-span-1 md:col-span-2">
+      <div>
         <SensitivityAnalysisTable 
           scenarios={sensitivityScenarios} 
         />

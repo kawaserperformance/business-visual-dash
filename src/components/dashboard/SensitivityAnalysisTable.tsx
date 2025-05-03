@@ -21,46 +21,48 @@ interface SensitivityAnalysisTableProps {
 export function SensitivityAnalysisTable({ scenarios }: SensitivityAnalysisTableProps) {
   return (
     <Card>
-      <CardHeader>
-        <CardTitle>تحليل الحساسية</CardTitle>
+      <CardHeader className="pb-2">
+        <CardTitle className="text-lg md:text-xl">تحليل الحساسية</CardTitle>
       </CardHeader>
-      <CardContent>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>السيناريو</TableHead>
-              <TableHead>تغيير الكمية</TableHead>
-              <TableHead>تغيير السعر</TableHead>
-              <TableHead>تغيير التكاليف الثابتة</TableHead>
-              <TableHead>نقطة التعادل (وحدات)</TableHead>
-              <TableHead>الربح الشهري</TableHead>
-              <TableHead>العائد على الاستثمار</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {scenarios.map((scenario) => (
-              <TableRow key={scenario.name}>
-                <TableCell className="font-medium">{scenario.name}</TableCell>
-                <TableCell>
-                  {scenario.unitChange > 0 ? '+' : ''}{scenario.unitChange}%
-                </TableCell>
-                <TableCell>
-                  {scenario.priceChange > 0 ? '+' : ''}{scenario.priceChange}%
-                </TableCell>
-                <TableCell>
-                  {scenario.fixedCostChange > 0 ? '+' : ''}{scenario.fixedCostChange}%
-                </TableCell>
-                <TableCell>{Math.round(scenario.breakEvenUnits)}</TableCell>
-                <TableCell className={scenario.profit >= 0 ? "text-green-600" : "text-red-600"}>
-                  {formatCurrency(scenario.profit)}
-                </TableCell>
-                <TableCell className={scenario.roi >= 0 ? "text-green-600" : "text-red-600"}>
-                  {scenario.roi.toFixed(1)}%
-                </TableCell>
+      <CardContent className="overflow-x-auto">
+        <div className="min-w-max">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="whitespace-nowrap">السيناريو</TableHead>
+                <TableHead className="whitespace-nowrap">تغيير الكمية</TableHead>
+                <TableHead className="whitespace-nowrap">تغيير السعر</TableHead>
+                <TableHead className="whitespace-nowrap">تغيير التكاليف الثابتة</TableHead>
+                <TableHead className="whitespace-nowrap">نقطة التعادل (وحدات)</TableHead>
+                <TableHead className="whitespace-nowrap">الربح الشهري</TableHead>
+                <TableHead className="whitespace-nowrap">العائد على الاستثمار</TableHead>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+            </TableHeader>
+            <TableBody>
+              {scenarios.map((scenario) => (
+                <TableRow key={scenario.name}>
+                  <TableCell className="font-medium whitespace-nowrap">{scenario.name}</TableCell>
+                  <TableCell className="whitespace-nowrap">
+                    {scenario.unitChange > 0 ? '+' : ''}{scenario.unitChange}%
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap">
+                    {scenario.priceChange > 0 ? '+' : ''}{scenario.priceChange}%
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap">
+                    {scenario.fixedCostChange > 0 ? '+' : ''}{scenario.fixedCostChange}%
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap">{Math.round(scenario.breakEvenUnits)}</TableCell>
+                  <TableCell className={`whitespace-nowrap ${scenario.profit >= 0 ? "text-green-600" : "text-red-600"}`}>
+                    {formatCurrency(scenario.profit)}
+                  </TableCell>
+                  <TableCell className={`whitespace-nowrap ${scenario.roi >= 0 ? "text-green-600" : "text-red-600"}`}>
+                    {scenario.roi.toFixed(1)}%
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
       </CardContent>
     </Card>
   );

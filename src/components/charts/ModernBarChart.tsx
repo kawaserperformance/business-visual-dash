@@ -1,6 +1,9 @@
 
 import React from "react";
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, Cell, ReferenceLine, Label } from "recharts";
+import { 
+  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, 
+  ResponsiveContainer, Cell, ReferenceLine, Label 
+} from "recharts";
 import { chartColors, CustomTooltip, GradientPack, useChartTheme } from "./ChartThemeProvider";
 import { formatCurrency } from "@/utils/calculationUtils";
 
@@ -36,25 +39,32 @@ export const ModernBarChart: React.FC<ModernBarChartProps> = ({
   referenceLabel,
 }) => {
   const { colors, isDarkMode } = useChartTheme();
-  const colorPalette = colors[colorScheme];
+  const colorPalette = colors[colorScheme] || colors.primary;
   const gradientId = `${colorScheme}-gradient`;
   
-  // Make sure we have valid gradient colors
-  const gradientColors = colors.gradients[colorScheme as keyof typeof colors.gradients] || colors.gradients.blue;
+  // Ensure we have valid gradient colors
+  const gradientKey = colorScheme as keyof typeof colors.gradients;
+  const gradientColors = colors.gradients[gradientKey] || colors.gradients.blue;
 
   // Fix the bar radius type issue
   const getBarRadius = () => {
-    return barShape === "rounded" ? [8, 8, 0, 0] as [number, number, number, number] : 0;
+    return barShape === "rounded" ? [5, 5, 0, 0] as [number, number, number, number] : 0;
   };
+
+  // Adjust margin based on screen size using viewport calculation
+  const isSmallScreen = typeof window !== 'undefined' && window.innerWidth < 768;
+  const margin = isSmallScreen 
+    ? { top: 10, right: 10, left: 0, bottom: 20 } 
+    : { top: 20, right: 30, left: isDarkMode ? 0 : 20, bottom: 40 };
 
   return (
     <div className={`w-full h-full ${className}`}>
-      {title && <h3 className="text-lg font-semibold mb-4">{title}</h3>}
+      {title && <h3 className="text-sm md:text-lg font-semibold mb-2 md:mb-4">{title}</h3>}
       <ResponsiveContainer width="100%" height="100%">
         <BarChart
           data={data}
-          margin={{ top: 20, right: 30, left: isDarkMode ? 0 : 20, bottom: 40 }}
-          className="text-sm"
+          margin={margin}
+          className="text-xs md:text-sm"
         >
           <defs>
             <GradientPack id={colorScheme} colors={gradientColors} />
@@ -66,24 +76,24 @@ export const ModernBarChart: React.FC<ModernBarChartProps> = ({
           />
           <XAxis 
             dataKey={xAxisDataKey} 
-            tick={{ fill: isDarkMode ? "#d1d5db" : "#4b5563", fontSize: 11 }}
+            tick={{ fill: isDarkMode ? "#d1d5db" : "#4b5563", fontSize: isSmallScreen ? 9 : 11 }}
             axisLine={{ stroke: isDarkMode ? "#374151" : "#d1d5db" }}
             tickLine={false}
-            padding={{ left: 10, right: 10 }}
-            label={xAxisLabel ? { 
+            padding={{ left: 5, right: 5 }}
+            label={xAxisLabel && !isSmallScreen ? { 
               value: xAxisLabel, 
               position: "bottom", 
-              offset: 20, 
+              offset: 15, 
               fill: isDarkMode ? "#d1d5db" : "#4b5563",
               fontSize: 12
             } : undefined}
           />
           <YAxis 
-            tick={{ fill: isDarkMode ? "#d1d5db" : "#4b5563", fontSize: 11 }}
+            tick={{ fill: isDarkMode ? "#d1d5db" : "#4b5563", fontSize: isSmallScreen ? 9 : 11 }}
             axisLine={{ stroke: isDarkMode ? "#374151" : "#d1d5db" }}
             tickLine={false}
-            width={60}
-            label={yAxisLabel ? { 
+            width={isSmallScreen ? 40 : 60}
+            label={yAxisLabel && !isSmallScreen ? { 
               value: yAxisLabel, 
               angle: -90, 
               position: "left", 
@@ -97,10 +107,10 @@ export const ModernBarChart: React.FC<ModernBarChartProps> = ({
           />
           <Legend 
             verticalAlign="top" 
-            height={36} 
+            height={isSmallScreen ? 24 : 36}
             iconType="circle" 
-            iconSize={8}
-            wrapperStyle={{ paddingBottom: "10px" }}
+            iconSize={isSmallScreen ? 6 : 8}
+            wrapperStyle={{ paddingBottom: isSmallScreen ? "5px" : "10px", fontSize: isSmallScreen ? 10 : 12 }}
           />
           {referenceLine !== undefined && (
             <ReferenceLine
@@ -109,11 +119,11 @@ export const ModernBarChart: React.FC<ModernBarChartProps> = ({
               strokeWidth={2}
               strokeDasharray="5 5"
               label={
-                referenceLabel ? {
+                referenceLabel && !isSmallScreen ? {
                   value: referenceLabel,
                   position: "top",
                   fill: "#ef4444",
-                  fontSize: 12,
+                  fontSize: 11,
                 } : undefined
               }
             />
@@ -123,7 +133,7 @@ export const ModernBarChart: React.FC<ModernBarChartProps> = ({
             fill={`url(#${gradientId})`}
             stroke={colorPalette[0]}
             strokeWidth={1}
-            barSize={barSize} 
+            barSize={isSmallScreen ? barSize * 0.7 : barSize} 
             radius={getBarRadius()}
             className="hover:opacity-80 transition-opacity duration-300"
             animationDuration={1500}

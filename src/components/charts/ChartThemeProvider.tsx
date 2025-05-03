@@ -44,9 +44,16 @@ export const ChartThemeProvider: React.FC<ChartThemeProviderProps> = ({
   children,
   isDarkMode = false,
 }) => {
+  // Detect system dark mode preference if not explicitly provided
+  const systemDarkMode = typeof window !== 'undefined' 
+    ? window.matchMedia("(prefers-color-scheme: dark)").matches 
+    : false;
+  
+  const effectiveDarkMode = isDarkMode || systemDarkMode;
+  
   const theme: ChartTheme = {
     colors: chartColors,
-    isDarkMode,
+    isDarkMode: effectiveDarkMode,
   };
 
   return (
@@ -68,23 +75,23 @@ export const CustomTooltip = ({
   if (active && payload && payload.length) {
     return (
       <div className={`
-        bg-white dark:bg-gray-800 p-3 border rounded-lg shadow-lg
+        bg-white dark:bg-gray-800 p-2 md:p-3 border rounded-lg shadow-lg text-xs md:text-sm
         backdrop-blur-sm border-gray-200 dark:border-gray-700
         ${className}
       `}>
-        {label && <p className="text-sm font-semibold mb-1">
+        {label && <p className="font-semibold mb-1">
           {labelFormatter ? labelFormatter(label) : label}
         </p>}
         {payload.map((entry: any, index: number) => (
           <div key={`item-${index}`} className="flex items-center gap-2 py-0.5">
             <div 
-              className="w-3 h-3 rounded-full" 
+              className="w-2 h-2 md:w-3 md:h-3 rounded-full" 
               style={{ backgroundColor: entry.color || entry.fill }}
             />
-            <span className="text-sm font-medium">
+            <span className="font-medium">
               {entry.name}:
             </span>
-            <span className="text-sm">
+            <span>
               {formatter ? formatter(entry.value, entry.name) : entry.value}
             </span>
           </div>
@@ -95,7 +102,7 @@ export const CustomTooltip = ({
   return null;
 };
 
-// Fixed version of the GradientPack component - we now check if colors is defined and has at least 2 elements
+// Fixed version of the GradientPack component with proper validation
 export const GradientPack = ({ id, colors }: { id: string, colors: string[] }) => {
   // Check if colors array exists and has the required elements before accessing them
   if (!colors || colors.length < 2) {
@@ -135,8 +142,8 @@ export const ModernChartContainer: React.FC<{
   className?: string;
 }> = ({ children, title, height = 300, className }) => {
   return (
-    <div className={`bg-white dark:bg-gray-900 rounded-xl shadow-md p-5 ${className}`}>
-      {title && <h3 className="text-lg font-semibold mb-4">{title}</h3>}
+    <div className={`bg-white dark:bg-gray-900 rounded-xl shadow-md p-3 md:p-5 ${className}`}>
+      {title && <h3 className="text-md md:text-lg font-semibold mb-2 md:mb-4">{title}</h3>}
       <div style={{ height: height }}>
         <ResponsiveContainer width="100%" height="100%">
           {children}

@@ -37,13 +37,16 @@ export const ModernPieChart: React.FC<ModernPieChartProps> = ({
   setActiveIndex
 }) => {
   const { colors, isDarkMode } = useChartTheme();
-  const colorPalette = colors[colorScheme];
+  const colorPalette = colors[colorScheme] || colors.primary;
   const [localActiveIndex, setLocalActiveIndex] = React.useState<number | undefined>(undefined);
+  
+  // Make sure we have valid data to avoid errors
+  const validData = Array.isArray(data) ? data : [];
   
   const effectiveActiveIndex = activeIndex !== undefined ? activeIndex : localActiveIndex;
   const handleSetActiveIndex = setActiveIndex || setLocalActiveIndex;
 
-  const totalValue = data.reduce((sum, item) => sum + item.value, 0);
+  const totalValue = validData.reduce((sum, item) => sum + item.value, 0);
 
   const renderCustomizedLabel = ({
     cx, cy, midAngle, innerRadius, outerRadius, percent, index
@@ -67,6 +70,7 @@ export const ModernPieChart: React.FC<ModernPieChartProps> = ({
         fontWeight="bold"
         textAnchor="middle"
         dominantBaseline="central"
+        className="select-none"
       >
         {`${(percent * 100).toFixed(0)}%`}
       </text>
@@ -85,7 +89,7 @@ export const ModernPieChart: React.FC<ModernPieChartProps> = ({
           cx={cx}
           cy={cy}
           innerRadius={innerRadius}
-          outerRadius={outerRadius + 10}
+          outerRadius={outerRadius + 6}
           startAngle={startAngle}
           endAngle={endAngle}
           fill={fill}
@@ -96,8 +100,8 @@ export const ModernPieChart: React.FC<ModernPieChartProps> = ({
           cy={cy}
           startAngle={startAngle}
           endAngle={endAngle}
-          innerRadius={outerRadius + 6}
-          outerRadius={outerRadius + 10}
+          innerRadius={outerRadius + 3}
+          outerRadius={outerRadius + 6}
           fill={fill}
         />
         {showPercentage && (
@@ -106,7 +110,7 @@ export const ModernPieChart: React.FC<ModernPieChartProps> = ({
             y={cy}
             textAnchor="middle"
             dominantBaseline="central"
-            fontSize={14}
+            fontSize={12}
             fontWeight="bold"
             fill={isDarkMode ? "#ffffff" : "#333333"}
             className="select-none"
@@ -133,15 +137,24 @@ export const ModernPieChart: React.FC<ModernPieChartProps> = ({
   const labelSize = showPercentage ? 14 : 0;
   const { innerRadius, outerRadius } = getRadiusPercentage();
 
+  // If we don't have valid data, render an empty chart with a message
+  if (!validData.length) {
+    return (
+      <div className={`w-full h-full flex items-center justify-center ${className}`}>
+        <p className="text-muted-foreground text-sm">لا توجد بيانات لعرضها</p>
+      </div>
+    );
+  }
+
   return (
     <div className={`w-full h-full ${className}`}>
-      {title && <h3 className="text-lg font-semibold mb-4">{title}</h3>}
+      {title && <h3 className="text-sm md:text-lg font-semibold mb-2 md:mb-4">{title}</h3>}
       <ResponsiveContainer width="100%" height="100%">
-        <PieChart margin={{ top: 5, right: 5, bottom: 5, left: 5 }}>
+        <PieChart margin={{ top: 0, right: 0, bottom: 0, left: 0 }}>
           <Pie
             activeIndex={effectiveActiveIndex}
             activeShape={renderActiveShape}
-            data={data}
+            data={validData}
             cx="50%"
             cy="50%"
             innerRadius={innerRadius}
@@ -150,11 +163,12 @@ export const ModernPieChart: React.FC<ModernPieChartProps> = ({
             onMouseEnter={onPieEnter}
             labelLine={false}
             label={type === "pie" ? renderCustomizedLabel : undefined}
-            strokeWidth={2}
+            strokeWidth={1}
             stroke={isDarkMode ? "#1f2937" : "#fff"}
+            className="drop-shadow-sm"
           >
-            {data.map((entry, index) => {
-              // Get color based on colorScheme
+            {validData.map((entry, index) => {
+              // Get color based on colorScheme or entry.color
               let fillColor;
               if (Array.isArray(colorPalette)) {
                 fillColor = entry.color || colorPalette[index % colorPalette.length];
@@ -177,7 +191,7 @@ export const ModernPieChart: React.FC<ModernPieChartProps> = ({
                 value={formatter(totalValue)}
                 offset={0}
                 style={{ 
-                  fontSize: '16px',
+                  fontSize: '14px',
                   fontWeight: 'bold',
                   fill: isDarkMode ? '#ffffff' : '#333333',
                 }}
@@ -192,15 +206,14 @@ export const ModernPieChart: React.FC<ModernPieChartProps> = ({
               />
             } 
           />
-          {showLegend && data.length > 0 && (
+          {showLegend && validData.length > 0 && (
             <Legend
               layout="horizontal"
               verticalAlign="bottom"
               align="center"
-              wrapperStyle={{ paddingTop: 20 }}
+              wrapperStyle={{ paddingTop: 10, fontSize: 11 }}
               iconType="circle"
               iconSize={8}
-              fontSize={12}
             />
           )}
         </PieChart>

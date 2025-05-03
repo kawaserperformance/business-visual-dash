@@ -17,13 +17,13 @@ export function MarketingCostsChart({ data }: MarketingCostsChartProps) {
   const totalCost = data.reduce((sum, item) => sum + item.value, 0);
 
   return (
-    <Card className="overflow-hidden">
-      <CardHeader>
-        <CardTitle>تحليل تكاليف التسويق</CardTitle>
+    <Card className="overflow-hidden h-full">
+      <CardHeader className="pb-2">
+        <CardTitle className="text-lg md:text-xl">تحليل تكاليف التسويق</CardTitle>
       </CardHeader>
       <CardContent>
         <ChartThemeProvider>
-          <div className="h-64 sm:h-72 md:h-80">
+          <div className="h-56 sm:h-64 md:h-72">
             <ModernPieChart
               data={data}
               colorScheme="secondary"
@@ -31,10 +31,10 @@ export function MarketingCostsChart({ data }: MarketingCostsChartProps) {
               type="donut"
             />
           </div>
-          <div className="mt-4">
+          <div className="mt-2 md:mt-4">
             <div className="text-center">
-              <p className="text-sm text-muted-foreground">إجمالي تكاليف التسويق</p>
-              <p className="text-2xl font-bold">{formatCurrency(totalCost)} ريال</p>
+              <p className="text-xs sm:text-sm text-muted-foreground">إجمالي تكاليف التسويق</p>
+              <p className="text-lg sm:text-xl md:text-2xl font-bold">{formatCurrency(totalCost)} ريال</p>
             </div>
           </div>
         </ChartThemeProvider>
