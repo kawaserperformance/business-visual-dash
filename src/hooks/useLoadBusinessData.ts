@@ -3,20 +3,27 @@ import { useEffect } from 'react';
 import { getBusinessInfo } from "@/services/businessInfoSupabase";
 import { toast } from "sonner";
 import { BusinessParams } from "@/utils/calculationUtils";
+import { BusinessInformation } from "@/types/business-info";
+
+interface BusinessInfoResponse {
+  success: boolean;
+  data?: BusinessInformation | null;
+  error?: string;
+}
 
 export const useLoadBusinessData = (
   isLoading: boolean,
   setIsLoading: (loading: boolean) => void,
-  businessInfo: any,
+  businessInfo: BusinessInformation | null,
   updateBusinessParams: (params: Partial<BusinessParams>) => void,
   initializeDefaultBusinessInfo: () => void,
-  setBusinessInfo: (info: any) => void
+  setBusinessInfo: (info: BusinessInformation) => void
 ) => {
   
   const refreshData = async () => {
     try {
       setIsLoading(true);
-      const result = await getBusinessInfo();
+      const result = await getBusinessInfo() as BusinessInfoResponse;
       
       if (result.success && result.data) {
         setBusinessInfo(result.data);
