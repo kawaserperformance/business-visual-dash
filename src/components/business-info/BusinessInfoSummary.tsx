@@ -11,6 +11,7 @@ import { FinancialPlanSummary } from "./summary/FinancialPlanSummary";
 
 interface BusinessInfoSummaryProps {
   businessInfo: BusinessInformation;
+  updateBusinessInfo?: (field: keyof BusinessInformation, data: any) => Promise<void>;
 }
 
 export const BusinessInfoSummary: React.FC<BusinessInfoSummaryProps> = ({ businessInfo }) => {

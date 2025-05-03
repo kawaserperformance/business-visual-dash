@@ -1,4 +1,3 @@
-
 import React from "react";
 import { FinancialPlan } from "@/types/business-info";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
