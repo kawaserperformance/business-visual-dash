@@ -1,21 +1,23 @@
 
-import React from "react";
+import React, { useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/components/ui/use-toast";
-import { BusinessParams, MarketingCosts } from "@/utils/calculationUtils";
+import { BusinessParams } from "@/utils/calculationUtils";
+import { useBusinessContext } from "@/contexts/BusinessContext";
 
-interface InputFormProps {
-  businessParams: BusinessParams;
-  onUpdateParams: (params: BusinessParams) => void;
-}
-
-export function InputForm({ businessParams, onUpdateParams }: InputFormProps) {
+export function InputForm() {
   const { toast } = useToast();
-  const [params, setParams] = React.useState<BusinessParams>(businessParams);
+  const { businessParams, updateBusinessParams, saveAllData } = useBusinessContext();
+  const [localParams, setLocalParams] = React.useState<BusinessParams>(businessParams);
+
+  // Update local params when business params change from context
+  useEffect(() => {
+    setLocalParams(businessParams);
+  }, [businessParams]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -24,12 +26,12 @@ export function InputForm({ businessParams, onUpdateParams }: InputFormProps) {
     const path = name.split(".");
     
     if (path.length === 1) {
-      setParams((prev) => ({
+      setLocalParams((prev) => ({
         ...prev,
         [name]: parseFloat(value) || 0,
       }));
     } else if (path.length === 2 && path[0] === "marketingCosts") {
-      setParams((prev) => ({
+      setLocalParams((prev) => ({
         ...prev,
         marketingCosts: {
           ...prev.marketingCosts,
@@ -41,11 +43,14 @@ export function InputForm({ businessParams, onUpdateParams }: InputFormProps) {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onUpdateParams(params);
+    updateBusinessParams(localParams);
     toast({
       title: "تم تحديث البيانات",
-      description: "تم تحديث حسابات المشروع بنجاح.",
+      description: "تم تحديث حسابات المشروع بنجاح وتطبيق التغييرات على جميع التقارير.",
     });
+    
+    // Save data to database
+    saveAllData();
   };
 
   return (
@@ -70,7 +75,7 @@ export function InputForm({ businessParams, onUpdateParams }: InputFormProps) {
                     id="monthlyUnits"
                     name="monthlyUnits"
                     type="number"
-                    value={params.monthlyUnits}
+                    value={localParams.monthlyUnits}
                     onChange={handleInputChange}
                     min="1"
                     className="text-left"
@@ -83,7 +88,7 @@ export function InputForm({ businessParams, onUpdateParams }: InputFormProps) {
                     id="unitDirectCost"
                     name="unitDirectCost"
                     type="number"
-                    value={params.unitDirectCost}
+                    value={localParams.unitDirectCost}
                     onChange={handleInputChange}
                     min="0"
                     step="0.01"
@@ -97,7 +102,7 @@ export function InputForm({ businessParams, onUpdateParams }: InputFormProps) {
                     id="profitMargin"
                     name="profitMargin"
                     type="number"
-                    value={params.profitMargin}
+                    value={localParams.profitMargin}
                     onChange={handleInputChange}
                     min="0"
                     max="1"
@@ -113,7 +118,7 @@ export function InputForm({ businessParams, onUpdateParams }: InputFormProps) {
                     id="variableCostMargin"
                     name="variableCostMargin"
                     type="number"
-                    value={params.variableCostMargin}
+                    value={localParams.variableCostMargin}
                     onChange={handleInputChange}
                     min="0"
                     max="1"
@@ -134,7 +139,7 @@ export function InputForm({ businessParams, onUpdateParams }: InputFormProps) {
                     id="monthlyFixedCost"
                     name="monthlyFixedCost"
                     type="number"
-                    value={params.monthlyFixedCost}
+                    value={localParams.monthlyFixedCost}
                     onChange={handleInputChange}
                     min="0"
                     className="text-left"
@@ -153,7 +158,7 @@ export function InputForm({ businessParams, onUpdateParams }: InputFormProps) {
                     id="marketingCosts.advertisingCostPercentage"
                     name="marketingCosts.advertisingCostPercentage"
                     type="number"
-                    value={params.marketingCosts.advertisingCostPercentage}
+                    value={localParams.marketingCosts.advertisingCostPercentage}
                     onChange={handleInputChange}
                     min="0"
                     className="text-left"
@@ -167,7 +172,7 @@ export function InputForm({ businessParams, onUpdateParams }: InputFormProps) {
                     id="marketingCosts.advertisingTaxRate"
                     name="marketingCosts.advertisingTaxRate"
                     type="number"
-                    value={params.marketingCosts.advertisingTaxRate}
+                    value={localParams.marketingCosts.advertisingTaxRate}
                     onChange={handleInputChange}
                     min="0"
                     max="1"
@@ -183,7 +188,7 @@ export function InputForm({ businessParams, onUpdateParams }: InputFormProps) {
                     id="marketingCosts.contentProductionCost"
                     name="marketingCosts.contentProductionCost"
                     type="number"
-                    value={params.marketingCosts.contentProductionCost}
+                    value={localParams.marketingCosts.contentProductionCost}
                     onChange={handleInputChange}
                     min="0"
                     className="text-left"
@@ -196,7 +201,7 @@ export function InputForm({ businessParams, onUpdateParams }: InputFormProps) {
                     id="marketingCosts.influencerCost"
                     name="marketingCosts.influencerCost"
                     type="number"
-                    value={params.marketingCosts.influencerCost}
+                    value={localParams.marketingCosts.influencerCost}
                     onChange={handleInputChange}
                     min="0"
                     className="text-left"
@@ -209,7 +214,7 @@ export function InputForm({ businessParams, onUpdateParams }: InputFormProps) {
                     id="marketingCosts.marketingTeamCost"
                     name="marketingCosts.marketingTeamCost"
                     type="number"
-                    value={params.marketingCosts.marketingTeamCost}
+                    value={localParams.marketingCosts.marketingTeamCost}
                     onChange={handleInputChange}
                     min="0"
                     className="text-left"
@@ -221,7 +226,7 @@ export function InputForm({ businessParams, onUpdateParams }: InputFormProps) {
           </Tabs>
           
           <div className="mt-6 flex justify-end">
-            <Button type="submit">تحديث الحسابات</Button>
+            <Button type="submit">تحديث الحسابات وحفظ البيانات</Button>
           </div>
         </form>
       </CardContent>

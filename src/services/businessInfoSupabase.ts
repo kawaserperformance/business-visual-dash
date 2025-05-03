@@ -17,8 +17,8 @@ export const saveBusinessInfoToSupabase = async (info: BusinessInformation) => {
     
     // Fix: Use proper type assertions for RPC parameters
     const { error } = await supabase.rpc('upsert_business_info', {
-      p_user_id: userId,
-      p_data: info as any
+      p_user_id: userId as string,
+      p_data: info as unknown as Record<string, any>
     });
 
     if (error) throw error;
@@ -50,7 +50,7 @@ export const getBusinessInfoFromSupabase = async () => {
     
     // Fix: Use proper type assertion for RPC parameter
     const { data, error } = await supabase.rpc('get_business_info', {
-      p_user_id: userId
+      p_user_id: userId as string
     });
 
     if (error) throw error;
