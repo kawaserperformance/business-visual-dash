@@ -1,0 +1,73 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700&display=swap');
+
+@tailwind base;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 238 71% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 238 71% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 238 71% 11%;
+    --primary: 143 71% 53%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 238 71% 11%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 220 16% 80%;
+    --muted-foreground: 238 15% 46%;
+    --accent: 48 100% 67%;
+    --accent-foreground: 238 71% 11%;
+    --destructive: 0 84% 43%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 220 13% 91%;
+    --input: 220 13% 91%;
+    --ring: 143 71% 53%;
+    --radius: 1rem;
+    
+    /* Custom brand colors */
+    --brand-green: 143 71% 53%;
+    --brand-navy: 238 71% 11%;
+    --brand-white: 0 0% 99%;
+    --brand-purple: 240 26% 40%;
+    --brand-gray: 220 16% 80%;
+    --brand-yellow: 48 100% 67%;
+    --brand-red: 0 84% 43%;
+  }
+  
+  .dark {
+    --background: 238 71% 7%;
+    --foreground: 0 0% 95%;
+    --card: 238 71% 9%;
+    --card-foreground: 0 0% 95%;
+    --popover: 238 71% 9%;
+    --popover-foreground: 0 0% 95%;
+    --primary: 143 71% 53%;
+    --primary-foreground: 238 71% 11%;
+    --secondary: 238 15% 20%;
+    --secondary-foreground: 0 0% 95%;
+    --muted: 238 15% 20%;
+    --muted-foreground: 220 16% 70%;
+    --accent: 48 100% 67%;
+    --accent-foreground: 238 71% 11%;
+    --destructive: 0 84% 50%;
+    --destructive-foreground: 0 0% 95%;
+    --border: 238 15% 20%;
+    --input: 238 15% 20%;
+    --ring: 143 71% 40%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    @apply scroll-smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: 'Rubik', system-ui, -apple-system, sans-serif;
+  }
+}

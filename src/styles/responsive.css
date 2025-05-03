@@ -1,0 +1,126 @@
+
+@tailwind utilities;
+
+/* Responsive layout adjustments */
+@media (max-width: 640px) {
+  .responsive-p {
+    padding: 0.75rem;
+  }
+  
+  .responsive-m {
+    margin: 0.75rem;
+  }
+  
+  .responsive-text {
+    font-size: 0.875rem;
+  }
+  
+  h1 {
+    font-size: 1.5rem;
+  }
+  
+  h2 {
+    font-size: 1.25rem;
+  }
+  
+  .dashboard-card-header {
+    padding: 0.75rem;
+  }
+  
+  .dashboard-card-title {
+    font-size: 1rem;
+  }
+
+  #root {
+    padding: 0.5rem;
+  }
+  
+  .sm-stack {
+    flex-direction: column !important;
+  }
+  
+  .sm-full-width {
+    width: 100% !important;
+  }
+  
+  .sm-hide {
+    display: none !important;
+  }
+  
+  .sm-center {
+    text-align: center !important;
+    justify-content: center !important;
+  }
+  
+  .sm-p {
+    padding: 0.5rem !important;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 1024px) {
+  .responsive-p {
+    padding: 1rem;
+  }
+  
+  .responsive-m {
+    margin: 1rem;
+  }
+  
+  .responsive-text {
+    font-size: 0.9375rem;
+  }
+  
+  h1 {
+    font-size: 1.75rem;
+  }
+  
+  h2 {
+    font-size: 1.5rem;
+  }
+  
+  .dashboard-card-header {
+    padding: 1rem;
+  }
+  
+  .dashboard-card-title {
+    font-size: 1.125rem;
+  }
+}
+
+/* Responsive container adjustments */
+#root {
+  max-width: 100%;
+  margin: 0 auto;
+  padding: clamp(0.5rem, 3vw, 2rem);
+  text-align: center;
+}
+
+/* Fluid images */
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* مساعد للتخطيط المرن */
+.fluid-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+  gap: clamp(0.5rem, 3vw, 1.5rem);
+}
+
+/* Fluid layouts */
+.fluid-content {
+  max-width: min(100%, 1200px);
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 5vw, 2rem);
+}
+
+/* تحسينات أداء للرسوم المتحركة */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

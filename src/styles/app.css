@@ -1,0 +1,65 @@
+
+@import './base.css';
+@import './typography.css';
+@import './components.css';
+@import './utilities.css';
+@import './responsive.css';
+
+/* Root level styles for app */
+#root {
+  max-width: 100%;
+  width: 100%;
+  margin: 0 auto;
+  padding: clamp(0.5rem, 5vw, 2rem);
+  text-align: center;
+}
+
+.logo {
+  height: clamp(4em, 10vw, 6em);
+  padding: clamp(0.8em, 5vw, 1.5em);
+  will-change: filter;
+  transition: filter 300ms;
+}
+
+.logo:hover {
+  filter: drop-shadow(0 0 2em #29e45caa);
+}
+
+.logo.react:hover {
+  filter: drop-shadow(0 0 2em #29e45caa);
+}
+
+@keyframes logo-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  a:nth-of-type(2) .logo {
+    animation: logo-spin infinite 20s linear;
+  }
+}
+
+.card {
+  padding: clamp(1em, 5vw, 2em);
+}
+
+.read-the-docs {
+  color: #3e3f5f;
+}
+
+/* ضمان الوصولية للأزرار */
+button, a {
+  min-height: clamp(32px, 6vh, 44px);
+  min-width: clamp(32px, 6vw, 44px);
+}
+
+/* مخططات وعناصر مثل مخططات التوابع */
+.fluid-chart {
+  min-height: clamp(200px, 50vh, 500px);
+  width: 100%;
+}

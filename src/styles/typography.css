@@ -1,0 +1,58 @@
+
+@tailwind components;
+
+@layer components {
+  /* Fluid typography */
+  h1 {
+    @apply text-2xl md:text-3xl lg:text-4xl font-bold;
+  }
+  
+  h2 {
+    @apply text-xl md:text-2xl lg:text-3xl font-bold;
+  }
+  
+  h3 {
+    @apply text-lg md:text-xl lg:text-2xl font-semibold;
+  }
+  
+  p {
+    @apply text-sm md:text-base;
+  }
+
+  /* Text hierarchy */
+  .text-title {
+    @apply text-base sm:text-xl md:text-2xl font-semibold tracking-tight;
+  }
+
+  .text-subtitle {
+    @apply text-sm sm:text-base md:text-lg text-muted-foreground;
+  }
+
+  /* Responsive font sizes */
+  .text-mobile-xs {
+    font-size: 0.675rem;
+    line-height: 1rem;
+  }
+  
+  .text-mobile-sm {
+    font-size: 0.75rem;
+    line-height: 1.1rem;
+  }
+  
+  .text-mobile-base {
+    font-size: 0.825rem;
+    line-height: 1.25rem;
+  }
+  
+  .text-fluid-sm {
+    font-size: clamp(0.75rem, 1vw, 0.875rem);
+  }
+  
+  .text-fluid-base {
+    font-size: clamp(0.875rem, 1.2vw, 1rem);
+  }
+  
+  .text-fluid-lg {
+    font-size: clamp(1rem, 1.5vw, 1.125rem);
+  }
+}

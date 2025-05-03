@@ -1,0 +1,107 @@
+
+@tailwind utilities;
+
+@layer utilities {
+  /* RTL support */
+  [dir="rtl"] .rtl\:space-x-reverse {
+    --tw-space-x-reverse: 1;
+  }
+  
+  /* Utility classes for RTL support */
+  .dir-rtl {
+    direction: rtl;
+  }
+  
+  /* Hide scrollbar for cleaner UI on some elements */
+  .hide-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  
+  .hide-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  
+  /* Prevent overflow */
+  .prevent-overflow {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+  
+  /* Aspect ratio containers */
+  .aspect-video {
+    aspect-ratio: 16 / 9;
+  }
+  
+  .aspect-square {
+    aspect-ratio: 1 / 1;
+  }
+  
+  .aspect-portrait {
+    aspect-ratio: 3 / 4;
+  }
+  
+  /* Text overflow handling */
+  .text-ellipsis {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+/* Brand color utility classes */
+.bg-brand-green {
+  background-color: #29e45c;
+}
+
+.bg-brand-navy {
+  background-color: #03062f;
+}
+
+.bg-brand-white {
+  background-color: #fdfdfd;
+}
+
+.bg-brand-purple {
+  background-color: #3e3f5f;
+}
+
+.bg-brand-gray {
+  background-color: #c1c1cb;
+}
+
+.bg-brand-yellow {
+  background-color: #ffde59;
+}
+
+.bg-brand-red {
+  background-color: #c60c0c;
+}
+
+.text-brand-green {
+  color: #29e45c;
+}
+
+.text-brand-navy {
+  color: #03062f;
+}
+
+.text-brand-white {
+  color: #fdfdfd;
+}
+
+.text-brand-purple {
+  color: #3e3f5f;
+}
+
+.text-brand-gray {
+  color: #c1c1cb;
+}
+
+.text-brand-yellow {
+  color: #ffde59;
+}
+
+.text-brand-red {
+  color: #c60c0c;
+}
