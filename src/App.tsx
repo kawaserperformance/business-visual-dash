@@ -17,32 +17,35 @@ import { BusinessProvider } from "@/contexts/BusinessContext";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
 import Auth from "@/pages/Auth";
 import LandingPage from "@/pages/LandingPage";
+import { AuthProvider } from "@/contexts/AuthContext";
 import "@/App.css";
 
 function App() {
   return (
-    <ThemeProvider defaultTheme="light">
-      <BusinessProvider>
-        <Router>
-          <Routes>
-            <Route path="/" element={<ProtectedRoute><Index /></ProtectedRoute>} />
-            <Route path="/costs" element={<ProtectedRoute><Costs /></ProtectedRoute>} />
-            <Route path="/break-even" element={<ProtectedRoute><BreakEven /></ProtectedRoute>} />
-            <Route path="/marketing" element={<ProtectedRoute><Marketing /></ProtectedRoute>} />
-            <Route path="/advertising-budget" element={<ProtectedRoute><AdvertisingBudget /></ProtectedRoute>} />
-            <Route path="/ad-budget-allocation" element={<ProtectedRoute><AdBudgetAllocation /></ProtectedRoute>} />
-            <Route path="/data-relationships" element={<ProtectedRoute><DataRelationships /></ProtectedRoute>} />
-            <Route path="/business-info" element={<ProtectedRoute><BusinessInfo /></ProtectedRoute>} />
-            <Route path="/business-rules" element={<ProtectedRoute><BusinessRules /></ProtectedRoute>} />
-            <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
-            <Route path="/auth" element={<Auth />} />
-            <Route path="/landing" element={<LandingPage />} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </Router>
-        <Toaster position="bottom-center" richColors />
-      </BusinessProvider>
-    </ThemeProvider>
+    <Router>
+      <AuthProvider>
+        <ThemeProvider defaultTheme="light">
+          <BusinessProvider>
+            <Routes>
+              <Route path="/" element={<ProtectedRoute><Index /></ProtectedRoute>} />
+              <Route path="/costs" element={<ProtectedRoute><Costs /></ProtectedRoute>} />
+              <Route path="/break-even" element={<ProtectedRoute><BreakEven /></ProtectedRoute>} />
+              <Route path="/marketing" element={<ProtectedRoute><Marketing /></ProtectedRoute>} />
+              <Route path="/advertising-budget" element={<ProtectedRoute><AdvertisingBudget /></ProtectedRoute>} />
+              <Route path="/ad-budget-allocation" element={<ProtectedRoute><AdBudgetAllocation /></ProtectedRoute>} />
+              <Route path="/data-relationships" element={<ProtectedRoute><DataRelationships /></ProtectedRoute>} />
+              <Route path="/business-info" element={<ProtectedRoute><BusinessInfo /></ProtectedRoute>} />
+              <Route path="/business-rules" element={<ProtectedRoute><BusinessRules /></ProtectedRoute>} />
+              <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
+              <Route path="/auth" element={<Auth />} />
+              <Route path="/landing" element={<LandingPage />} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+            <Toaster position="bottom-center" richColors />
+          </BusinessProvider>
+        </ThemeProvider>
+      </AuthProvider>
+    </Router>
   );
 }
 
