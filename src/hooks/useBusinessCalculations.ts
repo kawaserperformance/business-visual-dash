@@ -22,6 +22,10 @@ export const useBusinessCalculations = (initialParams: BusinessParams) => {
       marketingCosts: {
         ...prevParams.marketingCosts,
         ...(params.marketingCosts || {})
+      },
+      funnelDistribution: {
+        ...prevParams.funnelDistribution,
+        ...(params.funnelDistribution || {})
       }
     }));
   };
@@ -40,7 +44,8 @@ export const useBusinessCalculations = (initialParams: BusinessParams) => {
       monthlyFixedCost: businessParams.monthlyFixedCost,
       monthlyVariableCostMargin: businessParams.variableCostMargin * 100,
       expectedMonthlyUnits: businessParams.monthlyUnits,
-      breakEvenTimeframe: Math.ceil(results.breakEvenUnits / businessParams.monthlyUnits)
+      breakEvenTimeframe: Math.ceil(results.breakEvenUnits / businessParams.monthlyUnits),
+      initialInvestment: businessParams.initialInvestment || updatedInfo.financialPlan.initialInvestment
     };
     
     // Update marketing strategy data

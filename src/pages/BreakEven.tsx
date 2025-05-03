@@ -1,5 +1,5 @@
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { BreakEvenChart } from "@/components/dashboard/BreakEvenChart";
 import { InputForm } from "@/components/dashboard/InputForm";
 import { RecommendationsCard } from "@/components/dashboard/RecommendationsCard";
@@ -23,6 +23,7 @@ import { isOffline } from "@/integrations/supabase/client";
 export default function BreakEven() {
   const [activeTab, setActiveTab] = useState("input");
   const [isExporting, setIsExporting] = useState(false);
+  const [chartDataUpdated, setChartDataUpdated] = useState(false);
   const { 
     businessParams, 
     calculationResults, 
@@ -32,8 +33,25 @@ export default function BreakEven() {
     updateBusinessParams
   } = useBusinessContext();
 
-  const breakEvenChartData = generateBreakEvenChartData(businessParams, calculationResults);
-  const costBreakdownData = generateCostBreakdownData(businessParams, calculationResults);
+  // Generate chart data whenever relevant parameters change
+  // This ensures charts update when target profit changes
+  const [breakEvenChartData, setBreakEvenChartData] = useState(
+    generateBreakEvenChartData(businessParams, calculationResults)
+  );
+  const [costBreakdownData, setCostBreakdownData] = useState(
+    generateCostBreakdownData(businessParams, calculationResults)
+  );
+  
+  // Update chart data when relevant parameters change
+  useEffect(() => {
+    setBreakEvenChartData(generateBreakEvenChartData(businessParams, calculationResults));
+    setCostBreakdownData(generateCostBreakdownData(businessParams, calculationResults));
+    setChartDataUpdated(true);
+    
+    // Reset the flag after a short delay
+    const timer = setTimeout(() => setChartDataUpdated(false), 300);
+    return () => clearTimeout(timer);
+  }, [businessParams, calculationResults]);
 
   const handleExportPDF = () => {
     setIsExporting(true);
@@ -121,7 +139,8 @@ export default function BreakEven() {
             <div className="col-span-1 md:col-span-3">
               <BreakEvenChart 
                 data={breakEvenChartData} 
-                breakEvenPoint={calculationResults.breakEvenUnits} 
+                breakEvenPoint={calculationResults.breakEvenUnits}
+                results={calculationResults} 
               />
             </div>
             

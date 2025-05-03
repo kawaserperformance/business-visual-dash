@@ -6,22 +6,34 @@ import { BusinessParams, CalculationResults } from '../types/business';
  */
 export function generateBreakEvenChartData(params: BusinessParams, results: CalculationResults) {
   const maxUnits = Math.max(params.monthlyUnits * 1.5, results.breakEvenUnits * 1.2);
+  // If target profit is set and is significant, make sure chart includes those units
+  if (results.targetProfitUnits && results.targetProfitUnits > maxUnits * 0.8) {
+    maxUnits = results.targetProfitUnits * 1.2;
+  }
+  
   const dataPoints = 10;
   const unitStep = maxUnits / dataPoints;
+  
+  // Calculate fixed costs (monthly fixed costs + fixed marketing costs)
+  const fixedCosts = params.monthlyFixedCost + results.fixedMarketingCost;
   
   return Array.from({ length: dataPoints + 1 }, (_, i) => {
     const units = i * unitStep;
     const revenue = units * results.sellingPrice;
+    
+    // Variable costs include unit direct costs with margin and advertising costs
     const variableCost = units * params.unitDirectCost * (1 + params.variableCostMargin);
-    const totalCost = params.monthlyFixedCost + variableCost + results.totalMarketingCost;
+    const advertisingCost = revenue * (params.marketingCosts.advertisingCostPercentage / 100);
+    
+    const totalCost = fixedCosts + variableCost + advertisingCost;
     const profit = revenue - totalCost;
     
     return {
       units: Math.round(units),
       revenue,
       totalCost,
-      fixedCost: params.monthlyFixedCost + results.totalMarketingCost,
-      profit
+      fixedCost: fixedCosts,
+      profit: Math.max(profit, -fixedCosts) // Limit negative profit to fixed costs
     };
   });
 }

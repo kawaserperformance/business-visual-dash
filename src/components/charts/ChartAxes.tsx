@@ -10,6 +10,8 @@ interface ChartAxesProps {
   isSmallScreen: boolean;
   referenceLine?: number;
   referenceLabel?: string;
+  secondReferenceLine?: number;
+  secondReferenceLabel?: string;
 }
 
 const ChartAxes: React.FC<ChartAxesProps> = ({
@@ -19,7 +21,9 @@ const ChartAxes: React.FC<ChartAxesProps> = ({
   isDarkMode,
   isSmallScreen,
   referenceLine,
-  referenceLabel
+  referenceLabel,
+  secondReferenceLine,
+  secondReferenceLabel
 }) => {
   return (
     <>
@@ -66,6 +70,7 @@ const ChartAxes: React.FC<ChartAxesProps> = ({
           fontSize: 12
         } : undefined}
       />
+      
       {referenceLine !== undefined && (
         <ReferenceLine
           y={referenceLine}
@@ -77,6 +82,23 @@ const ChartAxes: React.FC<ChartAxesProps> = ({
               value: referenceLabel,
               position: "top",
               fill: "#ef4444",
+              fontSize: 11,
+            } : undefined
+          }
+        />
+      )}
+      
+      {secondReferenceLine !== undefined && (
+        <ReferenceLine
+          y={secondReferenceLine}
+          stroke="#3b82f6"
+          strokeWidth={2}
+          strokeDasharray="3 3"
+          label={
+            secondReferenceLabel && !isSmallScreen ? {
+              value: secondReferenceLabel,
+              position: "top",
+              fill: "#3b82f6",
               fontSize: 11,
             } : undefined
           }

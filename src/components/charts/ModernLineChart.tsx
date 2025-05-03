@@ -23,6 +23,8 @@ type ModernLineChartProps = {
   colorScheme?: keyof typeof chartColors;
   referenceLine?: number;
   referenceLabel?: string;
+  secondReferenceLine?: number; // Added support for second reference line
+  secondReferenceLabel?: string; // Added label for second reference line
 };
 
 // Import chartColors from ChartThemeProvider without creating circular dependency
@@ -40,6 +42,8 @@ export const ModernLineChart: React.FC<ModernLineChartProps> = ({
   colorScheme = "primary",
   referenceLine,
   referenceLabel,
+  secondReferenceLine,
+  secondReferenceLabel,
 }) => {
   const { colors, isDarkMode } = useChartTheme();
   
@@ -108,6 +112,8 @@ export const ModernLineChart: React.FC<ModernLineChartProps> = ({
             isSmallScreen={isSmallScreen}
             referenceLine={referenceLine}
             referenceLabel={referenceLabel}
+            secondReferenceLine={secondReferenceLine}
+            secondReferenceLabel={secondReferenceLabel}
           />
           
           {/* Legend and Tooltip */}

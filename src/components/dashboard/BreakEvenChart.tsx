@@ -4,13 +4,15 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import ChartThemeProvider from "@/components/charts/ChartThemeProvider";
 import { ModernLineChart } from "@/components/charts/ModernLineChart";
 import { formatCurrency } from "@/utils/calculationUtils";
+import { CalculationResults } from "@/utils/types/business";
 
 interface BreakEvenChartProps {
   data: any[];
   breakEvenPoint: number;
+  results: CalculationResults; // Add results prop for additional data
 }
 
-export function BreakEvenChart({ data, breakEvenPoint }: BreakEvenChartProps) {
+export function BreakEvenChart({ data, breakEvenPoint, results }: BreakEvenChartProps) {
   const formatYAxis = (value: number) => {
     if (value >= 1000000) {
       return `${(value / 1000000).toFixed(1)}M`;
@@ -19,6 +21,9 @@ export function BreakEvenChart({ data, breakEvenPoint }: BreakEvenChartProps) {
     }
     return value.toString();
   };
+
+  // Calculate the target units for reference line if target profit is set
+  const showTargetProfit = results.targetProfitUnits !== undefined && results.targetProfitUnits > 0;
 
   return (
     <Card className="col-span-3">
@@ -35,6 +40,8 @@ export function BreakEvenChart({ data, breakEvenPoint }: BreakEvenChartProps) {
               yAxisLabel="القيمة (ريال)"
               referenceLine={Math.round(breakEvenPoint)}
               referenceLabel="نقطة التعادل"
+              secondReferenceLine={showTargetProfit ? Math.round(results.targetProfitUnits!) : undefined}
+              secondReferenceLabel={showTargetProfit ? "الربح المستهدف" : undefined}
               lines={[
                 {
                   dataKey: "fixedCost",

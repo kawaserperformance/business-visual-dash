@@ -1,13 +1,19 @@
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { formatCurrency } from "@/utils/calculationUtils";
-import { BusinessParams, CalculationResults } from "@/utils/types/business";
-import { calculateBusinessMetrics } from "@/utils/calculations/core";
-import { ModernProgressBar } from "@/components/charts/ModernProgressBar";
+import { 
+  BusinessParams, 
+  CalculationResults, 
+  formatCurrency 
+} from "@/utils/calculationUtils";
+import { Calculator, Target } from "lucide-react";
+import { Separator } from "@/components/ui/separator";
+import { ModernProgressBar } from "@/components/ui/modern-progress";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 
 interface TargetProfitAnalysisProps {
   businessParams: BusinessParams;
@@ -21,106 +27,153 @@ export function TargetProfitAnalysis({
   updateBusinessParams
 }: TargetProfitAnalysisProps) {
   const [targetProfit, setTargetProfit] = useState<number>(
-    businessParams.targetProfit || results.monthlyProfit * 1.2
+    businessParams.targetProfit || results.monthlyProfit * 1.5
   );
+  const [isUpdating, setIsUpdating] = useState(false);
+  
+  // Update local state when businessParams change
+  useEffect(() => {
+    if (businessParams.targetProfit !== undefined) {
+      setTargetProfit(businessParams.targetProfit);
+    }
+  }, [businessParams.targetProfit]);
 
-  const handleTargetProfitChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = parseFloat(e.target.value);
-    setTargetProfit(isNaN(value) ? 0 : value);
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const newValue = parseFloat(e.target.value);
+    if (!isNaN(newValue)) {
+      setTargetProfit(newValue);
+    }
   };
 
-  const applyTargetProfit = () => {
-    updateBusinessParams({ targetProfit });
+  const handleCalculate = () => {
+    setIsUpdating(true);
+    updateBusinessParams({ targetProfit: targetProfit });
+    
+    // Set a small delay for visual feedback
+    setTimeout(() => {
+      setIsUpdating(false);
+    }, 500);
   };
 
-  // حساب نسبة الإنجاز نحو الربح المستهدف
-  const progressPercentage = results.monthlyProfit > 0 && targetProfit > 0
-    ? Math.min((results.monthlyProfit / targetProfit) * 100, 100)
+  const getProgressValue = () => {
+    if (!results.targetProfitUnits || results.targetProfitUnits <= 0) return 0;
+    return Math.min(100, (businessParams.monthlyUnits / results.targetProfitUnits) * 100);
+  };
+
+  const progressValue = getProgressValue();
+  const targetUnitsGap = results.targetProfitUnits && results.targetProfitUnits > businessParams.monthlyUnits
+    ? results.targetProfitUnits - businessParams.monthlyUnits
     : 0;
-
+  
+  const isAchievable = results.targetProfitUnits ? businessParams.monthlyUnits >= results.targetProfitUnits : false;
+  
   return (
     <Card>
       <CardHeader>
-        <CardTitle>تحليل الربح المستهدف وهامش الأمان</CardTitle>
+        <CardTitle className="flex items-center gap-2">
+          <Target className="h-5 w-5" />
+          تحليل الربح المستهدف
+        </CardTitle>
       </CardHeader>
-      <CardContent className="space-y-6">
-        {/* قسم إدخال وتحليل الربح المستهدف */}
-        <div className="space-y-4">
-          <h3 className="text-lg font-medium">الربح المستهدف</h3>
-          <div className="flex flex-wrap gap-4">
-            <div className="flex-1">
-              <Label htmlFor="targetProfit">الربح الشهري المستهدف</Label>
-              <div className="flex gap-2 mt-2">
+      <CardContent>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="targetProfit">الربح الشهري المستهدف (ريال)</Label>
+              <div className="flex space-x-2 rtl:space-x-reverse">
                 <Input
                   id="targetProfit"
                   type="number"
                   value={targetProfit}
-                  onChange={handleTargetProfitChange}
+                  onChange={handleInputChange}
+                  min={0}
                 />
-                <Button onClick={applyTargetProfit}>تطبيق</Button>
+                <Button 
+                  onClick={handleCalculate}
+                  disabled={isUpdating}
+                >
+                  <Calculator className="ml-2 h-4 w-4" />
+                  احسب
+                </Button>
               </div>
             </div>
-          </div>
-
-          {results.targetProfitUnits && (
-            <div className="space-y-3 bg-secondary/10 p-4 rounded-lg">
-              <div>
-                <span className="text-sm text-muted-foreground">الوحدات المطلوبة لتحقيق الربح المستهدف</span>
-                <div className="text-2xl font-bold">{Math.ceil(results.targetProfitUnits).toLocaleString()} وحدة</div>
+            
+            {results.targetProfitUnits && (
+              <div className="space-y-3">
+                <div>
+                  <Label>عدد الوحدات المطلوبة لتحقيق الربح المستهدف</Label>
+                  <div className="text-2xl font-bold mt-1">
+                    {Math.ceil(results.targetProfitUnits).toLocaleString()} وحدة
+                  </div>
+                </div>
+                
+                <div>
+                  <Label>الإيرادات اللازمة لتحقيق الربح المستهدف</Label>
+                  <div className="text-xl font-bold mt-1">
+                    {formatCurrency(results.targetProfitRevenue || 0)}
+                  </div>
+                </div>
               </div>
-              <div>
-                <span className="text-sm text-muted-foreground">المبيعات المطلوبة لتحقيق الربح المستهدف</span>
-                <div className="text-2xl font-bold">{formatCurrency(results.targetProfitRevenue || 0)} ريال</div>
-              </div>
-              <div>
-                <span className="text-sm text-muted-foreground">نسبة الإنجاز نحو الربح المستهدف</span>
-                <ModernProgressBar
-                  title=""
-                  value={progressPercentage}
-                  colorScheme="success"
-                  formatter={(value) => `${value.toFixed(1)}%`}
-                  size="md"
-                />
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* قسم تحليل هامش الأمان */}
-        <div className="space-y-4">
-          <h3 className="text-lg font-medium">هامش الأمان</h3>
-          {results.marginOfSafety !== undefined && (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="bg-green-50 dark:bg-green-900/20 p-4 rounded-lg border border-green-100 dark:border-green-800">
-                <span className="text-sm text-muted-foreground">هامش الأمان (بالوحدات)</span>
-                <div className="text-2xl font-bold">{Math.floor(results.marginOfSafety).toLocaleString()} وحدة</div>
-              </div>
-              <div className="bg-green-50 dark:bg-green-900/20 p-4 rounded-lg border border-green-100 dark:border-green-800">
-                <span className="text-sm text-muted-foreground">هامش الأمان (كنسبة)</span>
-                <div className="text-2xl font-bold">{results.marginOfSafetyPercentage?.toFixed(1)}%</div>
-              </div>
-              <div className="bg-green-50 dark:bg-green-900/20 p-4 rounded-lg border border-green-100 dark:border-green-800">
-                <span className="text-sm text-muted-foreground">هامش الأمان (بالإيرادات)</span>
-                <div className="text-2xl font-bold">{formatCurrency(results.marginOfSafetyRevenue || 0)} ريال</div>
-              </div>
-            </div>
-          )}
-          
-          <div className="bg-secondary/10 p-4 rounded-lg">
-            <h4 className="font-medium mb-2">تفسير هامش الأمان</h4>
-            {results.marginOfSafetyPercentage !== undefined && (
-              <p className="text-muted-foreground text-sm">
-                {results.marginOfSafetyPercentage <= 0 ? (
-                  "أنت حالياً تعمل تحت نقطة التعادل، وبالتالي ليس لديك هامش أمان. يجب زيادة المبيعات للوصول إلى نقطة التعادل."
-                ) : results.marginOfSafetyPercentage < 15 ? (
-                  "هامش الأمان لديك منخفض (أقل من 15%)، مما يعني أنك معرض لمخاطر الخسارة إذا انخفضت المبيعات بشكل طفيف. حاول تحسين هذه النسبة."
-                ) : results.marginOfSafetyPercentage < 30 ? (
-                  "هامش الأمان لديك متوسط، يمكنك تحمل انخفاض المبيعات بنسبة تصل إلى " + results.marginOfSafetyPercentage.toFixed(1) + "% قبل الوصول إلى نقطة التعادل."
-                ) : (
-                  "هامش الأمان لديك جيد، يمكنك تحمل انخفاض المبيعات بنسبة تصل إلى " + results.marginOfSafetyPercentage.toFixed(1) + "% قبل الوصول إلى نقطة التعادل."
-                )}
-              </p>
             )}
+          </div>
+          
+          <div className="space-y-4">
+            <div>
+              <Label className="flex justify-between">
+                <span>تقدمك نحو تحقيق الهدف</span>
+                <span>{progressValue.toFixed(1)}%</span>
+              </Label>
+              <ModernProgressBar 
+                value={progressValue} 
+                className="mt-2 h-4" 
+                indicatorClassName={isAchievable ? "bg-green-500" : undefined}
+              />
+            </div>
+            
+            {results.targetProfitUnits && (
+              <div className="pt-2">
+                {isAchievable ? (
+                  <Alert className="bg-green-50 border-green-200">
+                    <AlertDescription className="text-green-800">
+                      <Badge className="bg-green-500 mb-1">تم تحقيق الهدف</Badge>
+                      <div className="mt-1">
+                        أنت تتجاوز الهدف بـ {(businessParams.monthlyUnits - results.targetProfitUnits).toFixed(0)} وحدة وبإيرادات إضافية قدرها {formatCurrency((businessParams.monthlyUnits - results.targetProfitUnits) * results.sellingPrice)}
+                      </div>
+                    </AlertDescription>
+                  </Alert>
+                ) : (
+                  <Alert className="bg-amber-50 border-amber-200">
+                    <AlertDescription className="text-amber-800">
+                      <Badge className="bg-amber-500 mb-1">لم يتم تحقيق الهدف بعد</Badge>
+                      <div className="mt-1">
+                        تحتاج إلى {targetUnitsGap.toFixed(0)} وحدة إضافية لتحقيق الربح المستهدف، أو زيادة السعر أو تخفيض التكاليف.
+                      </div>
+                    </AlertDescription>
+                  </Alert>
+                )}
+              </div>
+            )}
+            
+            <Separator className="my-2" />
+            
+            <div className="grid grid-cols-2 gap-2 text-sm">
+              <div>
+                <span className="text-muted-foreground">الوحدات الحالية: </span>
+                <span className="font-semibold">{businessParams.monthlyUnits.toLocaleString()}</span>
+              </div>
+              <div>
+                <span className="text-muted-foreground">الربح الحالي: </span>
+                <span className="font-semibold">{formatCurrency(results.monthlyProfit)}</span>
+              </div>
+              <div>
+                <span className="text-muted-foreground">هامش المساهمة للوحدة: </span>
+                <span className="font-semibold">{formatCurrency(results.contributionMarginPerUnit)}</span>
+              </div>
+              <div>
+                <span className="text-muted-foreground">نقطة التعادل: </span>
+                <span className="font-semibold">{Math.ceil(results.breakEvenUnits).toLocaleString()} وحدة</span>
+              </div>
+            </div>
           </div>
         </div>
       </CardContent>
