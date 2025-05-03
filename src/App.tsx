@@ -25,10 +25,10 @@ import AdBudgetAllocation from "./pages/AdBudgetAllocation";
 function App() {
   return (
     <ChartThemeProvider>
-      <AuthProvider>
-        <BusinessProvider>
-          <Toaster />
-          <BrowserRouter>
+      <BrowserRouter>
+        <AuthProvider>
+          <BusinessProvider>
+            <Toaster />
             <Routes>
               <Route path="/" element={<LandingPage />} />
               <Route path="/auth" element={<Auth />} />
@@ -122,9 +122,9 @@ function App() {
               />
               <Route path="*" element={<NotFound />} />
             </Routes>
-          </BrowserRouter>
-        </BusinessProvider>
-      </AuthProvider>
+          </BusinessProvider>
+        </AuthProvider>
+      </BrowserRouter>
     </ChartThemeProvider>
   );
 }
