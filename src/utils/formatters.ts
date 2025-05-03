@@ -1,126 +1,198 @@
 
 /**
- * Utility functions for consistent data formatting across the application
+ * Utility functions for consistent formatting across the application
  */
 
 /**
- * Format a number as currency (SAR)
- * @param value Number to format
- * @param minimumFractionDigits Minimum fraction digits (default: 0)
- * @param maximumFractionDigits Maximum fraction digits (default: 0)
+ * Format a number as currency (Saudi Riyal)
+ * @param value The number to format
+ * @param options Formatting options
  * @returns Formatted currency string
  */
-export const formatCurrency = (
+export function formatCurrency(
   value: number,
-  minimumFractionDigits = 0,
-  maximumFractionDigits = 0
-): string => {
-  if (isNaN(value)) return "—";
+  options: {
+    locale?: string,
+    minimumFractionDigits?: number,
+    maximumFractionDigits?: number,
+    compact?: boolean
+  } = {}
+): string {
+  const {
+    locale = 'ar-SA',
+    minimumFractionDigits = 0,
+    maximumFractionDigits = 2,
+    compact = false
+  } = options;
+
+  // Use appropriate notation based on the compact option
+  const notation = compact ? 'compact' : 'standard';
   
-  return new Intl.NumberFormat("ar-SA", {
-    style: "currency",
-    currency: "SAR",
+  // Format the number as currency
+  return new Intl.NumberFormat(locale, {
+    style: 'currency',
+    currency: 'SAR',
     minimumFractionDigits,
     maximumFractionDigits,
+    notation
   }).format(value);
-};
+}
 
 /**
- * Format a number with thousands separators
- * @param value Number to format
- * @param minimumFractionDigits Minimum fraction digits (default: 0)
- * @param maximumFractionDigits Maximum fraction digits (default: 0)
+ * Format a number with specified options
+ * @param value The number to format
+ * @param options Formatting options
  * @returns Formatted number string
  */
-export const formatNumber = (
+export function formatNumber(
   value: number,
-  minimumFractionDigits = 0,
-  maximumFractionDigits = 2
-): string => {
-  if (isNaN(value)) return "—";
+  options: {
+    locale?: string,
+    minimumFractionDigits?: number,
+    maximumFractionDigits?: number,
+    compact?: boolean,
+    signDisplay?: 'auto' | 'never' | 'always' | 'exceptZero'
+  } = {}
+): string {
+  const {
+    locale = 'ar-SA',
+    minimumFractionDigits = 0,
+    maximumFractionDigits = 2,
+    compact = false,
+    signDisplay = 'auto'
+  } = options;
+
+  // Use appropriate notation based on the compact option
+  const notation = compact ? 'compact' : 'standard';
   
-  return new Intl.NumberFormat("ar-SA", {
+  // Format the number
+  return new Intl.NumberFormat(locale, {
     minimumFractionDigits,
     maximumFractionDigits,
+    notation,
+    signDisplay
   }).format(value);
-};
+}
 
 /**
- * Format a percentage
- * @param value Number to format as percentage (0.1 = 10%)
- * @param minimumFractionDigits Minimum fraction digits (default: 0)
- * @param maximumFractionDigits Maximum fraction digits (default: 1)
+ * Format a percentage value
+ * @param value The percentage value (0-100)
+ * @param options Formatting options
  * @returns Formatted percentage string
  */
-export const formatPercentage = (
+export function formatPercentage(
   value: number,
-  minimumFractionDigits = 0,
-  maximumFractionDigits = 1
-): string => {
-  if (isNaN(value)) return "—";
+  options: {
+    locale?: string,
+    minimumFractionDigits?: number,
+    maximumFractionDigits?: number,
+    includeSymbol?: boolean
+  } = {}
+): string {
+  const {
+    locale = 'ar-SA',
+    minimumFractionDigits = 0,
+    maximumFractionDigits = 1,
+    includeSymbol = true
+  } = options;
   
-  return new Intl.NumberFormat("ar-SA", {
-    style: "percent",
-    minimumFractionDigits,
-    maximumFractionDigits,
-  }).format(value);
-};
+  if (includeSymbol) {
+    // Format with percentage symbol
+    return new Intl.NumberFormat(locale, {
+      style: 'percent',
+      minimumFractionDigits,
+      maximumFractionDigits
+    }).format(value / 100);
+  } else {
+    // Format without percentage symbol
+    return new Intl.NumberFormat(locale, {
+      minimumFractionDigits,
+      maximumFractionDigits
+    }).format(value);
+  }
+}
 
 /**
- * Format a date
- * @param date Date to format
- * @param options Intl.DateTimeFormatOptions
+ * Format a date consistently
+ * @param date The date to format
+ * @param options Formatting options
  * @returns Formatted date string
  */
-export const formatDate = (
+export function formatDate(
   date: Date | string | number,
-  options: Intl.DateTimeFormatOptions = { 
-    year: "numeric", 
-    month: "long", 
-    day: "numeric" 
-  }
-): string => {
-  if (!date) return "—";
+  options: {
+    locale?: string,
+    format?: 'short' | 'medium' | 'long' | 'full'
+  } = {}
+): string {
+  const {
+    locale = 'ar-SA',
+    format = 'medium'
+  } = options;
   
-  const dateObj = typeof date === "object" ? date : new Date(date);
+  const dateObj = date instanceof Date ? date : new Date(date);
   
-  if (isNaN(dateObj.getTime())) return "—";
-  
-  return new Intl.DateTimeFormat("ar-SA", options).format(dateObj);
-};
+  // Format the date based on the specified format
+  return new Intl.DateTimeFormat(locale, {
+    dateStyle: format
+  }).format(dateObj);
+}
 
 /**
- * Truncate text with ellipsis
- * @param text Text to truncate
- * @param maxLength Maximum length
- * @returns Truncated text
+ * Format a relative time (e.g., "2 days ago")
+ * @param date The date to format
+ * @param options Formatting options
+ * @returns Formatted relative time string
  */
-export const truncateText = (text: string, maxLength: number): string => {
-  if (!text) return "";
-  return text.length > maxLength ? `${text.substring(0, maxLength)}...` : text;
-};
-
-/**
- * Format large numbers with K, M, B suffixes
- * @param value Number to format
- * @param decimals Number of decimals to show
- * @returns Formatted number with suffix
- */
-export const formatCompactNumber = (value: number, decimals = 1): string => {
-  if (isNaN(value)) return "—";
+export function formatRelativeTime(
+  date: Date | string | number,
+  options: {
+    locale?: string
+  } = {}
+): string {
+  const {
+    locale = 'ar-SA'
+  } = options;
   
-  if (value === 0) return "0";
+  const dateObj = date instanceof Date ? date : new Date(date);
+  const now = new Date();
+  const diffInSeconds = Math.floor((now.getTime() - dateObj.getTime()) / 1000);
   
-  const absValue = Math.abs(value);
-  const sign = value < 0 ? "-" : "";
+  // Define time units in seconds
+  const minute = 60;
+  const hour = minute * 60;
+  const day = hour * 24;
+  const week = day * 7;
+  const month = day * 30;
+  const year = day * 365;
   
-  if (absValue < 1000) {
-    return sign + absValue.toFixed(0);
-  } else if (absValue < 1000000) {
-    return sign + (absValue / 1000).toFixed(decimals) + " ألف";
-  } else if (absValue < 1000000000) {
-    return sign + (absValue / 1000000).toFixed(decimals) + " مليون";
+  // Choose the appropriate unit
+  let value, unit;
+  
+  if (diffInSeconds < minute) {
+    value = diffInSeconds;
+    unit = 'second';
+  } else if (diffInSeconds < hour) {
+    value = Math.floor(diffInSeconds / minute);
+    unit = 'minute';
+  } else if (diffInSeconds < day) {
+    value = Math.floor(diffInSeconds / hour);
+    unit = 'hour';
+  } else if (diffInSeconds < week) {
+    value = Math.floor(diffInSeconds / day);
+    unit = 'day';
+  } else if (diffInSeconds < month) {
+    value = Math.floor(diffInSeconds / week);
+    unit = 'week';
+  } else if (diffInSeconds < year) {
+    value = Math.floor(diffInSeconds / month);
+    unit = 'month';
   } else {
-    return sign + (absValue / 1000000000).toFixed(decimals) + " مليار";
+    value = Math.floor(diffInSeconds / year);
+    unit = 'year';
   }
-};
+  
+  // Format the relative time
+  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
+  return rtf.format(-value, unit as Intl.RelativeTimeFormatUnit);
+}

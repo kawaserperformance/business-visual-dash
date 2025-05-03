@@ -42,6 +42,33 @@ export type Database = {
         }
         Relationships: []
       }
+      user_data: {
+        Row: {
+          created_at: string
+          data: Json
+          id: string
+          key: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          data: Json
+          id?: string
+          key: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          data?: Json
+          id?: string
+          key?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -53,6 +80,15 @@ export type Database = {
       }
       sync_business_info: {
         Args: { p_user_id: string; p_local_data: Json; p_last_synced: string }
+        Returns: Json
+      }
+      sync_user_data: {
+        Args: {
+          p_user_id: string
+          p_key: string
+          p_data: Json
+          p_last_synced: string
+        }
         Returns: Json
       }
       update_business_info: {

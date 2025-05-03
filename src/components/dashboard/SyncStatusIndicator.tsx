@@ -75,7 +75,7 @@ export function SyncStatusIndicator() {
         icon: <AlertCircle className="h-4 w-4 ml-1" />,
         label: "البيانات قديمة",
         description: `آخر تحديث: ${timeAgo}. انقر للتحديث.`,
-        variant: "warning" as const
+        variant: "secondary" as const // Changed from "warning" to "secondary" to match allowed variants
       };
     }
     
