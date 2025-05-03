@@ -6,7 +6,8 @@ import { QuickAccessTools } from "@/components/dashboard/QuickAccessTools";
 import { RecentActivity } from "@/components/dashboard/RecentActivity";
 import { QuickStats } from "@/components/dashboard/QuickStats";
 
-export default function Index() {
+// Make sure we have a proper default export
+const Index = () => {
   return (
     <div dir="rtl" className="space-y-6">
       <DashboardIntro 
@@ -19,4 +20,7 @@ export default function Index() {
       <QuickStats />
     </div>
   );
-}
+};
+
+// Ensure we have a default export
+export default Index;

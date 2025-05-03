@@ -4,7 +4,7 @@ import { Routes, Route } from "react-router-dom";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
 
-// Import your pages here
+// Import your pages here - using React.lazy for code splitting
 const Index = React.lazy(() => import("@/pages/Index"));
 const Costs = React.lazy(() => import("@/pages/Costs"));
 const BusinessInfo = React.lazy(() => import("@/pages/BusinessInfo"));
