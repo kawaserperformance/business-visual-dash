@@ -8,7 +8,6 @@ import { useMarketingData } from "@/features/marketing/hooks/useMarketingData";
 import { MarketingMetricsOverview } from "@/features/marketing/components/MarketingMetricsOverview";
 import { FunnelBudgetSection } from "@/features/marketing/components/FunnelBudgetSection";
 import { MarketingAnalysisCard } from "@/features/marketing/components/MarketingAnalysisCard";
-import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 
 export default function Marketing() {
   const navigate = useNavigate();
@@ -22,48 +21,46 @@ export default function Marketing() {
   } = useMarketingData();
 
   return (
-    <DashboardLayout>
-      <div dir="rtl" className="space-y-6">
-        <div className="flex justify-between items-center">
-          <h2 className="text-3xl font-bold tracking-tight">تحليل التسويق</h2>
-          <div className="space-x-2 rtl:space-x-reverse">
-            <Button onClick={() => navigate("/ad-budget-allocation")} variant="outline">
-              تخطيط ميزانية الإعلانات
-            </Button>
-            <Button onClick={() => navigate("/budget-planner")} variant="default">
-              التخطيط التفصيلي للميزانية
-            </Button>
-          </div>
+    <div dir="rtl" className="space-y-6">
+      <div className="flex justify-between items-center">
+        <h2 className="text-3xl font-bold tracking-tight">تحليل التسويق</h2>
+        <div className="space-x-2 rtl:space-x-reverse">
+          <Button onClick={() => navigate("/ad-budget-allocation")} variant="outline">
+            تخطيط ميزانية الإعلانات
+          </Button>
+          <Button onClick={() => navigate("/budget-planner")} variant="default">
+            التخطيط التفصيلي للميزانية
+          </Button>
         </div>
-        
-        {/* Marketing metrics overview */}
-        <MarketingMetricsOverview results={results} />
+      </div>
+      
+      {/* Marketing metrics overview */}
+      <MarketingMetricsOverview results={results} />
 
-        {/* Funnel Budget Section */}
-        <FunnelBudgetSection 
+      {/* Funnel Budget Section */}
+      <FunnelBudgetSection 
+        funnelDistribution={funnelDistribution}
+        validationError={validationError}
+        handleFunnelDistributionChange={handleFunnelDistributionChange}
+        results={results}
+      />
+      
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Marketing Costs Chart */}
+        <MarketingCostsChart data={marketingCostData} />
+        
+        {/* Marketing Analysis Card */}
+        <MarketingAnalysisCard 
           funnelDistribution={funnelDistribution}
-          validationError={validationError}
-          handleFunnelDistributionChange={handleFunnelDistributionChange}
-          results={results}
-        />
-        
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Marketing Costs Chart */}
-          <MarketingCostsChart data={marketingCostData} />
-          
-          {/* Marketing Analysis Card */}
-          <MarketingAnalysisCard 
-            funnelDistribution={funnelDistribution}
-            results={results}
-          />
-        </div>
-
-        {/* Recommendations */}
-        <RecommendationsCard
-          businessParams={businessParams}
           results={results}
         />
       </div>
-    </DashboardLayout>
+
+      {/* Recommendations */}
+      <RecommendationsCard
+        businessParams={businessParams}
+        results={results}
+      />
+    </div>
   );
 }
