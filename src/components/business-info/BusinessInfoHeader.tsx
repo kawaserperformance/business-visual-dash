@@ -170,7 +170,6 @@ export function BusinessInfoHeader({
           size="sm"
           onClick={onSave}
           className="flex items-center gap-1"
-          disabled={!businessInfo}
         >
           <Save className="h-4 w-4 ml-1" />
           حفظ
@@ -179,4 +178,3 @@ export function BusinessInfoHeader({
     </DashboardHeader>
   );
 }
-
