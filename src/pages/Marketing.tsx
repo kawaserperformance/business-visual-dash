@@ -1,10 +1,13 @@
-
 import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { MarketingCostsChart } from "@/components/dashboard/MarketingCostsChart";
 import { RecommendationsCard } from "@/components/dashboard/RecommendationsCard";
 import { OverviewCard } from "@/components/dashboard/OverviewCard";
-import { generateMarketingCostData, calculateBusinessMetrics, BusinessParams } from "@/utils/calculationUtils";
+import { 
+  generateMarketingCostData, 
+  calculateBusinessMetrics, 
+  BusinessParams 
+} from "@/utils/calculationUtils";
 import { SavedPlansWidget } from "@/features/advertising/components/SavedPlansWidget";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";

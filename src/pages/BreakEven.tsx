@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { BreakEvenChart } from "@/components/dashboard/BreakEvenChart";
 import { InputForm } from "@/components/dashboard/InputForm";
