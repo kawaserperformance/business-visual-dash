@@ -3,11 +3,11 @@ import React from "react";
 import { Routes, Route } from "react-router-dom";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
+import { BusinessInfoRoutes } from "./BusinessInfoRoutes";
 
 // Import your pages here - using React.lazy for code splitting
 const Index = React.lazy(() => import("@/pages/Index"));
 const Costs = React.lazy(() => import("@/pages/Costs"));
-const BusinessInfo = React.lazy(() => import("@/pages/BusinessInfo"));
 const Settings = React.lazy(() => import("@/pages/Settings"));
 const Auth = React.lazy(() => import("@/pages/Auth"));
 const NotFound = React.lazy(() => import("@/pages/NotFound"));
@@ -43,11 +43,14 @@ export default function AppRoutes() {
           </ProtectedRoute>
         } />
         
-        <Route path="/business-info" element={
+        {/* Business Info Routes */}
+        <Route element={
           <ProtectedRoute>
-            <DashboardLayout><BusinessInfo /></DashboardLayout>
+            <DashboardLayout />
           </ProtectedRoute>
-        } />
+        }>
+          {BusinessInfoRoutes}
+        </Route>
         
         <Route path="/settings" element={
           <ProtectedRoute>

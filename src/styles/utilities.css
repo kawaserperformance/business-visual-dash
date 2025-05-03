@@ -1,107 +1,48 @@
 
-@tailwind utilities;
-
-@layer utilities {
-  /* دعم RTL */
-  [dir="rtl"] .rtl\:space-x-reverse {
-    --tw-space-x-reverse: 1;
+@keyframes fadeIn {
+  from {
+    opacity: 0;
   }
-  
-  /* فئات المساعدة لدعم RTL */
-  .dir-rtl {
-    direction: rtl;
-  }
-  
-  /* إخفاء شريط التمرير لواجهة أنظف */
-  .hide-scrollbar {
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-  }
-  
-  .hide-scrollbar::-webkit-scrollbar {
-    display: none;
-  }
-  
-  /* منع الفيض */
-  .prevent-overflow {
-    max-width: 100%;
-    overflow-x: hidden;
-  }
-  
-  /* حاويات نسبة العرض إلى الارتفاع */
-  .aspect-video {
-    aspect-ratio: 16 / 9;
-  }
-  
-  .aspect-square {
-    aspect-ratio: 1 / 1;
-  }
-  
-  .aspect-portrait {
-    aspect-ratio: 3 / 4;
-  }
-  
-  /* معالجة فيض النص */
-  .text-ellipsis {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  to {
+    opacity: 1;
   }
 }
 
-/* فئات ألوان العلامة التجارية */
-.bg-brand-green {
-  background-color: #29e45c;
+@keyframes slideUp {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
 }
 
-.bg-brand-navy {
-  background-color: #03062f;
+@keyframes contentFade {
+  from {
+    opacity: 0.4;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-.bg-brand-white {
-  background-color: #fdfdfd;
+.animate-fade-in {
+  animation: fadeIn 0.3s ease-in-out;
 }
 
-.bg-brand-purple {
-  background-color: #3e3f5f;
+.animate-slide-up {
+  animation: slideUp 0.3s ease-in-out;
 }
 
-.bg-brand-gray {
-  background-color: #c1c1cb;
+.animate-content-fade {
+  animation: contentFade 0.2s ease-in-out;
 }
 
-.bg-brand-yellow {
-  background-color: #ffde59;
-}
-
-.bg-brand-red {
-  background-color: #c60c0c;
-}
-
-.text-brand-green {
-  color: #29e45c;
-}
-
-.text-brand-navy {
-  color: #03062f;
-}
-
-.text-brand-white {
-  color: #fdfdfd;
-}
-
-.text-brand-purple {
-  color: #3e3f5f;
-}
-
-.text-brand-gray {
-  color: #c1c1cb;
-}
-
-.text-brand-yellow {
-  color: #ffde59;
-}
-
-.text-brand-red {
-  color: #c60c0c;
+.transition-all {
+  transition-property: all;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
 }
