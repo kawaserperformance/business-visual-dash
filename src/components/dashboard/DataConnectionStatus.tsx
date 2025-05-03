@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -7,6 +8,7 @@ import { useBusinessContext } from '@/contexts/BusinessContext';
 import { RefreshCw, WifiOff, CheckCircle2, Clock, AlertTriangle, Loader, Database } from 'lucide-react';
 import { toast } from 'sonner';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { ConnectionStatusIndicator } from '@/components/ui/connection-status-indicator';
 
 export function DataConnectionStatus() {
   const { 
@@ -20,8 +22,9 @@ export function DataConnectionStatus() {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [lastChecked, setLastChecked] = useState<Date>(new Date());
   const [syncAttempts, setSyncAttempts] = useState(0);
+  const [syncStatus, setSyncStatus] = useState<"synced" | "pending" | "offline" | "stale" | "syncing">("synced");
   
-  // تحديث وقت آخر فحص بشكل دوري
+  // Update last check time periodically
   useEffect(() => {
     const intervalId = setInterval(() => {
       setLastChecked(new Date());
@@ -30,15 +33,48 @@ export function DataConnectionStatus() {
     return () => clearInterval(intervalId);
   }, []);
   
-  // إعادة ضبط عدد محاولات المزامنة عند استعادة الاتصال
+  // Reset sync attempts when connection is restored
   useEffect(() => {
     if (isOnline) {
       setSyncAttempts(0);
     }
   }, [isOnline]);
   
+  // Update sync status based on current state
+  useEffect(() => {
+    if (!isOnline) {
+      setSyncStatus("offline");
+      return;
+    }
+    
+    if (isRefreshing) {
+      setSyncStatus("syncing");
+      return;
+    }
+    
+    if (hasPendingChanges) {
+      setSyncStatus("pending");
+      return;
+    }
+    
+    if (lastSyncedAt) {
+      const now = new Date();
+      const diff = now.getTime() - lastSyncedAt.getTime();
+      if (diff > 60 * 60 * 1000) {
+        // If last sync was more than 1 hour ago
+        setSyncStatus("stale");
+        return;
+      }
+    }
+    
+    setSyncStatus("synced");
+  }, [isOnline, isRefreshing, hasPendingChanges, lastSyncedAt]);
+  
   const handleManualSync = async () => {
+    if (isRefreshing) return;
+    
     setIsRefreshing(true);
+    setSyncStatus("syncing");
     
     try {
       if (isOnline) {
@@ -67,40 +103,7 @@ export function DataConnectionStatus() {
     });
   };
   
-  const getTimeSinceLastSync = () => {
-    if (!lastSyncedAt) return "لم تتم المزامنة بعد";
-    
-    const now = new Date();
-    const diffInMinutes = Math.floor((now.getTime() - lastSyncedAt.getTime()) / 60000);
-    
-    if (diffInMinutes < 1) return "أقل من دقيقة";
-    if (diffInMinutes < 60) return `${diffInMinutes} دقيقة`;
-    
-    const diffInHours = Math.floor(diffInMinutes / 60);
-    if (diffInHours < 24) return `${diffInHours} ساعة`;
-    
-    const diffInDays = Math.floor(diffInHours / 24);
-    return `${diffInDays} يوم`;
-  };
-  
-  const getStatusColor = () => {
-    if (!isOnline) return "text-red-500";
-    if (hasPendingChanges) return "text-amber-500";
-    return "text-green-500";
-  };
-  
-  const getStatusIcon = () => {
-    if (!isOnline) return <WifiOff className={`h-5 w-5 ${getStatusColor()}`} />;
-    if (hasPendingChanges) return <AlertTriangle className={`h-5 w-5 ${getStatusColor()}`} />;
-    return <CheckCircle2 className={`h-5 w-5 ${getStatusColor()}`} />;
-  };
-  
-  const getStatusText = () => {
-    if (!isOnline) return "غير متصل بالإنترنت";
-    if (hasPendingChanges) return "تغييرات بانتظار المزامنة";
-    return "متزامن بالكامل";
-  };
-  
+  // Get description based on current status
   const getStatusDescription = () => {
     if (!isOnline) {
       if (syncAttempts > 3) {
@@ -113,7 +116,7 @@ export function DataConnectionStatus() {
       return "هناك تغييرات تمت محلياً ولم تتم مزامنتها مع السيرفر بعد. اضغط على زر المزامنة لتحديثها.";
     }
     
-    return "البيانات متزامنة بالكامل مع السيرفر. آخر تحديث كان منذ " + getTimeSinceLastSync();
+    return "البيانات متزامنة بالكامل مع السيرفر.";
   };
   
   return (
@@ -124,35 +127,26 @@ export function DataConnectionStatus() {
             <Database className="h-5 w-5 ml-2 text-primary" />
             حالة الاتصال والمزامنة
           </span>
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <div>
-                  {getStatusIcon()}
-                </div>
-              </TooltipTrigger>
-              <TooltipContent>
-                {getStatusDescription()}
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
+          <ConnectionStatusIndicator
+            isOnline={isOnline}
+            hasPendingChanges={hasPendingChanges}
+            lastSyncedAt={lastSyncedAt}
+            syncStatus={syncStatus}
+            compact={true}
+          />
         </CardTitle>
       </CardHeader>
       <CardContent>
         <div className="space-y-3">
-          <div className={`text-lg font-medium ${getStatusColor()} flex items-center justify-between`}>
-            <span className="flex items-center">
-              {getStatusText()}
+          <div className="flex items-center justify-between">
+            <span className="text-lg font-medium">
+              {getStatusDescription()}
             </span>
             {isOnline && hasPendingChanges && (
               <Badge variant="outline" className="bg-amber-100 text-amber-800 border-amber-300 text-xs">
                 {syncAttempts > 0 ? `${syncAttempts} محاولات مزامنة` : 'بانتظار المزامنة'}
               </Badge>
             )}
-          </div>
-          
-          <div className="text-sm text-muted-foreground">
-            {getStatusDescription()}
           </div>
           
           <Separator className="my-2" />
@@ -165,9 +159,6 @@ export function DataConnectionStatus() {
               </div>
               <div className="text-sm">
                 {formatTime(lastSyncedAt)}
-                <span className="text-xs text-muted-foreground mr-1">
-                  (منذ {getTimeSinceLastSync()})
-                </span>
               </div>
             </div>
             

@@ -1,32 +1,38 @@
 
 import React, { useState, useEffect } from "react";
-import { SyncStatusIndicator } from "@/components/dashboard/SyncStatusIndicator";
-import { Button } from "@/components/ui/button";
-import { RefreshCw, AlertTriangle, WifiOff } from "lucide-react";
 import { useBusinessContext } from "@/contexts/BusinessContext";
+import { Button } from "@/components/ui/button";
+import { RefreshCw } from "lucide-react";
 import { toast } from "sonner";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { ConnectionStatusIndicator } from "@/components/ui/connection-status-indicator";
 
 export function DashboardSyncIndicator() {
-  const { triggerSync, isOnline, hasPendingChanges, lastSyncedAt, refreshData } = useBusinessContext();
+  const { 
+    triggerSync, 
+    isOnline, 
+    hasPendingChanges, 
+    lastSyncedAt, 
+    refreshData 
+  } = useBusinessContext();
+  
   const [isRefreshing, setIsRefreshing] = useState(false);
-  const [offlineDetected, setOfflineDetected] = useState(!navigator.onLine);
   const [retryCount, setRetryCount] = useState(0);
-
-  // محاولات إعادة الاتصال تلقائيًا عند فقد الاتصال
+  const [syncStatus, setSyncStatus] = useState<"synced" | "pending" | "offline" | "stale" | "syncing">("synced");
+  
+  // Auto-retry sync when connection is lost
   useEffect(() => {
     let retryTimer: NodeJS.Timeout;
     
-    // عند فقدان الاتصال، حاول إعادة المزامنة كل دقيقة لمدة 5 محاولات
+    // Only retry synchronization if offline, has pending changes, and retry count is less than 5
     if (!isOnline && hasPendingChanges && retryCount < 5) {
       retryTimer = setTimeout(() => {
         console.log("محاولة إعادة المزامنة تلقائيًا...", retryCount + 1);
         triggerSync();
         setRetryCount(retryCount + 1);
-      }, 60000); // محاولة كل دقيقة
+      }, 60000); // Try every minute
     }
     
-    // إعادة تعيين عداد المحاولات عند استعادة الاتصال
+    // Reset retry counter when online
     if (isOnline) {
       setRetryCount(0);
     }
@@ -35,127 +41,87 @@ export function DashboardSyncIndicator() {
       if (retryTimer) clearTimeout(retryTimer);
     };
   }, [isOnline, hasPendingChanges, retryCount, triggerSync]);
-
-  // مراقبة حالة الاتصال
+  
+  // Update sync status based on current state
   useEffect(() => {
-    const handleOnline = () => {
-      if (offlineDetected) {
-        setOfflineDetected(false);
-        if (hasPendingChanges) {
-          toast.info("تم استعادة الاتصال", {
-            description: "جاري مزامنة التغييرات المعلقة...",
-            id: "connection-restored"
-          });
-          setTimeout(() => triggerSync(), 1000);
-        } else {
-          toast.success("تم استعادة الاتصال", {
-            description: "يمكنك الآن مزامنة البيانات",
-            id: "connection-restored"
-          });
-        }
+    if (!isOnline) {
+      setSyncStatus("offline");
+      return;
+    }
+    
+    if (isRefreshing) {
+      setSyncStatus("syncing");
+      return;
+    }
+    
+    if (hasPendingChanges) {
+      setSyncStatus("pending");
+      return;
+    }
+    
+    if (lastSyncedAt) {
+      const now = new Date();
+      const diff = now.getTime() - lastSyncedAt.getTime();
+      if (diff > 60 * 60 * 1000) {
+        // If last sync was more than 1 hour ago
+        setSyncStatus("stale");
+        return;
       }
-    };
+    }
     
-    const handleOffline = () => {
-      setOfflineDetected(true);
-      toast.warning("انقطع الاتصال بالإنترنت", {
-        description: "سيتم حفظ التغييرات محلياً حتى استعادة الاتصال",
-        id: "connection-lost"
-      });
-    };
-    
-    window.addEventListener('online', handleOnline);
-    window.addEventListener('offline', handleOffline);
-    
-    return () => {
-      window.removeEventListener('online', handleOnline);
-      window.removeEventListener('offline', handleOffline);
-    };
-  }, [offlineDetected, hasPendingChanges, triggerSync]);
+    setSyncStatus("synced");
+  }, [isOnline, isRefreshing, hasPendingChanges, lastSyncedAt]);
 
   const handleManualSync = async () => {
+    if (isRefreshing) return;
+    
     setIsRefreshing(true);
+    setSyncStatus("syncing");
     
     try {
       if (isOnline) {
         await triggerSync();
-        toast.success("تمت مزامنة البيانات بنجاح");
+        toast.success("تمت مزامنة البيانات بنجاح", {
+          duration: 3000
+        });
       } else {
         await refreshData();
-        toast.info("تم تحديث البيانات المحلية");
+        toast.info("تم تحديث البيانات المحلية", {
+          duration: 3000
+        });
       }
     } catch (error) {
       console.error("Error syncing data:", error);
-      toast.error("فشل في مزامنة البيانات، يرجى المحاولة لاحقًا");
+      toast.error("فشل في مزامنة البيانات، يرجى المحاولة لاحقًا", {
+        duration: 5000
+      });
     } finally {
       setIsRefreshing(false);
     }
   };
 
-  // وقت المزامنة الأخيرة بتنسيق صديق للمستخدم
-  const getLastSyncedText = () => {
-    if (!lastSyncedAt) return "لم تتم مزامنة البيانات بعد";
-    
-    const now = new Date();
-    const diffInMinutes = Math.floor((now.getTime() - lastSyncedAt.getTime()) / 60000);
-    
-    if (diffInMinutes < 1) return "قبل أقل من دقيقة";
-    if (diffInMinutes < 60) return `قبل ${diffInMinutes} دقيقة`;
-    
-    const diffInHours = Math.floor(diffInMinutes / 60);
-    if (diffInHours < 24) return `قبل ${diffInHours} ساعة`;
-    
-    const diffInDays = Math.floor(diffInHours / 24);
-    return `قبل ${diffInDays} يوم`;
-  };
-
-  // اختيار أيقونة الحالة المناسبة
-  const getStatusIcon = () => {
-    if (!isOnline) return <WifiOff className="h-3 w-3 text-amber-500" />;
-    if (hasPendingChanges) return <AlertTriangle className="h-3 w-3 text-amber-500" />;
-    return <RefreshCw className={`h-3 w-3 ${isRefreshing ? 'animate-spin text-primary' : ''}`} />;
-  };
-
   return (
-    <TooltipProvider>
-      <div className="flex items-center gap-3">
-        <SyncStatusIndicator />
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button 
-              variant="ghost" 
-              size="sm"
-              onClick={handleManualSync}
-              disabled={isRefreshing}
-              className={`text-xs ${isRefreshing ? 'opacity-70' : ''}`}
-            >
-              <div className="flex items-center gap-1">
-                {getStatusIcon()}
-                <span>
-                  {isRefreshing ? 'جاري المزامنة...' : 
-                   !isOnline ? 'وضع عدم الاتصال' :
-                   hasPendingChanges ? 'تغييرات معلقة' : 'مزامنة'}
-                </span>
-              </div>
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent side="bottom" align="center" className="p-3 max-w-xs">
-            <div className="text-xs space-y-1">
-              <p className="font-medium">{getLastSyncedText()}</p>
-              {!isOnline && (
-                <p className="text-amber-500">أنت في وضع عدم الاتصال. التغييرات محفوظة محلياً.</p>
-              )}
-              {hasPendingChanges && isOnline && (
-                <p className="text-amber-500">لديك تغييرات بانتظار المزامنة.</p>
-              )}
-              {!hasPendingChanges && isOnline && (
-                <p className="text-green-500">البيانات متزامنة بالكامل.</p>
-              )}
-            </div>
-          </TooltipContent>
-        </Tooltip>
-      </div>
-    </TooltipProvider>
+    <div className="flex items-center gap-2">
+      <ConnectionStatusIndicator
+        isOnline={isOnline}
+        hasPendingChanges={hasPendingChanges}
+        lastSyncedAt={lastSyncedAt}
+        syncStatus={syncStatus}
+        onClick={handleManualSync}
+      />
+      
+      {(hasPendingChanges || syncStatus === "stale") && (
+        <Button
+          size="sm"
+          variant="ghost"
+          className="h-8 px-2 text-muted-foreground"
+          disabled={isRefreshing || !isOnline}
+          onClick={handleManualSync}
+        >
+          <RefreshCw className={`h-3.5 w-3.5 ml-1 ${isRefreshing ? 'animate-spin' : ''}`} />
+          <span className="text-xs">مزامنة</span>
+        </Button>
+      )}
+    </div>
   );
 }
-
