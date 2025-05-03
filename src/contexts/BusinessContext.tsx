@@ -1,11 +1,12 @@
 
-import React, { createContext, useContext, ReactNode, useEffect } from 'react';
+import React, { createContext, useContext, ReactNode, useEffect, useState } from 'react';
 import { BusinessInformation } from "@/types/business-info";
 import { BusinessParams, CalculationResults } from "@/utils/calculationUtils";
 import { useBusinessCalculations } from '@/hooks/useBusinessCalculations';
 import { useBusinessData } from '@/hooks/useBusinessData';
 import { useLoadBusinessData } from '@/hooks/useLoadBusinessData';
 import { useAuth } from '@/contexts/AuthContext';
+import { toast } from "sonner";
 
 const defaultBusinessParams: BusinessParams = {
   monthlyUnits: 1000,
@@ -27,17 +28,37 @@ type BusinessContextType = {
   businessParams: BusinessParams;
   calculationResults: CalculationResults;
   isLoading: boolean;
+  isOnline: boolean;
+  hasPendingChanges: boolean;
+  lastSyncedAt: Date | null;
   updateBusinessParams: (params: Partial<BusinessParams>) => void;
   updateBusinessInfo: (field: keyof BusinessInformation, data: any) => void;
   saveAllData: () => Promise<void>;
   refreshData: () => Promise<void>;
   triggerSync: () => void;
+  getDataRelationships: () => Record<string, string[]>;
 };
 
 const BusinessContext = createContext<BusinessContextType | undefined>(undefined);
 
 export const BusinessProvider = ({ children }: { children: ReactNode }) => {
   const { user, loading: authLoading } = useAuth();
+  const [isOnline, setIsOnline] = useState(navigator.onLine);
+  const [hasPendingChanges, setHasPendingChanges] = useState(false);
+  
+  // Track online status
+  useEffect(() => {
+    const handleOnline = () => setIsOnline(true);
+    const handleOffline = () => setIsOnline(false);
+    
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, []);
   
   // Use our custom hooks for better separation of concerns
   const {
@@ -59,8 +80,11 @@ export const BusinessProvider = ({ children }: { children: ReactNode }) => {
   } = useBusinessData(businessParams);
 
   // Load business data on initial mount
-  const { refreshData, triggerSync } = useLoadBusinessData(
+  const { refreshData, triggerSync, lastSyncedAt } = useLoadBusinessData(
     isLoading,
+    setIsOnline,
+    hasPendingChanges,
+    setHasPendingChanges,
     setIsLoading,
     businessInfo,
     updateBusinessParams,
@@ -74,7 +98,26 @@ export const BusinessProvider = ({ children }: { children: ReactNode }) => {
     const updatedInfo = syncParamsWithBusinessInfo(businessInfo);
     if (updatedInfo) {
       await saveBusinessData(updatedInfo);
+      if (!isOnline) {
+        setHasPendingChanges(true);
+        toast.info("تم حفظ التغييرات محلياً، سيتم مزامنتها عند توفر الاتصال");
+      } else {
+        setHasPendingChanges(false);
+      }
     }
+  };
+
+  // Get relationships between different data models in the business info
+  const getDataRelationships = (): Record<string, string[]> => {
+    const relationships: Record<string, string[]> = {
+      'basicInfo': ['financialPlan', 'marketInfo'],
+      'financialPlan': ['productsServices', 'marketingStrategy'],
+      'productsServices': ['financialPlan', 'marketingStrategy'],
+      'marketInfo': ['marketingStrategy', 'productsServices'],
+      'marketingStrategy': ['financialPlan'],
+    };
+    
+    return relationships;
   };
 
   // Auto-save on significant changes
@@ -97,11 +140,15 @@ export const BusinessProvider = ({ children }: { children: ReactNode }) => {
         businessParams,
         calculationResults,
         isLoading: isLoading || authLoading,
+        isOnline,
+        hasPendingChanges,
+        lastSyncedAt,
         updateBusinessParams,
         updateBusinessInfo,
         saveAllData,
         refreshData,
-        triggerSync
+        triggerSync,
+        getDataRelationships
       }}
     >
       {children}

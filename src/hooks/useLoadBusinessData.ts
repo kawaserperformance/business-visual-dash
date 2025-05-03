@@ -14,6 +14,9 @@ interface BusinessInfoResponse {
 
 export const useLoadBusinessData = (
   isLoading: boolean,
+  setIsOnline: (online: boolean) => void,
+  hasPendingChanges: boolean,
+  setHasPendingChanges: (pending: boolean) => void,
   setIsLoading: (loading: boolean) => void,
   businessInfo: BusinessInformation | null,
   updateBusinessParams: (params: Partial<BusinessParams>) => void,
@@ -22,6 +25,7 @@ export const useLoadBusinessData = (
 ) => {
   const { user } = useAuth();
   const [syncTimeoutId, setSyncTimeoutId] = useState<NodeJS.Timeout | null>(null);
+  const [lastSyncedAt, setLastSyncedAt] = useState<Date | null>(null);
   
   // Function to refresh data from backend
   const refreshData = async () => {
@@ -69,6 +73,9 @@ export const useLoadBusinessData = (
           }
         });
         
+        setLastSyncedAt(new Date());
+        setHasPendingChanges(false);
+        
         toast.success("تم تحميل البيانات", {
           description: "تم تحميل بيانات النشاط التجاري بنجاح"
         });
@@ -95,10 +102,18 @@ export const useLoadBusinessData = (
   useEffect(() => {
     if (user) {
       // Set up periodic sync
-      const stopPeriodicSync = setupPeriodicSync(user.id);
+      const stopPeriodicSync = setupPeriodicSync(user.id, (newSyncTime) => {
+        setLastSyncedAt(newSyncTime);
+        setHasPendingChanges(false);
+      });
       
       // Set up online/offline listener
-      const stopOnlineListener = setupOnlineListener(user.id);
+      const stopOnlineListener = setupOnlineListener(user.id, (online) => {
+        setIsOnline(online);
+        if (online && hasPendingChanges) {
+          triggerSync();
+        }
+      });
       
       // Initial data load
       refreshData();
@@ -129,6 +144,8 @@ export const useLoadBusinessData = (
         const syncedData = await syncBusinessInfo(user.id);
         if (syncedData) {
           setBusinessInfo(syncedData);
+          setLastSyncedAt(new Date());
+          setHasPendingChanges(false);
         }
       }, 500); // Debounce for 500ms
       
@@ -136,5 +153,5 @@ export const useLoadBusinessData = (
     }
   };
 
-  return { refreshData, triggerSync };
+  return { refreshData, triggerSync, lastSyncedAt };
 };

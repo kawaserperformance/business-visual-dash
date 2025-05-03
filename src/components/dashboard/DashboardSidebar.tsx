@@ -1,80 +1,136 @@
 
 import React from "react";
-import { Button } from "@/components/ui/button";
-import { ChartBar, ChartPie, Home, Settings, Calculator, HelpCircle, Database } from "lucide-react";
+import { Link, useLocation } from "react-router-dom";
+import { Home, Calculator, Information, Settings, RefreshCw, DollarSign, BarChart3, PieChart, LineChart, Share2, Users, ShoppingBag } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useLocation, Link } from "react-router-dom";
+import { buttonVariants } from "@/components/ui/button";
+import { useBusinessContext } from "@/contexts/BusinessContext";
 
 interface DashboardSidebarProps {
-  className?: string;
-  open?: boolean;
+  open: boolean;
 }
 
-export function DashboardSidebar({ className, open = true }: DashboardSidebarProps) {
+interface SidebarLinkProps {
+  to: string;
+  icon: React.ElementType;
+  text: string;
+  active?: boolean;
+  open: boolean;
+}
+
+const SidebarLink = ({ to, icon: Icon, text, active, open }: SidebarLinkProps) => (
+  <Link
+    to={to}
+    className={cn(
+      buttonVariants({ variant: active ? "secondary" : "ghost" }),
+      "justify-start h-10 w-full",
+      !open && "px-2 justify-center"
+    )}
+  >
+    <Icon className={cn("h-5 w-5", open ? "mr-2" : "mx-auto")} />
+    {open && <span>{text}</span>}
+  </Link>
+);
+
+export function DashboardSidebar({ open }: DashboardSidebarProps) {
   const location = useLocation();
+  const { isOnline } = useBusinessContext();
   
-  const menuItems = [
-    { icon: Home, label: "لوحة القيادة", path: "/dashboard" },
-    { icon: Database, label: "مركز المعلومات", path: "/business-info" },
-    { icon: ChartBar, label: "نقطة التعادل", path: "/break-even" },
-    { icon: ChartPie, label: "تحليل التكاليف", path: "/costs" },
-    { icon: ChartBar, label: "تحليل التسويق", path: "/marketing" },
-    { icon: Calculator, label: "تخطيط وتوزيع الميزانية", path: "/budget-planner" },
-    { icon: HelpCircle, label: "دليل الاستخدام", path: "/how-to-use" },
-    { icon: Settings, label: "الإعدادات", path: "/settings" },
+  const isActive = (path: string) => location.pathname === path;
+
+  const linkGroups = [
+    {
+      title: "عام",
+      links: [
+        { to: "/", icon: Home, text: "الرئيسية" },
+        { to: "/business-info", icon: Information, text: "بيانات النشاط" },
+        { to: "/data-relationships", icon: Share2, text: "علاقات البيانات" },
+      ]
+    },
+    {
+      title: "التحليل المالي",
+      links: [
+        { to: "/costs", icon: DollarSign, text: "التكاليف" },
+        { to: "/break-even", icon: Calculator, text: "نقطة التعادل" },
+      ]
+    },
+    {
+      title: "التسويق",
+      links: [
+        { to: "/marketing", icon: BarChart3, text: "التسويق" },
+        { to: "/advertising-budget", icon: PieChart, text: "ميزانية الإعلان" },
+        { to: "/ad-budget-allocation", icon: LineChart, text: "توزيع الميزانية" },
+      ]
+    },
+    {
+      title: "أدوات تنظيم الأعمال",
+      links: [
+        { to: "/business-rules", icon: Users, text: "قواعد الأعمال" },
+        { to: "/inventory", icon: ShoppingBag, text: "إدارة المخزون" },
+      ]
+    }
   ];
 
-  // Detect screen size
-  const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
-
   return (
-    <aside
+    <div
       className={cn(
-        "bg-custom-navy text-custom-white border-r border-custom-navy/20 fixed inset-y-0 right-0 z-20 w-64 transform transition-transform duration-200 ease-in-out md:translate-x-0 md:static md:inset-auto md:flex-shrink-0",
-        open ? "translate-x-0" : "translate-x-full",
-        isMobile && "w-48", // Use smaller width on mobile
-        className
+        "h-full bg-white dark:bg-gray-950 border-l transition-all duration-300 ease-in-out overflow-y-auto py-6 flex flex-col shadow-sm",
+        open ? "w-64" : "w-14"
       )}
     >
-      <div className="flex flex-col h-full">
-        <div className="flex items-center justify-center h-16 border-b border-custom-purple/30">
-          <Link to="/" className="flex items-center">
-            <h2 className="text-base md:text-xl font-bold text-custom-green">تحليل الأعمال</h2>
-          </Link>
-        </div>
-        <nav className="flex-1 px-1 md:px-2 py-2 md:py-4 space-y-1 overflow-y-auto">
-          {menuItems.map((item) => (
-            <Button
-              key={item.label}
-              variant={location.pathname === item.path ? "secondary" : "ghost"}
-              className={cn(
-                "w-full justify-start text-right px-1.5 md:px-3 py-1.5 md:py-2",
-                location.pathname === item.path
-                  ? "bg-custom-green/20 text-custom-green hover:bg-custom-green/30"
-                  : "text-custom-gray hover:bg-custom-purple/10 hover:text-custom-white",
-                isMobile ? "text-xs" : "text-sm"
-              )}
-              asChild
-            >
-              <Link to={item.path}>
-                <item.icon className="ml-1.5 h-4 w-4" />
-                {item.label}
-              </Link>
-            </Button>
-          ))}
-        </nav>
-        <div className="p-2 md:p-4 border-t border-custom-purple/30">
-          <Button 
-            variant="outline" 
-            asChild 
-            className="w-full bg-transparent border-custom-green/50 text-custom-white hover:bg-custom-green/10 text-xs md:text-sm py-1 md:py-2"
-          >
-            <Link to="/">
-              العودة للصفحة الرئيسية
-            </Link>
-          </Button>
-        </div>
+      <div className="flex flex-col flex-1 px-3 space-y-1">
+        {linkGroups.map((group, index) => (
+          <div key={index} className="space-y-1">
+            {open && (
+              <div className="px-4 py-2">
+                <h2 className="text-xs text-muted-foreground font-medium">{group.title}</h2>
+              </div>
+            )}
+            {group.links.map((link) => (
+              <SidebarLink
+                key={link.to}
+                to={link.to}
+                icon={link.icon}
+                text={link.text}
+                active={isActive(link.to)}
+                open={open}
+              />
+            ))}
+            {index < linkGroups.length - 1 && <div className="my-2 border-t border-gray-200 dark:border-gray-800" />}
+          </div>
+        ))}
       </div>
-    </aside>
+      
+      <div className="mt-auto px-3 py-2">
+        <div className={cn(
+          "flex items-center px-3 py-2 rounded-md mb-1",
+          isOnline ? "bg-green-50 text-green-700 dark:bg-green-900/20 dark:text-green-400" : 
+                     "bg-amber-50 text-amber-700 dark:bg-amber-900/20 dark:text-amber-400"
+        )}>
+          {open ? (
+            <div className="flex items-center text-xs">
+              <RefreshCw className="h-3 w-3 ml-1" />
+              <span>{isOnline ? "متصل بالانترنت" : "غير متصل"}</span>
+            </div>
+          ) : (
+            <div className="mx-auto">
+              <RefreshCw className={cn("h-4 w-4", isOnline ? "text-green-600" : "text-amber-600")} />
+            </div>
+          )}
+        </div>
+        
+        <Link
+          to="/settings"
+          className={cn(
+            buttonVariants({ variant: isActive("/settings") ? "secondary" : "ghost" }),
+            "justify-start h-10 w-full",
+            !open && "px-2 justify-center"
+          )}
+        >
+          <Settings className={cn("h-5 w-5", open ? "mr-2" : "mx-auto")} />
+          {open && <span>الإعدادات</span>}
+        </Link>
+      </div>
+    </div>
   );
 }

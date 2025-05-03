@@ -1,4 +1,3 @@
-
 import { supabase, isOffline } from "@/integrations/supabase/client";
 import { BusinessInformation } from "@/types/business-info";
 import { toast } from "sonner";
@@ -201,15 +200,25 @@ export const syncBusinessInfo = async (userId: string): Promise<BusinessInformat
   }
 };
 
-// Setup periodic sync
-export const setupPeriodicSync = (userId: string, interval = DEFAULT_SYNC_INTERVAL): () => void => {
+/**
+ * Setup periodic sync
+ */
+export const setupPeriodicSync = (userId: string, onSync?: (syncTime: Date) => void, interval = DEFAULT_SYNC_INTERVAL): () => void => {
   // Initial sync
-  syncBusinessInfo(userId);
+  syncBusinessInfo(userId).then(result => {
+    if (result) {
+      onSync?.(new Date());
+    }
+  });
   
   // Setup interval
   const intervalId = setInterval(() => {
     if (!isOffline() && (hasPendingOfflineChanges() || userId)) {
-      syncBusinessInfo(userId);
+      syncBusinessInfo(userId).then(result => {
+        if (result) {
+          onSync?.(new Date());
+        }
+      });
     }
   }, interval);
   
@@ -217,10 +226,14 @@ export const setupPeriodicSync = (userId: string, interval = DEFAULT_SYNC_INTERV
   return () => clearInterval(intervalId);
 };
 
-// Listen for online/offline events
-export const setupOnlineListener = (userId: string): () => void => {
+/**
+ * Listen for online/offline events
+ */
+export const setupOnlineListener = (userId: string, onConnectionChange?: (online: boolean) => void): () => void => {
   const handleOnline = () => {
     toast.success("تم استعادة الاتصال بالإنترنت");
+    onConnectionChange?.(true);
+    
     if (hasPendingOfflineChanges()) {
       toast.info("جاري مزامنة التغييرات...");
       syncBusinessInfo(userId);
@@ -229,6 +242,7 @@ export const setupOnlineListener = (userId: string): () => void => {
 
   const handleOffline = () => {
     toast.warning("انقطع الاتصال بالإنترنت، التغييرات ستحفظ محلياً");
+    onConnectionChange?.(false);
   };
 
   window.addEventListener('online', handleOnline);
