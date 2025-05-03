@@ -1,4 +1,3 @@
-
 import React, { createContext, useContext, ReactNode, useEffect, useState } from 'react';
 import { BusinessInformation } from "@/types/business-info";
 import { BusinessParams, CalculationResults } from "@/utils/calculationUtils";
@@ -110,11 +109,12 @@ export const BusinessProvider = ({ children }: { children: ReactNode }) => {
   // Get relationships between different data models in the business info
   const getDataRelationships = (): Record<string, string[]> => {
     const relationships: Record<string, string[]> = {
-      'basicInfo': ['financialPlan', 'marketInfo'],
-      'financialPlan': ['productsServices', 'marketingStrategy'],
-      'productsServices': ['financialPlan', 'marketingStrategy'],
-      'marketInfo': ['marketingStrategy', 'productsServices'],
-      'marketingStrategy': ['financialPlan'],
+      'basicInfo': ['financialPlan', 'marketInfo', 'businessRules'],
+      'financialPlan': ['productsServices', 'marketingStrategy', 'businessRules'],
+      'productsServices': ['financialPlan', 'marketingStrategy', 'businessRules'],
+      'marketInfo': ['marketingStrategy', 'productsServices', 'businessRules'],
+      'marketingStrategy': ['financialPlan', 'businessRules'],
+      'businessRules': ['basicInfo', 'financialPlan', 'productsServices', 'marketInfo', 'marketingStrategy'],
     };
     
     return relationships;

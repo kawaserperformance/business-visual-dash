@@ -1,4 +1,3 @@
-
 export interface ContactInfo {
   email: string;
   phone: string;
@@ -65,6 +64,20 @@ export interface MarketingChannel {
   description: string;
 }
 
+export interface BusinessRule {
+  id: string;
+  title: string;
+  description: string;
+  category: string;
+  priority: "high" | "medium" | "low";
+  affects: string[];
+  status: "active" | "inactive" | "draft";
+}
+
+export interface BusinessRules {
+  rules: BusinessRule[];
+}
+
 export interface MarketingStrategy {
   channels: MarketingChannel[];
   marketingBudget: number;
@@ -80,6 +93,7 @@ export interface BusinessInformation {
   marketInfo: MarketInfo;
   financialPlan: FinancialPlan;
   marketingStrategy: MarketingStrategy;
+  businessRules?: BusinessRules;
 }
 
 // Add the default business information export
@@ -127,5 +141,8 @@ export const DEFAULT_BUSINESS_INFO: BusinessInformation = {
     contentProductionCost: 0,
     influencerMarketingCost: 0,
     marketingTeamCost: 0
+  },
+  businessRules: {
+    rules: []
   }
 };
