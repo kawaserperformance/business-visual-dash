@@ -20,6 +20,36 @@ export function CostsTabContent({ localParams, handleInputChange }: CostsTabCont
         min="0"
         helperText="الإيجارات، المرتبات الثابتة، إلخ"
       />
+      
+      <FormInputField
+        id="marketingCosts.contentProductionCost"
+        name="marketingCosts.contentProductionCost"
+        label="تكلفة إنتاج المحتوى"
+        value={localParams.marketingCosts.contentProductionCost}
+        onChange={handleInputChange}
+        min="0"
+        helperText="تكلفة إعداد المحتوى التسويقي"
+      />
+      
+      <FormInputField
+        id="marketingCosts.influencerCost"
+        name="marketingCosts.influencerCost"
+        label="تكلفة التسويق بالمؤثرين"
+        value={localParams.marketingCosts.influencerCost}
+        onChange={handleInputChange}
+        min="0"
+        helperText="تكلفة التعاون مع المؤثرين"
+      />
+      
+      <FormInputField
+        id="marketingCosts.marketingTeamCost"
+        name="marketingCosts.marketingTeamCost"
+        label="تكلفة فريق التسويق"
+        value={localParams.marketingCosts.marketingTeamCost}
+        onChange={handleInputChange}
+        min="0"
+        helperText="رواتب ومصاريف فريق التسويق"
+      />
     </div>
   );
 }
