@@ -62,13 +62,17 @@ export const useBusinessInfoPage = () => {
         if (value !== undefined && value !== null) {
           // التحقق من المصفوفات
           if (Array.isArray(value)) {
-            if (value.length > 0) {
+            // TypeScript اسناد نوع صحيح لمصفوفات
+            const arrayValue = value as unknown[];
+            if (arrayValue.length > 0) {
               completedFields++;
             }
           } 
           // التحقق من النصوص
           else if (typeof value === 'string') {
-            if (value.trim() !== '') {
+            // TypeScript اسناد نوع صحيح للنصوص
+            const stringValue = value as string;
+            if (stringValue.trim() !== '') {
               completedFields++;
             }
           } 
@@ -80,7 +84,9 @@ export const useBusinessInfoPage = () => {
           }
           // التحقق من الكائنات
           else if (typeof value === 'object') {
-            if (Object.keys(value).length > 0) {
+            // TypeScript اسناد نوع صحيح للكائنات
+            const objectValue = value as Record<string, unknown>;
+            if (Object.keys(objectValue).length > 0) {
               completedFields++;
             }
           }
