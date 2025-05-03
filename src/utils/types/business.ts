@@ -12,6 +12,7 @@ export interface BusinessParams {
   variableCostMargin: number;
   marketingCosts: MarketingCosts;
   targetProfit?: number; // إضافة حقل الربح المستهدف (اختياري)
+  funnelDistribution: FunnelDistribution; // توزيع القمع التسويقي
 }
 
 // Marketing costs parameters
@@ -21,6 +22,13 @@ export interface MarketingCosts {
   contentProductionCost: number;
   influencerCost: number;
   marketingTeamCost: number;
+}
+
+// Marketing funnel distribution
+export interface FunnelDistribution {
+  tofu: number; // نسبة ميزانية الوعي (أعلى القمع)
+  mofu: number; // نسبة ميزانية الاهتمام (وسط القمع)
+  bofu: number; // نسبة ميزانية التحويل (أسفل القمع)
 }
 
 // Results of calculations
@@ -43,4 +51,12 @@ export interface CalculationResults {
   marginOfSafety?: number; // هامش الأمان بالوحدات
   marginOfSafetyPercentage?: number; // هامش الأمان كنسبة مئوية
   marginOfSafetyRevenue?: number; // هامش الأمان بالإيرادات
+  funnelBudget?: FunnelBudget; // ميزانيات القمع التسويقي
+}
+
+// Marketing funnel budget distribution
+export interface FunnelBudget {
+  tofu: number; // ميزانية الوعي (أعلى القمع)
+  mofu: number; // ميزانية الاهتمام (وسط القمع)
+  bofu: number; // ميزانية التحويل (أسفل القمع)
 }

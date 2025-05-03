@@ -75,6 +75,13 @@ export function calculateBusinessMetrics(params: BusinessParams): CalculationRes
     marginOfSafetyRevenue = 0;
   }
   
+  // حساب توزيع الميزانية التسويقية على مستويات القمع التسويقي
+  const funnelBudget = {
+    tofu: totalMarketingCost * (params.funnelDistribution.tofu / 100),
+    mofu: totalMarketingCost * (params.funnelDistribution.mofu / 100),
+    bofu: totalMarketingCost * (params.funnelDistribution.bofu / 100)
+  };
+  
   return {
     unitCostWithVariableMargin,
     sellingPrice,
@@ -93,7 +100,8 @@ export function calculateBusinessMetrics(params: BusinessParams): CalculationRes
     targetProfitRevenue,
     marginOfSafety,
     marginOfSafetyPercentage,
-    marginOfSafetyRevenue
+    marginOfSafetyRevenue,
+    funnelBudget
   };
 }
 
@@ -125,4 +133,19 @@ export function calculateMarginOfSafety(
   const percentage = (marginUnits / currentUnits) * 100;
   
   return { units: marginUnits, percentage };
+}
+
+/**
+ * حساب توزيع ميزانية التسويق على مستويات القمع التسويقي
+ * Calculate the marketing budget distribution across funnel levels
+ */
+export function calculateFunnelBudget(
+  totalMarketingBudget: number,
+  funnelDistribution: { tofu: number; mofu: number; bofu: number }
+): { tofu: number; mofu: number; bofu: number } {
+  return {
+    tofu: totalMarketingBudget * (funnelDistribution.tofu / 100),
+    mofu: totalMarketingBudget * (funnelDistribution.mofu / 100),
+    bofu: totalMarketingBudget * (funnelDistribution.bofu / 100)
+  };
 }

@@ -5,6 +5,7 @@ import { PlatformList } from "./PlatformList";
 import { ChartsView } from "./ChartsView";
 import { StrategiesView } from "./StrategiesView";
 import { Platform } from "@/features/advertising/types/budget-plan";
+import { FunnelBudgetDistribution } from "./FunnelBudgetDistribution";
 
 interface PlatformViewProps {
   activeTab: string;
@@ -19,6 +20,8 @@ interface PlatformViewProps {
   setTotalBudget: (budget: number) => void;
   isEditing: boolean;
   generalStrategy: string[];
+  funnelDistribution: { tofu: number; mofu: number; bofu: number };
+  handleFunnelDistributionChange: (stage: "tofu" | "mofu" | "bofu", value: number) => void;
 }
 
 export const PlatformView: React.FC<PlatformViewProps> = ({
@@ -33,13 +36,15 @@ export const PlatformView: React.FC<PlatformViewProps> = ({
   totalBudget,
   setTotalBudget,
   isEditing,
-  generalStrategy
+  generalStrategy,
+  funnelDistribution,
+  handleFunnelDistributionChange
 }) => {
   return (
     <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
       <TabsList className="grid w-full max-w-lg grid-cols-3">
         <TabsTrigger value="budget-config">
-          الميزانية والتوزيع
+          القمع التسويقي
         </TabsTrigger>
         <TabsTrigger value="charts">
           الرسوم البيانية
@@ -50,16 +55,11 @@ export const PlatformView: React.FC<PlatformViewProps> = ({
       </TabsList>
 
       <TabsContent value="budget-config" className="space-y-6">
-        <PlatformList
-          platforms={platforms}
-          handlePlatformSelection={handlePlatformSelection}
-          handlePercentageChange={handlePercentageChange}
-          totalPercentage={totalPercentage}
-          validationError={validationError}
-          autoDistribute={autoDistribute}
+        <FunnelBudgetDistribution
           totalBudget={totalBudget}
-          setTotalBudget={setTotalBudget}
-          isEditing={isEditing}
+          funnelDistribution={funnelDistribution}
+          onDistributionChange={handleFunnelDistributionChange}
+          validationError={validationError}
         />
       </TabsContent>
 
@@ -67,6 +67,7 @@ export const PlatformView: React.FC<PlatformViewProps> = ({
         <ChartsView 
           platforms={platforms} 
           totalBudget={totalBudget}
+          funnelDistribution={funnelDistribution}
         />
       </TabsContent>
 
@@ -74,6 +75,8 @@ export const PlatformView: React.FC<PlatformViewProps> = ({
         <StrategiesView 
           platforms={platforms.filter(p => p.isSelected)} 
           generalStrategy={generalStrategy}
+          funnelDistribution={funnelDistribution}
+          totalBudget={totalBudget}
         />
       </TabsContent>
     </Tabs>

@@ -7,12 +7,19 @@
 // Export types
 export type { 
   BusinessParams, 
-  MarketingCosts, 
+  MarketingCosts,
+  FunnelDistribution,
+  FunnelBudget,
   CalculationResults 
 } from './types/business';
 
 // Export core calculations
-export { calculateBusinessMetrics } from './calculations/core';
+export { 
+  calculateBusinessMetrics,
+  calculateTargetProfitUnits,
+  calculateMarginOfSafety,
+  calculateFunnelBudget
+} from './calculations/core';
 
 // Export chart data generators
 export { 

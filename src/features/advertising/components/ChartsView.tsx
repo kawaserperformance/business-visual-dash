@@ -1,111 +1,104 @@
 
 import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import ChartThemeProvider, { ModernChartContainer } from "@/components/charts/ChartThemeProvider";
+import ChartThemeProvider from "@/components/charts/ChartThemeProvider";
 import { ModernPieChart } from "@/components/charts/ModernPieChart";
+import { BudgetDistributionChart } from "./BudgetDistributionChart";
 import { ModernBarChart } from "@/components/charts/ModernBarChart";
-import { BudgetRow } from "../types";
-import { Platform } from "../types/budget-plan";
+import { Platform } from "@/features/advertising/types/budget-plan";
 import { formatCurrency } from "@/utils/calculationUtils";
+import { FunnelIcon } from "lucide-react";
 
 interface ChartsViewProps {
   platforms: Platform[];
   totalBudget: number;
-  budgetRows?: BudgetRow[];
+  funnelDistribution: { tofu: number; mofu: number; bofu: number };
 }
 
-export const ChartsView: React.FC<ChartsViewProps> = ({ platforms, totalBudget, budgetRows = [] }) => {
-  // Transform data for platform distribution chart
-  const platformData = platforms
-    .filter(p => p.isSelected)
-    .map(platform => ({
-      name: platform.name,
-      value: (platform.percentage / 100) * totalBudget,
-    }));
-
-  // Transform data for funnel stage distribution - using platforms data
-  const funnelData = [
-    { name: "الوعي", value: 0 },
-    { name: "التفاعل", value: 0 },
-    { name: "التحويل", value: 0 },
+export const ChartsView: React.FC<ChartsViewProps> = ({ platforms, totalBudget, funnelDistribution }) => {
+  // Prepare data for the funnel chart
+  const funnelChartData = [
+    { 
+      name: "الوعي (TOFU)",
+      value: (funnelDistribution.tofu / 100) * totalBudget
+    },
+    {
+      name: "الاهتمام (MOFU)",
+      value: (funnelDistribution.mofu / 100) * totalBudget
+    },
+    {
+      name: "التحويل (BOFU)",
+      value: (funnelDistribution.bofu / 100) * totalBudget
+    }
   ];
 
-  // Calculate funnel distribution from platforms
-  platforms
-    .filter(p => p.isSelected)
-    .forEach(platform => {
-      const budget = (platform.percentage / 100) * totalBudget;
-      funnelData[0].value += (platform.funnelStages.tofu.percentage / 100) * budget;
-      funnelData[1].value += (platform.funnelStages.mofu.percentage / 100) * budget;
-      funnelData[2].value += (platform.funnelStages.bofu.percentage / 100) * budget;
-    });
-
-  // Budget vs results comparison data
-  const budgetVsResultsData = budgetRows && budgetRows.length > 0
-    ? budgetRows.map(row => ({
-        name: row.objective,
-        الميزانية: row.budget,
-        النتائج: row.results,
-      }))
-    : [];
-
-  const formatter = (value: number) => formatCurrency(value);
-  const percentageFormatter = (value: number) => `${value.toFixed(1)}%`;
-
   return (
-    <ChartThemeProvider>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <Card>
-          <CardHeader>
-            <CardTitle>توزيع الميزانية على المنصات</CardTitle>
-          </CardHeader>
-          <CardContent className="pt-2">
-            <div className="h-80">
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <FunnelIcon className="h-5 w-5" />
+            توزيع ميزانية القمع التسويقي
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <ChartThemeProvider>
+            <div className="h-80 w-full">
               <ModernPieChart
-                data={platformData}
+                data={funnelChartData}
                 colorScheme="primary"
-                formatter={formatter}
-                title=""
+                formatter={(value) => formatCurrency(value)}
               />
             </div>
-          </CardContent>
-        </Card>
+          </ChartThemeProvider>
+        </CardContent>
+      </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>توزيع الميزانية على مراحل المسار التسويقي</CardTitle>
-          </CardHeader>
-          <CardContent className="pt-2">
-            <div className="h-80">
-              <ModernPieChart
-                data={funnelData}
-                colorScheme="secondary"
-                formatter={formatter}
-                title=""
-              />
-            </div>
-          </CardContent>
-        </Card>
-
-        {budgetVsResultsData.length > 0 && (
-          <Card className="col-span-1 md:col-span-2">
-            <CardHeader>
-              <CardTitle>توزيع الميزانية مقابل النتائج</CardTitle>
-            </CardHeader>
-            <CardContent className="pt-2">
-              <div className="h-80">
-                <ModernBarChart
-                  data={budgetVsResultsData}
-                  dataKey="الميزانية"
-                  xAxisDataKey="name"
-                  formatter={formatter}
-                  title=""
-                />
+      <Card>
+        <CardHeader>
+          <CardTitle>تفاصيل توزيع الميزانية</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-6">
+            <div className="space-y-1">
+              <div className="flex justify-between text-sm">
+                <span>الميزانية الإجمالية:</span>
+                <span className="font-medium">{formatCurrency(totalBudget)}</span>
               </div>
-            </CardContent>
-          </Card>
-        )}
-      </div>
-    </ChartThemeProvider>
+              <div className="flex justify-between text-sm">
+                <span>ميزانية الوعي (TOFU):</span>
+                <span className="font-medium">{formatCurrency((funnelDistribution.tofu / 100) * totalBudget)} ({funnelDistribution.tofu}%)</span>
+              </div>
+              <div className="flex justify-between text-sm">
+                <span>ميزانية الاهتمام (MOFU):</span>
+                <span className="font-medium">{formatCurrency((funnelDistribution.mofu / 100) * totalBudget)} ({funnelDistribution.mofu}%)</span>
+              </div>
+              <div className="flex justify-between text-sm">
+                <span>ميزانية التحويل (BOFU):</span>
+                <span className="font-medium">{formatCurrency((funnelDistribution.bofu / 100) * totalBudget)} ({funnelDistribution.bofu}%)</span>
+              </div>
+            </div>
+
+            <div className="pt-4">
+              <h3 className="font-medium mb-2">النتائج المتوقعة لكل مرحلة</h3>
+              <ul className="list-disc list-inside space-y-1 text-sm text-muted-foreground">
+                <li>الوعي: زيادة الوصول وبناء الوعي بالعلامة التجارية</li>
+                <li>الاهتمام: زيادة التفاعل مع المحتوى وبناء الثقة</li>
+                <li>التحويل: زيادة المبيعات وتحقيق العائد على الاستثمار</li>
+              </ul>
+            </div>
+
+            <div className="pt-4">
+              <h3 className="font-medium mb-2">المقاييس الرئيسية لكل مرحلة</h3>
+              <ul className="list-disc list-inside space-y-1 text-sm text-muted-foreground">
+                <li>الوعي: الوصول، الانطباعات، مشاهدات الفيديو</li>
+                <li>الاهتمام: معدل النقر، وقت البقاء، التفاعل مع المحتوى</li>
+                <li>التحويل: معدل التحويل، تكلفة الاكتساب، قيمة العميل</li>
+              </ul>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
   );
 };
