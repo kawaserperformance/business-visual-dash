@@ -6,10 +6,11 @@ import { cn } from "@/lib/utils";
 import { useLocation, Link } from "react-router-dom";
 
 interface DashboardSidebarProps {
-  open: boolean;
+  className?: string;
+  open?: boolean;
 }
 
-export function DashboardSidebar({ open }: DashboardSidebarProps) {
+export function DashboardSidebar({ className, open = true }: DashboardSidebarProps) {
   const location = useLocation();
   
   const menuItems = [
@@ -27,7 +28,8 @@ export function DashboardSidebar({ open }: DashboardSidebarProps) {
     <aside
       className={cn(
         "bg-sidebar border-r border-gray-200 fixed inset-y-0 left-0 z-20 w-64 transform transition-transform duration-200 ease-in-out md:translate-x-0 md:static md:inset-auto md:flex-shrink-0",
-        open ? "translate-x-0" : "-translate-x-full"
+        open ? "translate-x-0" : "-translate-x-full",
+        className
       )}
     >
       <div className="flex flex-col h-full">

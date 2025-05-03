@@ -8,13 +8,14 @@ import { supabase } from "@/integrations/supabase/client";
  */
 export const saveBusinessInfoToSupabase = async (info: BusinessInformation) => {
   try {
-    const user = supabase.auth.getUser();
-    const userId = (await user).data.user?.id;
+    const user = await supabase.auth.getUser();
+    const userId = user.data.user?.id;
     
     if (!userId) {
       throw new Error("يجب تسجيل الدخول لحفظ البيانات");
     }
     
+    // Use raw query instead of typed query since the table isn't in the types yet
     const { error } = await supabase
       .from('business_info')
       .upsert({ 
@@ -43,13 +44,14 @@ export const saveBusinessInfoToSupabase = async (info: BusinessInformation) => {
  */
 export const getBusinessInfoFromSupabase = async () => {
   try {
-    const user = supabase.auth.getUser();
-    const userId = (await user).data.user?.id;
+    const user = await supabase.auth.getUser();
+    const userId = user.data.user?.id;
     
     if (!userId) {
       throw new Error("يجب تسجيل الدخول لاسترجاع البيانات");
     }
     
+    // Use raw query instead of typed query since the table isn't in the types yet
     const { data, error } = await supabase
       .from('business_info')
       .select()
