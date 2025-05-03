@@ -1,56 +1,132 @@
 
-import { Toaster } from "@/components/ui/toaster";
-import { Toaster as Sonner } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { useEffect } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { Toaster } from "@/components/ui/sonner";
+import LandingPage from "./pages/LandingPage";
+import Auth from "./pages/Auth";
+import { ProtectedRoute } from "./components/auth/ProtectedRoute";
 import { AuthProvider } from "./contexts/AuthContext";
-import { BusinessProvider } from "./contexts/BusinessContext";
-import ProtectedRoute from "./components/auth/ProtectedRoute";
-import Index from "./pages/Index";
-import NotFound from "./pages/NotFound";
-import GuidedInput from "./pages/GuidedInput";
+import { BusinessContextProvider } from "./contexts/BusinessContext";
+import BusinessInfo from "./pages/BusinessInfo";
+import ChartThemeProvider from "./components/charts/ChartThemeProvider";
 import BreakEven from "./pages/BreakEven";
 import Costs from "./pages/Costs";
-import Settings from "./pages/Settings";
 import Marketing from "./pages/Marketing";
-import LandingPage from "./pages/LandingPage";
-import HowToUse from "./pages/HowToUse";
-import BusinessInfo from "./pages/BusinessInfo";
-import Auth from "./pages/Auth";
+import BudgetPlanner from "./pages/BudgetPlanner";
 import AdvertisingBudget from "./pages/AdvertisingBudget";
+import NotFound from "./pages/NotFound";
+import Settings from "./pages/Settings";
+import HowToUse from "./pages/HowToUse";
+import Index from "./pages/Index";
+import "./App.css";
+import GuidedInput from "./pages/GuidedInput";
+import AdBudgetAllocation from "./pages/AdBudgetAllocation";
 
-const queryClient = new QueryClient();
-
-const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <BrowserRouter>
+function App() {
+  return (
+    <ChartThemeProvider>
       <AuthProvider>
-        <BusinessProvider>
-          <TooltipProvider>
-            <Toaster />
-            <Sonner />
+        <BusinessContextProvider>
+          <Toaster />
+          <BrowserRouter>
             <Routes>
               <Route path="/" element={<LandingPage />} />
               <Route path="/auth" element={<Auth />} />
-              <Route path="/dashboard" element={<ProtectedRoute><Index /></ProtectedRoute>} />
-              <Route path="/guided-input" element={<ProtectedRoute><GuidedInput /></ProtectedRoute>} />
-              <Route path="/break-even" element={<ProtectedRoute><BreakEven /></ProtectedRoute>} />
-              <Route path="/costs" element={<ProtectedRoute><Costs /></ProtectedRoute>} />
-              <Route path="/marketing" element={<ProtectedRoute><Marketing /></ProtectedRoute>} />
-              <Route path="/budget-planner" element={<ProtectedRoute><Navigate to="/advertising-budget" replace /></ProtectedRoute>} />
-              <Route path="/ad-budget-allocation" element={<ProtectedRoute><Navigate to="/advertising-budget" replace /></ProtectedRoute>} />
-              <Route path="/advertising-budget" element={<ProtectedRoute><AdvertisingBudget /></ProtectedRoute>} />
-              <Route path="/how-to-use" element={<ProtectedRoute><HowToUse /></ProtectedRoute>} />
-              <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
-              <Route path="/business-info" element={<ProtectedRoute><BusinessInfo /></ProtectedRoute>} />
+              <Route
+                path="/dashboard"
+                element={
+                  <ProtectedRoute>
+                    <Index />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/business-info"
+                element={
+                  <ProtectedRoute>
+                    <BusinessInfo />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/guided-input"
+                element={
+                  <ProtectedRoute>
+                    <GuidedInput />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/break-even"
+                element={
+                  <ProtectedRoute>
+                    <BreakEven />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/costs"
+                element={
+                  <ProtectedRoute>
+                    <Costs />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/marketing"
+                element={
+                  <ProtectedRoute>
+                    <Marketing />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/budget-planner"
+                element={
+                  <ProtectedRoute>
+                    <BudgetPlanner />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/advertising-budget"
+                element={
+                  <ProtectedRoute>
+                    <AdvertisingBudget />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/ad-budget-allocation"
+                element={
+                  <ProtectedRoute>
+                    <AdBudgetAllocation />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/settings"
+                element={
+                  <ProtectedRoute>
+                    <Settings />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/how-to-use"
+                element={
+                  <ProtectedRoute>
+                    <HowToUse />
+                  </ProtectedRoute>
+                }
+              />
               <Route path="*" element={<NotFound />} />
             </Routes>
-          </TooltipProvider>
-        </BusinessProvider>
+          </BrowserRouter>
+        </BusinessContextProvider>
       </AuthProvider>
-    </BrowserRouter>
-  </QueryClientProvider>
-);
+    </ChartThemeProvider>
+  );
+}
 
 export default App;

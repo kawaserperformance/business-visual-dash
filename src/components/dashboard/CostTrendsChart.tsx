@@ -1,18 +1,9 @@
 
 import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { 
-  LineChart, 
-  Line, 
-  XAxis, 
-  YAxis, 
-  CartesianGrid, 
-  Tooltip, 
-  Legend, 
-  ResponsiveContainer 
-} from "recharts";
+import ChartThemeProvider from "@/components/charts/ChartThemeProvider";
+import { ModernLineChart } from "@/components/charts/ModernLineChart";
 import { BusinessParams, CalculationResults, formatCurrency } from "@/utils/calculationUtils";
-import { useBusinessContext } from "@/contexts/BusinessContext";
 
 interface CostTrendsChartProps {
   businessParams: BusinessParams;
@@ -21,7 +12,6 @@ interface CostTrendsChartProps {
 
 export function CostTrendsChart({ businessParams, results }: CostTrendsChartProps) {
   // Generate monthly trend data based on actual metrics from the business context
-  // This uses a combination of real data and projections based on that data
   const generateTrendData = () => {
     const months = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو"];
     
@@ -58,23 +48,6 @@ export function CostTrendsChart({ businessParams, results }: CostTrendsChartProp
   };
 
   const data = generateTrendData();
-  
-  // Custom tooltip formatter
-  const CustomTooltip = ({ active, payload, label }: any) => {
-    if (active && payload && payload.length) {
-      return (
-        <div className="bg-white p-3 border rounded shadow-sm">
-          <p className="font-bold text-gray-800">{label}</p>
-          {payload.map((entry: any, index: number) => (
-            <p key={`item-${index}`} style={{ color: entry.color }}>
-              {entry.name}: {formatCurrency(entry.value)} ريال
-            </p>
-          ))}
-        </div>
-      );
-    }
-    return null;
-  };
 
   return (
     <Card>
@@ -82,47 +55,42 @@ export function CostTrendsChart({ businessParams, results }: CostTrendsChartProp
         <CardTitle>اتجاهات التكاليف (بناءً على بياناتك الفعلية)</CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="h-80">
-          <ResponsiveContainer width="100%" height="100%">
-            <LineChart
+        <ChartThemeProvider>
+          <div className="h-80">
+            <ModernLineChart
               data={data}
-              margin={{
-                top: 5,
-                right: 30,
-                left: 20,
-                bottom: 5,
-              }}
-            >
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="month" />
-              <YAxis />
-              <Tooltip content={<CustomTooltip />} />
-              <Legend />
-              <Line 
-                type="monotone" 
-                dataKey="التكاليف الثابتة" 
-                stroke="#2563eb" 
-                activeDot={{ r: 8 }} 
-              />
-              <Line 
-                type="monotone" 
-                dataKey="التكاليف المتغيرة" 
-                stroke="#0d9488" 
-              />
-              <Line 
-                type="monotone" 
-                dataKey="تكاليف التسويق" 
-                stroke="#7c3aed" 
-              />
-              <Line 
-                type="monotone" 
-                dataKey="إجمالي التكاليف" 
-                stroke="#f59e0b" 
-                strokeWidth={2}
-              />
-            </LineChart>
-          </ResponsiveContainer>
-        </div>
+              xAxisDataKey="month"
+              lines={[
+                {
+                  dataKey: "التكاليف الثابتة",
+                  colorIndex: 0,
+                  dot: { r: 3 },
+                  activeDot: { r: 5 },
+                },
+                {
+                  dataKey: "التكاليف المتغيرة",
+                  colorIndex: 2,
+                  dot: { r: 3 },
+                  activeDot: { r: 5 },
+                },
+                {
+                  dataKey: "تكاليف التسويق",
+                  colorIndex: 1,
+                  dot: { r: 3 },
+                  activeDot: { r: 5 },
+                },
+                {
+                  dataKey: "إجمالي التكاليف",
+                  colorIndex: 4,
+                  strokeWidth: 3,
+                  dot: { r: 4 },
+                  activeDot: { r: 6 },
+                }
+              ]}
+              formatter={formatCurrency}
+            />
+          </div>
+        </ChartThemeProvider>
         <p className="text-sm text-muted-foreground text-center mt-3">
           * تم إنشاء هذا التوقع بناءً على البيانات الفعلية التي أدخلتها، مع تطبيق معدلات نمو تقريبية.
         </p>

@@ -1,4 +1,5 @@
-import { supabase } from "@/supabase";
+
+import { supabase } from "@/integrations/supabase/client";
 import { BusinessInformation } from "@/types/business-info";
 
 export const getBusinessInfoFromSupabase = async (userId: string): Promise<BusinessInformation | null> => {
@@ -28,27 +29,27 @@ export const saveBusinessInfoToSupabase = async (userId: string, businessInfo: B
   try {
     // Prepare the data for the Supabase function
     const businessInfoData = {
-      company_name: businessInfo.companyName,
-      industry: businessInfo.industry,
-      description: businessInfo.description,
-      owner_name: businessInfo.ownerName,
-      phone_number: businessInfo.phoneNumber,
-      email: businessInfo.email,
-      address: businessInfo.address,
-      city: businessInfo.city,
-      country: businessInfo.country,
-      website: businessInfo.website,
-      founding_date: businessInfo.foundingDate,
-      annual_revenue: businessInfo.annualRevenue,
-      employee_count: businessInfo.employeeCount,
-      mission_statement: businessInfo.missionStatement,
-      values: businessInfo.values,
-      target_market: businessInfo.targetMarket,
-      unique_selling_proposition: businessInfo.uniqueSellingProposition,
-      strengths: businessInfo.strengths,
-      weaknesses: businessInfo.weaknesses,
-      opportunities: businessInfo.opportunities,
-      threats: businessInfo.threats,
+      company_name: businessInfo.basicInfo.businessName,
+      industry: businessInfo.basicInfo.industry,
+      description: businessInfo.basicInfo.description,
+      owner_name: businessInfo.basicInfo.contactInfo.email,
+      phone_number: businessInfo.basicInfo.contactInfo.phone,
+      email: businessInfo.basicInfo.contactInfo.email,
+      address: businessInfo.basicInfo.contactInfo.address,
+      city: businessInfo.basicInfo.location,
+      country: "Saudi Arabia",
+      website: businessInfo.basicInfo.contactInfo.website,
+      founding_date: businessInfo.basicInfo.foundedDate,
+      annual_revenue: 0,
+      employee_count: businessInfo.basicInfo.employeesCount,
+      mission_statement: "",
+      values: "",
+      target_market: businessInfo.marketInfo.targetMarket,
+      unique_selling_proposition: "",
+      strengths: "",
+      weaknesses: "",
+      opportunities: "",
+      threats: "",
     };
 
     const { data, error } = await supabase.rpc(
@@ -70,3 +71,7 @@ export const saveBusinessInfoToSupabase = async (userId: string, businessInfo: B
     return false;
   }
 };
+
+// Make exports compatible with existing code
+export const getBusinessInfo = getBusinessInfoFromSupabase;
+export const saveBusinessInfo = saveBusinessInfoToSupabase;

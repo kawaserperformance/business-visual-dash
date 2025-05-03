@@ -1,19 +1,8 @@
 
 import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  ResponsiveContainer,
-  ComposedChart,
-  Line,
-  Area,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  Legend,
-  ReferenceLine,
-} from "recharts";
+import ChartThemeProvider from "@/components/charts/ChartThemeProvider";
+import { ModernLineChart } from "@/components/charts/ModernLineChart";
 import { formatCurrency } from "@/utils/calculationUtils";
 
 interface BreakEvenChartProps {
@@ -31,100 +20,53 @@ export function BreakEvenChart({ data, breakEvenPoint }: BreakEvenChartProps) {
     return value.toString();
   };
 
-  const CustomTooltip = ({ active, payload, label }: any) => {
-    if (active && payload && payload.length) {
-      return (
-        <div className="bg-white p-3 border rounded shadow-sm">
-          <p className="text-gray-600">{`الوحدات: ${label}`}</p>
-          {payload.map((entry: any, index: number) => (
-            <p
-              key={`item-${index}`}
-              style={{ color: entry.color }}
-              className="font-medium"
-            >
-              {`${entry.name}: ${formatCurrency(entry.value)}`}
-            </p>
-          ))}
-        </div>
-      );
-    }
-    return null;
-  };
-
   return (
     <Card className="col-span-3">
       <CardHeader>
         <CardTitle>تحليل نقطة التعادل</CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="h-96">
-          <ResponsiveContainer width="100%" height="100%">
-            <ComposedChart
+        <ChartThemeProvider>
+          <div className="h-96">
+            <ModernLineChart
               data={data}
-              margin={{ top: 20, right: 20, bottom: 20, left: 20 }}
-            >
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis
-                dataKey="units"
-                name="الوحدات"
-                label={{
-                  value: "الوحدات المنتجة",
-                  position: "insideBottomRight",
-                  offset: -10,
-                }}
-              />
-              <YAxis
-                tickFormatter={formatYAxis}
-                label={{
-                  value: "القيمة (ريال)",
-                  angle: -90,
-                  position: "insideLeft",
-                }}
-              />
-              <Tooltip content={<CustomTooltip />} />
-              <Legend />
-              <ReferenceLine
-                x={Math.round(breakEvenPoint)}
-                stroke="#ef4444"
-                strokeDasharray="3 3"
-                label={{
-                  value: "نقطة التعادل",
-                  position: "top",
-                  fill: "#ef4444",
-                  fontSize: 12,
-                }}
-              />
-              <Area
-                type="monotone"
-                dataKey="fixedCost"
-                fill="#2563eb"
-                stroke="#2563eb"
-                fillOpacity={0.1}
-                name="التكاليف الثابتة"
-              />
-              <Line
-                type="monotone"
-                dataKey="totalCost"
-                stroke="#0d9488"
-                strokeWidth={2}
-                name="إجمالي التكاليف"
-              />
-              <Line
-                type="monotone"
-                dataKey="revenue"
-                stroke="#10b981"
-                strokeWidth={2}
-                name="الإيرادات"
-              />
-              <Bar
-                dataKey="profit"
-                barSize={20}
-                fill="#7c3aed"
-                name="الربح"
-              />
-            </ComposedChart>
-          </ResponsiveContainer>
-        </div>
+              xAxisDataKey="units"
+              xAxisLabel="الوحدات المنتجة"
+              yAxisLabel="القيمة (ريال)"
+              referenceLine={Math.round(breakEvenPoint)}
+              referenceLabel="نقطة التعادل"
+              lines={[
+                {
+                  dataKey: "fixedCost",
+                  name: "التكاليف الثابتة",
+                  isArea: true,
+                  opacity: 0.1,
+                  colorIndex: 0,
+                },
+                {
+                  dataKey: "totalCost",
+                  name: "إجمالي التكاليف",
+                  strokeWidth: 2,
+                  colorIndex: 2,
+                },
+                {
+                  dataKey: "revenue",
+                  name: "الإيرادات",
+                  strokeWidth: 2,
+                  colorIndex: 4,
+                },
+                {
+                  dataKey: "profit", 
+                  name: "الربح",
+                  colorIndex: 3,
+                  isArea: true,
+                  opacity: 0.2,
+                }
+              ]}
+              formatter={formatCurrency}
+            />
+          </div>
+        </ChartThemeProvider>
       </CardContent>
     </Card>
   );

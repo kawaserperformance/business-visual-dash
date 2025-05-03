@@ -1,0 +1,131 @@
+
+import React, { createContext, useContext, ReactNode } from "react";
+import { PieChart, BarChart, LineChart, ResponsiveContainer } from "recharts";
+
+// Chart theme colors
+export const chartColors = {
+  primary: ["#2563eb", "#3b82f6", "#60a5fa", "#93c5fd", "#bfdbfe"],
+  secondary: ["#7c3aed", "#8b5cf6", "#a78bfa", "#c4b5fd", "#ddd6fe"],
+  accent: ["#0ea5e9", "#38bdf8", "#7dd3fc", "#bae6fd", "#e0f2fe"],
+  success: ["#10b981", "#34d399", "#6ee7b7", "#a7f3d0", "#d1fae5"],
+  warning: ["#f59e0b", "#fbbf24", "#fcd34d", "#fde68a", "#fef3c7"],
+  danger: ["#ef4444", "#f87171", "#fca5a5", "#fecaca", "#fee2e2"],
+  // Gradients for filled areas
+  gradients: {
+    blue: ["#2563eb", "#60a5fa"],
+    purple: ["#7c3aed", "#a78bfa"],
+    cyan: ["#0ea5e9", "#7dd3fc"],
+    green: ["#10b981", "#6ee7b7"],
+    amber: ["#f59e0b", "#fcd34d"],
+    red: ["#ef4444", "#fca5a5"],
+  }
+};
+
+type ChartTheme = {
+  colors: typeof chartColors;
+  isDarkMode: boolean;
+};
+
+const initialTheme: ChartTheme = {
+  colors: chartColors,
+  isDarkMode: false,
+};
+
+const ChartThemeContext = createContext<ChartTheme>(initialTheme);
+
+export const useChartTheme = () => useContext(ChartThemeContext);
+
+export interface ChartThemeProviderProps {
+  children: ReactNode;
+  isDarkMode?: boolean;
+}
+
+export const ChartThemeProvider: React.FC<ChartThemeProviderProps> = ({
+  children,
+  isDarkMode = false,
+}) => {
+  const theme: ChartTheme = {
+    colors: chartColors,
+    isDarkMode,
+  };
+
+  return (
+    <ChartThemeContext.Provider value={theme}>
+      {children}
+    </ChartThemeContext.Provider>
+  );
+};
+
+// Custom tooltip component that follows the design system
+export const CustomTooltip = ({ 
+  active, 
+  payload, 
+  label, 
+  formatter,
+  labelFormatter,
+  className 
+}: any) => {
+  if (active && payload && payload.length) {
+    return (
+      <div className={`
+        bg-white dark:bg-gray-800 p-3 border rounded-lg shadow-lg
+        backdrop-blur-sm border-gray-200 dark:border-gray-700
+        ${className}
+      `}>
+        {label && <p className="text-sm font-semibold mb-1">
+          {labelFormatter ? labelFormatter(label) : label}
+        </p>}
+        {payload.map((entry: any, index: number) => (
+          <div key={`item-${index}`} className="flex items-center gap-2 py-0.5">
+            <div 
+              className="w-3 h-3 rounded-full" 
+              style={{ backgroundColor: entry.color || entry.fill }}
+            />
+            <span className="text-sm font-medium">
+              {entry.name}:
+            </span>
+            <span className="text-sm">
+              {formatter ? formatter(entry.value, entry.name) : entry.value}
+            </span>
+          </div>
+        ))}
+      </div>
+    );
+  }
+  return null;
+};
+
+export const GradientPack = ({ id, colors }: { id: string, colors: string[] }) => {
+  return (
+    <>
+      <linearGradient id={`${id}-gradient`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor={colors[0]} stopOpacity={0.8} />
+        <stop offset="100%" stopColor={colors[1]} stopOpacity={0.2} />
+      </linearGradient>
+      <linearGradient id={`${id}-gradient-stroke`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor={colors[0]} stopOpacity={1} />
+        <stop offset="100%" stopColor={colors[1]} stopOpacity={0.8} />
+      </linearGradient>
+    </>
+  );
+};
+
+export const ModernChartContainer: React.FC<{
+  children: ReactNode;
+  title?: string;
+  height?: number | string;
+  className?: string;
+}> = ({ children, title, height = 300, className }) => {
+  return (
+    <div className={`bg-white dark:bg-gray-900 rounded-xl shadow-md p-5 ${className}`}>
+      {title && <h3 className="text-lg font-semibold mb-4">{title}</h3>}
+      <div style={{ height: height }}>
+        <ResponsiveContainer width="100%" height="100%">
+          {children}
+        </ResponsiveContainer>
+      </div>
+    </div>
+  );
+};
+
+export default ChartThemeProvider;
