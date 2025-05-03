@@ -9,6 +9,26 @@ interface CostsTabContentProps {
 }
 
 export function CostsTabContent({ localParams, handleInputChange }: CostsTabContentProps) {
+  // Create a custom handler specifically for the tax rate field
+  const handleTaxRateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const inputValue = parseFloat(e.target.value);
+    const decimalValue = inputValue / 100;
+    
+    // Create a new input element to use instead of manually constructing an event
+    const syntheticInput = document.createElement('input');
+    syntheticInput.name = e.target.name;
+    syntheticInput.value = decimalValue.toString(); // Convert to string as expected by ChangeEvent
+    
+    // Construct a proper ChangeEvent with the synthetic input
+    const syntheticEvent = {
+      ...e,
+      target: syntheticInput
+    } as React.ChangeEvent<HTMLInputElement>;
+    
+    // Pass the properly typed event to the parent handler
+    handleInputChange(syntheticEvent);
+  };
+  
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
       <FormInputField
@@ -48,18 +68,7 @@ export function CostsTabContent({ localParams, handleInputChange }: CostsTabCont
         name="marketingCosts.advertisingTaxRate"
         label="نسبة ضريبة الإعلانات"
         value={localParams.marketingCosts.advertisingTaxRate * 100}
-        onChange={(e) => {
-          const value = parseFloat(e.target.value) / 100;
-          const event = {
-            ...e,
-            target: {
-              ...e.target,
-              name: e.target.name,
-              value
-            }
-          } as React.ChangeEvent<HTMLInputElement>; // Cast to correct type
-          handleInputChange(event);
-        }}
+        onChange={handleTaxRateChange} // Use the custom handler for this field
         min="0"
         max="100"
         step="0.1"
