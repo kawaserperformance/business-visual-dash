@@ -1,3 +1,4 @@
+
 import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { BusinessInformation } from "@/types/business-info";
@@ -136,14 +137,15 @@ export const BusinessInfoSummary: React.FC<BusinessInfoSummaryProps> = ({ busine
           'productsServices',
           'المنتجات والخدمات',
           <ShoppingBag className="ml-2 h-5 w-5" />,
-          businessInfo.productsServices.items.length === 0 ? (
-            <p className="text-muted-foreground text-sm">لا توجد منتجات أو خدمات مضافة</p>
-          ) : (
+          // Add null check for items array
+          Array.isArray(businessInfo.productsServices.items) && businessInfo.productsServices.items.length > 0 ? (
             <div className="space-y-2">
               <p className="text-sm">عدد المنتجات: <span className="font-semibold">{businessInfo.productsServices.items.length}</span></p>
               <p className="text-sm">متوسط سعر البيع: <span className="font-semibold">{formatCurrency(businessInfo.productsServices.averageSellingPrice)}</span></p>
               <p className="text-sm">متوسط هامش الربح: <span className="font-semibold">{businessInfo.productsServices.averageProfitMargin.toFixed(2)}%</span></p>
             </div>
+          ) : (
+            <p className="text-muted-foreground text-sm">لا توجد منتجات أو خدمات مضافة</p>
           )
         )}
         
@@ -158,7 +160,12 @@ export const BusinessInfoSummary: React.FC<BusinessInfoSummaryProps> = ({ busine
               <p className="text-sm">حجم السوق: <span className="font-semibold">{formatCurrency(businessInfo.marketInfo.marketSize)}</span></p>
               <p className="text-sm">الحصة السوقية: <span className="font-semibold">{businessInfo.marketInfo.marketShare}%</span></p>
               <p className="text-sm">معدل النمو: <span className="font-semibold">{businessInfo.marketInfo.marketGrowthRate}%</span></p>
-              <p className="text-sm">المنافسين: <span className="font-semibold">{businessInfo.marketInfo.competitors.length}</span></p>
+              <p className="text-sm">المنافسين: <span className="font-semibold">{
+                // Add null check for competitors array
+                Array.isArray(businessInfo.marketInfo.competitors) 
+                  ? businessInfo.marketInfo.competitors.length 
+                  : 0
+              }</span></p>
             </div>
           )
         )}
@@ -167,14 +174,15 @@ export const BusinessInfoSummary: React.FC<BusinessInfoSummaryProps> = ({ busine
           'marketingStrategy',
           'استراتيجية التسويق',
           <BarChart2 className="ml-2 h-5 w-5" />,
-          businessInfo.marketingStrategy.channels.length === 0 ? (
-            <p className="text-muted-foreground text-sm">لم يتم تحديد قنوات تسويقية</p>
-          ) : (
+          // Add null check for channels array
+          Array.isArray(businessInfo.marketingStrategy.channels) && businessInfo.marketingStrategy.channels.length > 0 ? (
             <div className="space-y-2">
               <p className="text-sm">ميزانية التسويق: <span className="font-semibold">{formatCurrency(businessInfo.marketingStrategy.marketingBudget)}</span></p>
               <p className="text-sm">عدد القنوات: <span className="font-semibold">{businessInfo.marketingStrategy.channels.length}</span></p>
               <p className="text-sm">نسبة الإعلانات: <span className="font-semibold">{businessInfo.marketingStrategy.advertisingCostPercentage}%</span></p>
             </div>
+          ) : (
+            <p className="text-muted-foreground text-sm">لم يتم تحديد قنوات تسويقية</p>
           )
         )}
       </div>

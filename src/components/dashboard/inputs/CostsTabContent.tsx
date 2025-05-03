@@ -57,7 +57,7 @@ export function CostsTabContent({ localParams, handleInputChange }: CostsTabCont
               name: e.target.name,
               value
             }
-          };
+          } as React.ChangeEvent<HTMLInputElement>; // Cast to correct type
           handleInputChange(event);
         }}
         min="0"
