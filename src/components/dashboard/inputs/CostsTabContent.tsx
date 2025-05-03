@@ -22,6 +22,18 @@ export function CostsTabContent({ localParams, handleInputChange }: CostsTabCont
       />
       
       <FormInputField
+        id="marketingCosts.advertisingCostPercentage"
+        name="marketingCosts.advertisingCostPercentage"
+        label="نسبة تكلفة الإعلان من المبيعات"
+        value={localParams.marketingCosts.advertisingCostPercentage}
+        onChange={handleInputChange}
+        min="0"
+        max="100"
+        step="0.1"
+        helperText="النسبة المئوية من المبيعات المخصصة للإعلان"
+      />
+      
+      <FormInputField
         id="marketingCosts.contentProductionCost"
         name="marketingCosts.contentProductionCost"
         label="تكلفة إنتاج المحتوى"
@@ -29,6 +41,29 @@ export function CostsTabContent({ localParams, handleInputChange }: CostsTabCont
         onChange={handleInputChange}
         min="0"
         helperText="تكلفة إعداد المحتوى التسويقي"
+      />
+      
+      <FormInputField
+        id="marketingCosts.advertisingTaxRate"
+        name="marketingCosts.advertisingTaxRate"
+        label="نسبة ضريبة الإعلانات"
+        value={localParams.marketingCosts.advertisingTaxRate * 100}
+        onChange={(e) => {
+          const value = parseFloat(e.target.value) / 100;
+          const event = {
+            ...e,
+            target: {
+              ...e.target,
+              name: e.target.name,
+              value
+            }
+          };
+          handleInputChange(event);
+        }}
+        min="0"
+        max="100"
+        step="0.1"
+        helperText="نسبة الضريبة المطبقة على الإعلانات (كنسبة مئوية)"
       />
       
       <FormInputField
@@ -49,6 +84,16 @@ export function CostsTabContent({ localParams, handleInputChange }: CostsTabCont
         onChange={handleInputChange}
         min="0"
         helperText="رواتب ومصاريف فريق التسويق"
+      />
+      
+      <FormInputField
+        id="initialInvestment"
+        name="initialInvestment"
+        label="الاستثمار المبدئي"
+        value={localParams.initialInvestment || 0}
+        onChange={handleInputChange}
+        min="0"
+        helperText="إجمالي الاستثمار المبدئي للمشروع"
       />
     </div>
   );

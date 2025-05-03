@@ -1,5 +1,5 @@
 
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { useBusinessInfoPage } from "@/hooks/useBusinessInfoPage";
 import { BusinessInfoHeader } from "@/components/business-info/BusinessInfoHeader";
@@ -20,14 +20,20 @@ const BusinessInfo = () => {
   } = useBusinessInfoPage();
   
   const { syncParamsWithBusinessInfo } = useBusinessContext();
+  
+  // استخدام useRef للتحكم في المزامنة وتجنب التحديثات المستمرة
+  const isSyncing = useRef(false);
 
-  // Prevent infinite updates by only syncing when businessInfo changes
+  // مزامنة معلومات النشاط التجاري مع المعلمات عند تغيير البيانات
   useEffect(() => {
-    if (businessInfo) {
-      // Create a local variable to avoid triggering effects when the return value changes
-      const updatedInfo = syncParamsWithBusinessInfo(businessInfo);
-      
-      // No need to do anything with the result - the sync happens inside the context
+    if (businessInfo && !isSyncing.current) {
+      isSyncing.current = true;
+      // تنفيذ المزامنة مع تجنب إعادة التشغيل المستمرة
+      syncParamsWithBusinessInfo(businessInfo);
+      // السماح بالمزامنة التالية بعد انتهاء هذه المزامنة
+      setTimeout(() => {
+        isSyncing.current = false;
+      }, 100);
     }
   }, [businessInfo, syncParamsWithBusinessInfo]);
 
