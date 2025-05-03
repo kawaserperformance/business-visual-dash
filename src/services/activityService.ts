@@ -1,6 +1,6 @@
 
 import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/contexts/AuthContext";
+import { getCurrentUser } from "@/services/authService";
 import { toast } from "sonner";
 
 export interface ActivityLog {
@@ -18,7 +18,7 @@ export interface ActivityLog {
  */
 export const logActivity = async (activity: ActivityLog): Promise<boolean> => {
   try {
-    const { user } = useAuth.getState();
+    const user = await getCurrentUser();
     
     if (!user) {
       console.warn("Cannot log activity - user not authenticated");
@@ -49,7 +49,7 @@ export const logActivity = async (activity: ActivityLog): Promise<boolean> => {
  */
 export const getRecentActivities = async (limit: number = 5): Promise<ActivityLog[]> => {
   try {
-    const { user } = useAuth.getState();
+    const user = await getCurrentUser();
     
     if (!user) {
       console.warn("Cannot fetch activities - user not authenticated");
@@ -73,22 +73,4 @@ export const getRecentActivities = async (limit: number = 5): Promise<ActivityLo
     console.error("Error in getRecentActivities:", error);
     return [];
   }
-};
-
-// Helper function to get the current auth state without hooks
-// This allows our service to be used outside React components
-useAuth.getState = () => {
-  let user = null;
-  try {
-    // Try to get user from local storage
-    const session = localStorage.getItem('supabase.auth.token');
-    if (session) {
-      const parsed = JSON.parse(session);
-      user = parsed?.currentSession?.user || null;
-    }
-  } catch (e) {
-    console.error("Failed to parse auth state:", e);
-  }
-  
-  return { user };
 };
