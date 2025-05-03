@@ -1,11 +1,14 @@
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { BusinessInformation } from "@/types/business-info";
 import { toast } from "sonner";
 import { useBusinessContext } from "@/contexts/BusinessContext";
 
 export const useBusinessInfoPage = () => {
   const [activeTab, setActiveTab] = useState("summary");
+  const [lastSaveTime, setLastSaveTime] = useState<Date | null>(null);
+  const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  
   const { 
     businessInfo, 
     updateBusinessInfo, 
@@ -14,21 +17,55 @@ export const useBusinessInfoPage = () => {
     refreshData
   } = useBusinessContext();
 
-  // Load business info on mount
+  // تنظيف المؤقت عند إلغاء تحميل المكون
+  useEffect(() => {
+    return () => {
+      if (saveTimeoutRef.current) {
+        clearTimeout(saveTimeoutRef.current);
+      }
+    };
+  }, []);
+
+  // تحميل بيانات النشاط التجاري عند فتح الصفحة
   useEffect(() => {
     if (!businessInfo && !isLoading) {
       refreshData();
     }
   }, [refreshData, businessInfo, isLoading]);
 
+  // دالة الحفظ مع تأخير زمني لتجنب الحفظ المتكرر
   const handleSave = async () => {
     if (!businessInfo) return;
     
+    // إلغاء أي مؤقت حفظ سابق
+    if (saveTimeoutRef.current) {
+      clearTimeout(saveTimeoutRef.current);
+    }
+    
     try {
+      // عرض مؤشر بصري للحفظ قيد التنفيذ
+      toast.loading("جاري حفظ البيانات...", {
+        id: "saving-data",
+        duration: 1000,
+      });
+      
+      // تنفيذ عملية الحفظ
       await saveAllData();
-      toast.success("تم حفظ بيانات النشاط التجاري بنجاح");
+      
+      // تحديث وقت آخر عملية حفظ
+      const now = new Date();
+      setLastSaveTime(now);
+      
+      // إظهار رسالة نجاح بعد الانتهاء
+      toast.success("تم حفظ بيانات النشاط التجاري بنجاح", {
+        id: "saving-data",
+        duration: 2000,
+      });
     } catch (error) {
-      toast.error("حدث خطأ أثناء حفظ البيانات");
+      toast.error("حدث خطأ أثناء حفظ البيانات", {
+        id: "saving-data",
+        duration: 3000,
+      });
     }
   };
 
@@ -40,7 +77,7 @@ export const useBusinessInfoPage = () => {
     
     const exportLink = document.createElement("a");
     exportLink.setAttribute("href", dataUri);
-    exportLink.setAttribute("download", "business-info.json");
+    exportLink.setAttribute("download", `business-info-${new Date().toISOString().slice(0, 10)}.json`);
     document.body.appendChild(exportLink);
     exportLink.click();
     document.body.removeChild(exportLink);
@@ -57,16 +94,28 @@ export const useBusinessInfoPage = () => {
       try {
         const importedData = JSON.parse(e.target?.result as string);
         
+        toast.loading("جاري استيراد البيانات...", { id: "importing-data" });
+        
         // Update each section of the business information
         Object.keys(importedData).forEach(key => {
           const section = key as keyof BusinessInformation;
           updateBusinessInfo(section, importedData[section]);
         });
         
-        toast.success("تم استيراد البيانات بنجاح");
-        handleSave();
+        toast.success("تم استيراد البيانات بنجاح", {
+          id: "importing-data",
+          duration: 3000,
+        });
+        
+        // حفظ البيانات المستوردة بعد تأخير بسيط
+        saveTimeoutRef.current = setTimeout(() => {
+          handleSave();
+        }, 500);
       } catch (error) {
-        toast.error("حدث خطأ أثناء قراءة الملف");
+        toast.error("حدث خطأ أثناء قراءة الملف", {
+          id: "importing-data",
+          duration: 3000,
+        });
       }
     };
     reader.readAsText(file);
@@ -81,5 +130,6 @@ export const useBusinessInfoPage = () => {
     handleExport,
     handleImport,
     updateBusinessInfo,
+    lastSaveTime,
   };
 };

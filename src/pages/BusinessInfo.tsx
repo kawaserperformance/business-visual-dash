@@ -6,6 +6,7 @@ import { BusinessInfoHeader } from "@/components/business-info/BusinessInfoHeade
 import { BusinessInfoTabs } from "@/components/business-info/BusinessInfoTabs";
 import { LoadingState } from "@/components/business-info/LoadingState";
 import { useBusinessContext } from "@/contexts/BusinessContext";
+import { toast } from "sonner";
 
 const BusinessInfo = () => {
   const {
@@ -17,6 +18,7 @@ const BusinessInfo = () => {
     handleExport,
     handleImport,
     updateBusinessInfo,
+    lastSaveTime,
   } = useBusinessInfoPage();
   
   const { syncParamsWithBusinessInfo } = useBusinessContext();
@@ -35,19 +37,29 @@ const BusinessInfo = () => {
     }
   }, [businessInfo, syncBusinessData]);
 
+  // عرض رسالة ترحيب للمستخدم عند فتح الصفحة لأول مرة
+  useEffect(() => {
+    if (businessInfo && !lastSaveTime) {
+      toast.info("مرحباً بك في صفحة إدارة بيانات النشاط التجاري", {
+        description: "يمكنك تعديل معلومات النشاط والتنقل بين الأقسام المختلفة",
+        duration: 5000,
+      });
+    }
+  }, [businessInfo, lastSaveTime]);
+
   if (isLoading) {
     return <LoadingState />;
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-fade-in">
       <BusinessInfoHeader 
         onSave={handleSave} 
         onExport={handleExport}
         onImport={handleImport}
       />
 
-      <Card>
+      <Card className="border-transparent shadow-md hover:shadow-lg transition-shadow duration-300">
         <CardContent className="p-6">
           {businessInfo && (
             <BusinessInfoTabs 
@@ -64,4 +76,3 @@ const BusinessInfo = () => {
 };
 
 export default BusinessInfo;
-

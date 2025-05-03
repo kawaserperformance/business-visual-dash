@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { BusinessInformation } from "@/types/business-info";
 import { Separator } from "@/components/ui/separator";
 import { Layers, ArrowRightCircle } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 
 interface SectionCardProps {
   section: keyof BusinessInformation;
@@ -32,7 +33,7 @@ export const SectionCard: React.FC<SectionCardProps> = ({
   };
   
   return (
-    <Card>
+    <Card className="hover:shadow-md transition-shadow duration-300 hover:border-primary/20">
       <CardHeader className="pb-2">
         <CardTitle className="text-base flex items-center">
           {icon}
@@ -52,13 +53,14 @@ export const SectionCard: React.FC<SectionCardProps> = ({
               </p>
               <div className="flex flex-wrap gap-1">
                 {relatedSections.map(relatedSection => (
-                  <div 
+                  <Badge 
                     key={`${section}-${relatedSection}`}
-                    className="text-xs bg-muted rounded px-2 py-1 flex items-center"
+                    variant="outline"
+                    className="text-xs py-0 hover:bg-primary/10 transition-colors cursor-default flex items-center"
                   >
                     <ArrowRightCircle className="h-3 w-3 ml-1" />
                     {sectionNames[relatedSection]}
-                  </div>
+                  </Badge>
                 ))}
               </div>
             </div>
