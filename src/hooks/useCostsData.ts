@@ -16,17 +16,17 @@ export const useCostsData = () => {
 
   // Generate cost breakdown data for the pie chart
   const costBreakdownData = [
-    { name: "التكاليف الثابتة", value: results.monthlyFixedCost },
-    { name: "تكاليف متغيرة", value: results.monthlyVariableCost },
-    { name: "تكاليف التسويق", value: results.totalMarketingCost },
+    { name: "التكاليف الثابتة", value: businessParams.monthlyFixedCost, color: "#2563eb" },
+    { name: "تكاليف متغيرة", value: results.monthlyVariableCost, color: "#0d9488" },
+    { name: "تكاليف التسويق", value: results.totalMarketingCost, color: "#7c3aed" },
   ];
 
   // Generate marketing cost breakdown data for the pie chart
   const marketingCostData = [
-    { name: "تكاليف الإعلانات", value: results.marketingCosts.advertisingCost },
-    { name: "إنتاج المحتوى", value: results.marketingCosts.contentProductionCost },
-    { name: "تسويق المؤثرين", value: results.marketingCosts.influencerCost },
-    { name: "فريق التسويق", value: results.marketingCosts.marketingTeamCost },
+    { name: "تكاليف الإعلانات", value: businessParams.marketingCosts.advertisingCostPercentage * results.totalMonthlySales / 100, color: "#2563eb" },
+    { name: "إنتاج المحتوى", value: businessParams.marketingCosts.contentProductionCost, color: "#0d9488" },
+    { name: "تسويق المؤثرين", value: businessParams.marketingCosts.influencerCost, color: "#7c3aed" },
+    { name: "فريق التسويق", value: businessParams.marketingCosts.marketingTeamCost, color: "#f59e0b" },
   ];
 
   // Generate sensitivity scenarios for the table
