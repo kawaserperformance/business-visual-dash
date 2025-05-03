@@ -15,7 +15,6 @@ const NotFound = React.lazy(() => import("@/pages/NotFound"));
 // Import additional pages
 const BreakEven = React.lazy(() => import("@/pages/BreakEven"));
 const Marketing = React.lazy(() => import("@/pages/Marketing"));
-const AdvertisingBudget = React.lazy(() => import("@/pages/AdvertisingBudget"));
 const AdBudgetAllocation = React.lazy(() => import("@/pages/AdBudgetAllocation"));
 const BusinessRules = React.lazy(() => import("@/pages/BusinessRules"));
 const Inventory = React.lazy(() => import("@/pages/Inventory"));
@@ -62,12 +61,6 @@ export default function AppRoutes() {
         <Route path="/marketing" element={
           <ProtectedRoute>
             <DashboardLayout><Marketing /></DashboardLayout>
-          </ProtectedRoute>
-        } />
-        
-        <Route path="/advertising-budget" element={
-          <ProtectedRoute>
-            <DashboardLayout><AdvertisingBudget /></DashboardLayout>
           </ProtectedRoute>
         } />
         
