@@ -51,8 +51,13 @@ export const notificationUtils = {
       notificationTracker.add(id, 'loading');
     }
     
-    // Use toast.promise with the combined options
-    return toast.promise(promise, messages, { ...options });
+    // The sonner toast.promise function only accepts two arguments:
+    // 1. The promise
+    // 2. An object containing both messages and options
+    return toast.promise(promise, {
+      ...messages,
+      ...options
+    });
   },
   
   /**
