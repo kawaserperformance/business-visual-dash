@@ -20,6 +20,10 @@ const BusinessRules = React.lazy(() => import("@/pages/BusinessRules"));
 const Inventory = React.lazy(() => import("@/pages/Inventory"));
 const DataRelationships = React.lazy(() => import("@/pages/DataRelationships"));
 
+// Import new Kawaser pages
+const About = React.lazy(() => import("@/pages/About"));
+const Contact = React.lazy(() => import("@/pages/Contact"));
+
 export default function AppRoutes() {
   return (
     <React.Suspense fallback={<div className="p-8 text-center">جاري التحميل...</div>}>
@@ -85,6 +89,19 @@ export default function AppRoutes() {
         <Route path="/data-relationships" element={
           <ProtectedRoute>
             <DashboardLayout><DataRelationships /></DashboardLayout>
+          </ProtectedRoute>
+        } />
+        
+        {/* New Kawaser Brand Pages */}
+        <Route path="/about" element={
+          <ProtectedRoute>
+            <DashboardLayout><About /></DashboardLayout>
+          </ProtectedRoute>
+        } />
+        
+        <Route path="/contact" element={
+          <ProtectedRoute>
+            <DashboardLayout><Contact /></DashboardLayout>
           </ProtectedRoute>
         } />
         

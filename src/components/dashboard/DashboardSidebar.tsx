@@ -1,7 +1,7 @@
 
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Home, Calculator, Info, Settings, RefreshCw, DollarSign, BarChart3, PieChart, LineChart, Share2, Users, ShoppingBag } from "lucide-react";
+import { Home, Calculator, Info, Settings, RefreshCw, DollarSign, BarChart3, PieChart, LineChart, Share2, Users, ShoppingBag, Mail } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
 import { useBusinessContext } from "@/contexts/BusinessContext";
@@ -68,6 +68,13 @@ export function DashboardSidebar({ open }: DashboardSidebarProps) {
         { to: "/business-rules", icon: Users, text: "قواعد الأعمال" },
         { to: "/inventory", icon: ShoppingBag, text: "إدارة المخزون" },
       ]
+    },
+    {
+      title: "شركة كواسر",
+      links: [
+        { to: "/about", icon: Info, text: "حول الأداة" },
+        { to: "/contact", icon: Mail, text: "اتصل بنا" },
+      ]
     }
   ];
 
@@ -101,7 +108,9 @@ export function DashboardSidebar({ open }: DashboardSidebarProps) {
         ))}
       </div>
       
+      {/* Status and Settings Section */}
       <div className="mt-auto px-3 py-2">
+        {/* Connection Status */}
         <div className={cn(
           "flex items-center px-3 py-2 rounded-md mb-1",
           isOnline ? "bg-green-50 text-green-700 dark:bg-green-900/20 dark:text-green-400" : 
@@ -119,6 +128,7 @@ export function DashboardSidebar({ open }: DashboardSidebarProps) {
           )}
         </div>
         
+        {/* Settings Link */}
         <Link
           to="/settings"
           className={cn(
@@ -131,6 +141,19 @@ export function DashboardSidebar({ open }: DashboardSidebarProps) {
           {open && <span>الإعدادات</span>}
         </Link>
       </div>
+      
+      {/* Kawaser Logo */}
+      {open && (
+        <div className="px-3 py-4 border-t border-gray-200 dark:border-gray-800 flex justify-center">
+          <Link to="/about">
+            <img 
+              src="/lovable-uploads/kawaser-logo.jpg" 
+              alt="شعار كواسر" 
+              className="h-10 w-auto object-contain" 
+            />
+          </Link>
+        </div>
+      )}
     </div>
   );
 }
