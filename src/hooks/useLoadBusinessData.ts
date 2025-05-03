@@ -24,8 +24,8 @@ export const useLoadBusinessData = (
     try {
       setIsLoading(true);
       
-      // Get business info from database
-      const result = await getBusinessInfo();
+      // Get business info from database, passing an empty userId for now
+      const result = await getBusinessInfo("");
       
       // Create a proper response object
       const response: BusinessInfoResponse = {

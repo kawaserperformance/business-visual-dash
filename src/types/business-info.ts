@@ -81,3 +81,51 @@ export interface BusinessInformation {
   financialPlan: FinancialPlan;
   marketingStrategy: MarketingStrategy;
 }
+
+// Add the default business information export
+export const DEFAULT_BUSINESS_INFO: BusinessInformation = {
+  basicInfo: {
+    businessName: "",
+    industry: "",
+    description: "",
+    foundedDate: "",
+    employeesCount: 0,
+    location: "",
+    contactInfo: {
+      email: "",
+      phone: "",
+      website: "",
+      address: ""
+    }
+  },
+  productsServices: {
+    items: [],
+    averageUnitCost: 0,
+    averageSellingPrice: 0,
+    averageProfitMargin: 0
+  },
+  marketInfo: {
+    targetMarket: "",
+    marketSize: 0,
+    competitors: [],
+    marketShare: 0,
+    marketGrowthRate: 0,
+    targetAudience: ""
+  },
+  financialPlan: {
+    monthlyFixedCost: 0,
+    monthlyVariableCostMargin: 0,
+    expectedMonthlyUnits: 0,
+    expectedRevenueGrowth: 0,
+    initialInvestment: 0,
+    breakEvenTimeframe: 0
+  },
+  marketingStrategy: {
+    channels: [],
+    marketingBudget: 0,
+    advertisingCostPercentage: 0,
+    contentProductionCost: 0,
+    influencerMarketingCost: 0,
+    marketingTeamCost: 0
+  }
+};

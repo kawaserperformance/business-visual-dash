@@ -61,8 +61,8 @@ export const useBusinessData = (businessParams: BusinessParams) => {
         throw new Error("No data to save");
       }
       
-      // Convert BusinessInformation to a format acceptable by saveBusinessInfo
-      const result = await saveBusinessInfo(JSON.stringify(dataToSave));
+      // Pass the userId as a string (empty string for now, will be replaced by actual userId)
+      const result = await saveBusinessInfo("", dataToSave);
       
       if (result) {
         toast.success("تم حفظ البيانات", {
