@@ -11,12 +11,15 @@ interface MarketingStrategySummaryProps {
 export const MarketingStrategySummary: React.FC<MarketingStrategySummaryProps> = ({ marketingStrategy }) => {
   // تحسين طريقة التحقق من وجود قنوات التسويق
   const hasStrategy = marketingStrategy && 
-    (Array.isArray(marketingStrategy.channels) || marketingStrategy.marketingBudget > 0);
-  const channelsCount = Array.isArray(marketingStrategy?.channels) ? marketingStrategy.channels.length : 0;
+    (Array.isArray(marketingStrategy.channels) && marketingStrategy.channels.length > 0 || 
+     typeof marketingStrategy.marketingBudget === 'number' && marketingStrategy.marketingBudget > 0);
+     
+  const channelsCount = marketingStrategy && Array.isArray(marketingStrategy.channels) ? 
+    marketingStrategy.channels.length : 0;
   
   // محتوى قسم استراتيجية التسويق
   const renderContent = () => {
-    if (!hasStrategy) {
+    if (!marketingStrategy || !hasStrategy) {
       return <p className="text-muted-foreground text-sm">لم يتم تحديد استراتيجية تسويقية</p>;
     }
     

@@ -11,7 +11,10 @@ interface MarketInfoSummaryProps {
 export const MarketInfoSummary: React.FC<MarketInfoSummaryProps> = ({ marketInfo }) => {
   // تحسين التحقق من وجود البيانات وحساب عدد المنافسين
   const competitorsCount = Array.isArray(marketInfo?.competitors) ? marketInfo.competitors.length : 0;
-  const hasMarketInfo = marketInfo && (marketInfo.targetMarket || marketInfo.marketSize > 0);
+  const hasMarketInfo = marketInfo && (
+    marketInfo.targetMarket || 
+    (typeof marketInfo.marketSize === 'number' && marketInfo.marketSize > 0)
+  );
 
   // محتوى قسم معلومات السوق
   const renderContent = () => {

@@ -36,13 +36,13 @@ export const BusinessInfoSummary: React.FC<BusinessInfoSummaryProps> = ({ busine
 
   return (
     <div className="space-y-6">
-      <BusinessOverview basicInfo={businessInfo.basicInfo} />
+      <BusinessOverview basicInfo={businessInfo.basicInfo || {}} />
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <SectionCard
           section="productsServices"
           title="المنتجات والخدمات"
-          icon={<ProductsServicesSummary productsServices={businessInfo.productsServices} />}
+          icon={<ProductsServicesSummary productsServices={businessInfo.productsServices || {}} />}
           content={null}
           relationships={relationships}
         />
@@ -50,7 +50,7 @@ export const BusinessInfoSummary: React.FC<BusinessInfoSummaryProps> = ({ busine
         <SectionCard
           section="marketInfo"
           title="بيانات السوق"
-          icon={<MarketInfoSummary marketInfo={businessInfo.marketInfo} />}
+          icon={<MarketInfoSummary marketInfo={businessInfo.marketInfo || {}} />}
           content={null}
           relationships={relationships}
         />
@@ -58,7 +58,7 @@ export const BusinessInfoSummary: React.FC<BusinessInfoSummaryProps> = ({ busine
         <SectionCard
           section="marketingStrategy"
           title="استراتيجية التسويق"
-          icon={<MarketingStrategySummary marketingStrategy={businessInfo.marketingStrategy} />}
+          icon={<MarketingStrategySummary marketingStrategy={businessInfo.marketingStrategy || {}} />}
           content={null}
           relationships={relationships}
         />

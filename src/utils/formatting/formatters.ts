@@ -2,7 +2,15 @@
 /**
  * Format currency values consistently
  */
-export function formatCurrency(value: number, options?: { compact?: boolean } | string): string {
+export function formatCurrency(value: number | null | undefined, options?: { compact?: boolean } | string): string {
+  // Handle null/undefined values
+  if (value === null || value === undefined) {
+    value = 0;
+  }
+  
+  // Ensure value is a number
+  const numValue = typeof value === 'number' ? value : Number(value) || 0;
+  
   // Handle the case where the second parameter might be a string (name) for chart compatibility
   const compact = typeof options === 'object' ? options?.compact || false : false;
   
@@ -12,7 +20,7 @@ export function formatCurrency(value: number, options?: { compact?: boolean } | 
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
     notation: compact ? 'compact' : 'standard'
-  }).format(value);
+  }).format(numValue);
 }
 
 /**

@@ -15,11 +15,20 @@ export const FinancialPlanSummary: React.FC<FinancialPlanSummaryProps> = ({ busi
   
   // تحسين التحقق من وجود البيانات المالية
   const hasFinancialData = businessInfo?.financialPlan && 
-    (businessInfo.financialPlan.monthlyFixedCost > 0 || 
-     businessInfo.financialPlan.expectedMonthlyUnits > 0);
+    (typeof businessInfo.financialPlan.monthlyFixedCost === 'number' && businessInfo.financialPlan.monthlyFixedCost > 0 || 
+     typeof businessInfo.financialPlan.expectedMonthlyUnits === 'number' && businessInfo.financialPlan.expectedMonthlyUnits > 0);
   
   // استخدام النتائج المحسوبة من BusinessContext بدلاً من إعادة الحساب
   const financialMetrics = useMemo(() => {
+    if (!businessInfo?.financialPlan) {
+      return {
+        totalMonthlyCost: 0,
+        estimatedMonthlyRevenue: 0,
+        monthlyProfit: 0,
+        breakEvenTimeframe: 0
+      };
+    }
+    
     try {
       return {
         // استخدام القيم المحسوبة من calculationResults إن وجدت
@@ -46,23 +55,28 @@ export const FinancialPlanSummary: React.FC<FinancialPlanSummaryProps> = ({ busi
     const { financialPlan, marketingStrategy } = businessInfo;
     if (!financialPlan || !marketingStrategy) return 0;
     
-    return (financialPlan.monthlyFixedCost || 0) + 
-           (marketingStrategy.contentProductionCost || 0) + 
-           (marketingStrategy.influencerMarketingCost || 0) + 
-           (marketingStrategy.marketingTeamCost || 0);
-  };
+    const fixedCost = typeof financialPlan.monthlyFixedCost === 'number' ? financialPlan.monthlyFixedCost : 0;
+    const contentCost = typeof marketingStrategy.contentProductionCost === 'number' ? marketingStrategy.contentProductionCost : 0;
+    const influencerCost = typeof marketingStrategy.influencerMarketingCost === 'number' ? marketingStrategy.influencerMarketingCost : 0;
+    const teamCost = typeof marketingStrategy.marketingTeamCost === 'number' ? marketingStrategy.marketingTeamCost : 0;
+    
+    return fixedCost + contentCost + influencerCost + teamCost;
+  }
 
   // احتساب الإيرادات الشهرية المتوقعة مع التحقق من وجود البيانات
   function calculateEstimatedMonthlyRevenue() {
     const { financialPlan, productsServices } = businessInfo;
     if (!financialPlan || !productsServices) return 0;
     
-    return (financialPlan.expectedMonthlyUnits || 0) * (productsServices.averageSellingPrice || 0);
-  };
+    const units = typeof financialPlan.expectedMonthlyUnits === 'number' ? financialPlan.expectedMonthlyUnits : 0;
+    const price = typeof productsServices.averageSellingPrice === 'number' ? productsServices.averageSellingPrice : 0;
+    
+    return units * price;
+  }
 
   // محتوى قسم الخطة المالية
   const renderContent = () => {
-    if (!hasFinancialData) {
+    if (!businessInfo?.financialPlan || !hasFinancialData) {
       return (
         <div className="text-center py-4 text-muted-foreground">
           لم يتم إدخال بيانات التخطيط المالي بعد. يرجى الانتقال إلى قسم "التخطيط المالي" لإضافة البيانات.
@@ -99,7 +113,7 @@ export const FinancialPlanSummary: React.FC<FinancialPlanSummaryProps> = ({ busi
           <div className="space-y-1">
             <p className="text-sm text-muted-foreground">فترة نقطة التعادل</p>
             <p className="font-semibold">
-              {financialMetrics.breakEvenTimeframe} شهر
+              {financialMetrics.breakEvenTimeframe || 0} شهر
             </p>
           </div>
           <div className="space-y-1">

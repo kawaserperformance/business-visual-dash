@@ -46,7 +46,7 @@ export const BusinessOverview: React.FC<BusinessOverviewProps> = ({ basicInfo })
                 </p>
                 <p>
                   <span className="font-semibold">الاتصال:</span> {basicInfo.contactInfo?.email || "لا يوجد"} 
-                  {basicInfo.contactInfo?.phone && ` | ${basicInfo.contactInfo.phone}`}
+                  {basicInfo.contactInfo?.phone ? ` | ${basicInfo.contactInfo.phone}` : ""}
                 </p>
               </div>
             </div>
