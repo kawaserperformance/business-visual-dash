@@ -6,7 +6,6 @@ import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { BusinessProvider } from "@/contexts/BusinessContext";
 import { DataSyncProvider } from "@/contexts/DataSyncContext";
-import { NotificationProvider } from "@/contexts/NotificationContext";
 import AppRoutes from "@/routes";
 import ChartThemeProvider from "@/components/charts/ChartThemeProvider";
 
@@ -17,12 +16,10 @@ function App() {
         <AuthProvider>
           <DataSyncProvider>
             <BusinessProvider>
-              <NotificationProvider>
-                <ChartThemeProvider>
-                  <AppRoutes />
-                  <Toaster position="top-center" dir="rtl" />
-                </ChartThemeProvider>
-              </NotificationProvider>
+              <ChartThemeProvider>
+                <AppRoutes />
+                <Toaster position="top-center" dir="rtl" />
+              </ChartThemeProvider>
             </BusinessProvider>
           </DataSyncProvider>
         </AuthProvider>
