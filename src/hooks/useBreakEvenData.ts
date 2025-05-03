@@ -5,17 +5,27 @@ import { useBusinessContext } from "@/contexts/BusinessContext";
 
 export const useBreakEvenData = () => {
   const { 
+    businessInfo, 
     businessParams, 
     calculationResults: results,
+    syncBusinessInfoWithParams
   } = useBusinessContext();
+  
+  // استخدام معلومات النشاط التجاري المحفوظة لتحديث businessParams
+  const syncedBusinessParams = useMemo(() => {
+    if (businessInfo) {
+      return syncBusinessInfoWithParams(businessInfo);
+    }
+    return businessParams;
+  }, [businessInfo, businessParams, syncBusinessInfoWithParams]);
 
   // Generate chart data for the break-even analysis
   const breakEvenChartData = useMemo(() => {
-    return generateBreakEvenChartData(businessParams, results);
-  }, [businessParams, results]);
+    return generateBreakEvenChartData(syncedBusinessParams, results);
+  }, [syncedBusinessParams, results]);
 
   return {
-    businessParams,
+    businessParams: syncedBusinessParams,
     results,
     breakEvenChartData
   };

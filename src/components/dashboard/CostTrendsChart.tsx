@@ -1,100 +1,180 @@
 
 import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import ChartThemeProvider from "@/components/charts/ChartThemeProvider";
-import { ModernLineChart } from "@/components/charts/ModernLineChart";
 import { BusinessParams, CalculationResults } from "@/utils/calculationUtils";
-import { chartCurrencyFormatter } from "@/utils/formatting/formatters";
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  Legend,
+  ResponsiveContainer,
+} from "recharts";
+import { formatCurrency } from "@/utils/calculationUtils";
+import { InfoIcon } from "lucide-react";
+import { BusinessInformation } from "@/types/business-info";
 
 interface CostTrendsChartProps {
   businessParams: BusinessParams;
   results: CalculationResults;
+  businessInfo?: BusinessInformation | null;
+  isUsingStoredData?: boolean;
 }
 
-export function CostTrendsChart({ businessParams, results }: CostTrendsChartProps) {
-  // Generate monthly trend data based on actual metrics from the business context
-  const generateTrendData = () => {
-    const months = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو"];
-    
-    // Start with base values from the actual user inputs
-    const fixedCost = businessParams.monthlyFixedCost;
-    const variableCostPerUnit = businessParams.unitDirectCost * (1 + businessParams.variableCostMargin);
-    const marketingCost = results.totalMarketingCost;
-    
-    // Generate trend data with growth patterns based on actual values
-    return months.map((month, index) => {
-      // Expected growth in units over time (5% monthly increase)
-      const monthlyUnits = businessParams.monthlyUnits * (1 + (index * 0.05));
+export function CostTrendsChart({ 
+  businessParams, 
+  results,
+  businessInfo = null,
+  isUsingStoredData = false
+}: CostTrendsChartProps) {
+  // تحديد معدل نمو الإيرادات المتوقع من بيانات النشاط التجاري
+  const revenueGrowth = businessInfo?.financialPlan.expectedRevenueGrowth || 5;
+  
+  // توليد بيانات الاتجاهات على مدى 12 شهرًا
+  const data = React.useMemo(() => {
+    return Array.from({ length: 12 }, (_, i) => {
+      const monthNumber = i + 1;
       
-      // Calculate variable cost based on projected units and actual unit cost
-      const variableCost = variableCostPerUnit * monthlyUnits;
+      // حساب النمو في المبيعات بناءً على معدل النمو المتوقع
+      const growthFactor = 1 + (revenueGrowth / 100) * (i / 12);
+      const monthlyUnits = businessParams.monthlyUnits * growthFactor;
       
-      // Add small fluctuations to represent real-world variations
-      const randomFactor = 0.95 + (Math.random() * 0.1); // Random between 0.95 and 1.05
+      // حساب المتغيرات المالية
+      const revenue = monthlyUnits * results.sellingPrice;
+      const variableCost = monthlyUnits * businessParams.unitDirectCost * (1 + businessParams.variableCostMargin);
+      const fixedCost = businessParams.monthlyFixedCost;
       
-      // Calculate total cost for this month
-      const monthFixedCost = fixedCost * (1 + (index * 0.01)); // Slight increase in fixed costs
-      const monthMarketingCost = marketingCost * (1 + (index * 0.02)); // Marketing costs increase slightly faster
-      const monthVariableCost = variableCost * randomFactor;
-      const totalCost = monthFixedCost + monthVariableCost + monthMarketingCost;
+      // حساب الإعلانات (نسبة من الإيرادات)
+      const advertisingCost = revenue * (businessParams.marketingCosts.advertisingCostPercentage / 100);
+      
+      // إجمالي تكاليف التسويق
+      const marketingCost = advertisingCost + 
+                           businessParams.marketingCosts.contentProductionCost + 
+                           businessParams.marketingCosts.influencerCost + 
+                           businessParams.marketingCosts.marketingTeamCost;
+      
+      // إجمالي التكاليف
+      const totalCost = fixedCost + variableCost + marketingCost;
+      
+      // الربح
+      const profit = revenue - totalCost;
       
       return {
-        month,
-        "التكاليف الثابتة": monthFixedCost,
-        "التكاليف المتغيرة": monthVariableCost,
-        "تكاليف التسويق": monthMarketingCost,
-        "إجمالي التكاليف": totalCost
+        month: monthNumber,
+        revenue,
+        totalCost,
+        fixedCost,
+        variableCost,
+        marketingCost,
+        profit
       };
     });
-  };
-
-  const data = generateTrendData();
+  }, [
+    businessParams.monthlyFixedCost, 
+    businessParams.monthlyUnits,
+    businessParams.unitDirectCost,
+    businessParams.variableCostMargin,
+    businessParams.marketingCosts,
+    results.sellingPrice,
+    revenueGrowth
+  ]);
 
   return (
-    <Card>
+    <Card className="w-full">
       <CardHeader>
-        <CardTitle>اتجاهات التكاليف (بناءً على بياناتك الفعلية)</CardTitle>
+        <CardTitle>اتجاهات التكاليف والإيرادات - توقع 12 شهر</CardTitle>
       </CardHeader>
       <CardContent>
-        <ChartThemeProvider>
-          <div className="h-80">
-            <ModernLineChart
-              data={data}
-              xAxisDataKey="month"
-              lines={[
-                {
-                  dataKey: "التكاليف الثابتة",
-                  colorIndex: 0,
-                  dot: { r: 3 },
-                  activeDot: { r: 5 },
-                },
-                {
-                  dataKey: "التكاليف المتغيرة",
-                  colorIndex: 2,
-                  dot: { r: 3 },
-                  activeDot: { r: 5 },
-                },
-                {
-                  dataKey: "تكاليف التسويق",
-                  colorIndex: 1,
-                  dot: { r: 3 },
-                  activeDot: { r: 5 },
-                },
-                {
-                  dataKey: "إجمالي التكاليف",
-                  colorIndex: 4,
-                  strokeWidth: 3,
-                  dot: { r: 4 },
-                  activeDot: { r: 6 },
-                }
-              ]}
-              formatter={chartCurrencyFormatter}
-            />
+        <div className="h-[400px]">
+          {data.length > 0 ? (
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart
+                data={data}
+                margin={{
+                  top: 10,
+                  right: 30,
+                  left: 0,
+                  bottom: 20,
+                }}
+              >
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis 
+                  dataKey="month" 
+                  label={{ 
+                    value: 'الشهر', 
+                    position: 'insideBottomRight', 
+                    offset: -10
+                  }}
+                />
+                <YAxis 
+                  tickFormatter={(value) => formatCurrency(value)} 
+                  label={{ 
+                    value: 'القيمة (ريال)', 
+                    angle: -90, 
+                    position: 'insideLeft'
+                  }}
+                />
+                <Tooltip 
+                  formatter={(value) => formatCurrency(Number(value))}
+                  labelFormatter={(value) => `الشهر: ${value}`}
+                />
+                <Legend verticalAlign="top" height={36} />
+                <Line
+                  name="الإيرادات"
+                  type="monotone"
+                  dataKey="revenue"
+                  stroke="#4caf50"
+                  strokeWidth={2}
+                  activeDot={{ r: 8 }}
+                />
+                <Line
+                  name="إجمالي التكاليف"
+                  type="monotone"
+                  dataKey="totalCost"
+                  stroke="#f44336"
+                  strokeWidth={2}
+                />
+                <Line
+                  name="الربح"
+                  type="monotone"
+                  dataKey="profit"
+                  stroke="#2196f3"
+                  strokeWidth={2}
+                />
+                <Line
+                  name="التكاليف الثابتة"
+                  type="monotone"
+                  dataKey="fixedCost"
+                  stroke="#ff9800"
+                  strokeDasharray="5 5"
+                />
+                <Line
+                  name="تكاليف التسويق"
+                  type="monotone"
+                  dataKey="marketingCost"
+                  stroke="#9c27b0"
+                  strokeDasharray="3 3"
+                />
+              </LineChart>
+            </ResponsiveContainer>
+          ) : (
+            <div className="flex flex-col items-center justify-center h-full text-center">
+              <InfoIcon className="h-10 w-10 text-muted-foreground mb-2" />
+              <h3 className="font-medium">لا توجد بيانات كافية</h3>
+              <p className="text-muted-foreground text-sm">قم بإدخال بيانات التكاليف والإيرادات لعرض الاتجاهات</p>
+            </div>
+          )}
+        </div>
+        
+        {isUsingStoredData && businessInfo && (
+          <div className="mt-4 pt-4 border-t text-sm">
+            <p className="text-muted-foreground">
+              معدل النمو المتوقع: {revenueGrowth}% سنوياً (بناءً على البيانات المُدخلة)
+            </p>
           </div>
-        </ChartThemeProvider>
-        <p className="text-sm text-muted-foreground text-center mt-3">
-          * تم إنشاء هذا التوقع بناءً على البيانات الفعلية التي أدخلتها، مع تطبيق معدلات نمو تقريبية.
-        </p>
+        )}
       </CardContent>
     </Card>
   );
