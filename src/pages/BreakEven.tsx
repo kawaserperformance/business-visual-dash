@@ -13,9 +13,14 @@ import { toast } from "sonner";
 import { useBreakEvenData } from "@/hooks/useBreakEvenData";
 import { BreakEvenHeader } from "@/components/dashboard/BreakEvenHeader";
 import { Link } from "react-router-dom";
+import { AddNotificationDemo } from "@/components/notifications/AddNotificationDemo";
+import { useNotificationToast } from "@/components/notifications/useNotificationToast";
 
 export default function BreakEven() {
   const { businessParams, results, breakEvenChartData } = useBreakEvenData();
+  
+  // استخدام هوك عرض الإشعارات كـ toast
+  useNotificationToast();
   
   // Generate cost breakdown data
   const costBreakdownData = generateCostBreakdownData(businessParams, results);
@@ -43,6 +48,12 @@ export default function BreakEven() {
             </p>
           </div>
         </div>
+      </div>
+      
+      {/* مكون عرض إضافة الإشعارات للأغراض التجريبية */}
+      <div className="bg-purple-50 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 rounded-lg p-4 mb-4">
+        <h3 className="font-bold text-purple-800 dark:text-purple-300 mb-2">تجربة نظام الإشعارات</h3>
+        <AddNotificationDemo />
       </div>
       
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
