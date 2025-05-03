@@ -53,52 +53,52 @@ export default function AppRoutes() {
           </ProtectedRoute>
         } />
         
-        {/* New Added Routes */}
+        {/* New Added Routes - All wrapped with DashboardLayout for consistency */}
         <Route path="/break-even" element={
           <ProtectedRoute>
-            <BreakEven />
+            <DashboardLayout><BreakEven /></DashboardLayout>
           </ProtectedRoute>
         } />
         
         <Route path="/marketing" element={
           <ProtectedRoute>
-            <Marketing />
+            <DashboardLayout><Marketing /></DashboardLayout>
           </ProtectedRoute>
         } />
         
         <Route path="/advertising-budget" element={
           <ProtectedRoute>
-            <AdvertisingBudget />
+            <DashboardLayout><AdvertisingBudget /></DashboardLayout>
           </ProtectedRoute>
         } />
         
         <Route path="/ad-budget-allocation" element={
           <ProtectedRoute>
-            <AdBudgetAllocation />
+            <DashboardLayout><AdBudgetAllocation /></DashboardLayout>
           </ProtectedRoute>
         } />
         
         <Route path="/business-rules" element={
           <ProtectedRoute>
-            <BusinessRules />
+            <DashboardLayout><BusinessRules /></DashboardLayout>
           </ProtectedRoute>
         } />
         
         <Route path="/inventory" element={
           <ProtectedRoute>
-            <Inventory />
+            <DashboardLayout><Inventory /></DashboardLayout>
           </ProtectedRoute>
         } />
         
         <Route path="/data-relationships" element={
           <ProtectedRoute>
-            <DataRelationships />
+            <DashboardLayout><DataRelationships /></DashboardLayout>
           </ProtectedRoute>
         } />
         
         <Route path="/budget-planner" element={
           <ProtectedRoute>
-            <BudgetPlanner />
+            <DashboardLayout><BudgetPlanner /></DashboardLayout>
           </ProtectedRoute>
         } />
         
