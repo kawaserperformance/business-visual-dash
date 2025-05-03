@@ -7,22 +7,13 @@ import { Badge } from "@/components/ui/badge";
 import { InfoTooltip } from "@/components/ui/info-tooltip";
 import { Edit, Trash2, ArrowRight } from "lucide-react";
 import { toast } from "sonner";
-
-interface BusinessRule {
-  id: string;
-  title: string;
-  description: string;
-  category: string;
-  priority: "high" | "medium" | "low";
-  affects: string[];
-  status: "active" | "inactive" | "draft";
-}
+import { BusinessRule } from "@/types/business-info";
 
 export function BusinessRulesList() {
   const { businessInfo, updateBusinessInfo } = useBusinessContext();
   
   // Extract business rules from context or provide empty array if not exists
-  const businessRules: BusinessRule[] = businessInfo?.businessRules?.rules || [];
+  const businessRules = businessInfo?.businessRules?.rules || [];
   
   const handleDeleteRule = (id: string) => {
     const updatedRules = businessRules.filter(rule => rule.id !== id);
