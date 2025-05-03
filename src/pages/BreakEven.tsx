@@ -6,30 +6,30 @@ import { CostBreakdownChart } from "@/components/dashboard/CostBreakdownChart";
 import { ProfitabilityChart } from "@/components/dashboard/ProfitabilityChart";
 import { CostTrendsChart } from "@/components/dashboard/CostTrendsChart";
 import { TargetProfitAnalysis } from "@/components/dashboard/TargetProfitAnalysis";
-import { Button } from "@/components/ui/button";
-import { Download, InfoIcon } from "lucide-react";
+import { InfoIcon } from "lucide-react";
 import { toast } from "sonner";
 import { useBreakEvenData } from "@/hooks/useBreakEvenData";
 import { BreakEvenHeader } from "@/components/dashboard/BreakEvenHeader";
 import { Link } from "react-router-dom";
 import { useBusinessContext } from "@/contexts/BusinessContext";
+import { generateCostBreakdownData } from "@/utils/calculationUtils";
 
 export default function BreakEven() {
   const { businessInfo } = useBusinessContext();
-  const { businessParams, results, breakEvenChartData } = useBreakEvenData();
-  
-  // تحديد ما إذا كنا نستخدم بيانات مخزنة أم لا
-  const isUsingStoredData = useMemo(() => {
-    return businessInfo !== null && 
-           businessInfo.financialPlan.monthlyFixedCost > 0 && 
-           businessInfo.productsServices.averageUnitCost > 0;
-  }, [businessInfo]);
+  const { businessParams, results, breakEvenChartData, isUsingStoredData } = useBreakEvenData();
   
   const handleExportPDF = () => {
     toast.info("قريباً", {
       description: "سيتم إضافة ميزة تصدير التقرير كملف PDF في التحديثات القادمة."
     });
   };
+  
+  // إنشاء بيانات توزيع التكاليف
+  const costBreakdownData = useMemo(() => {
+    return businessParams.monthlyFixedCost > 0
+      ? generateCostBreakdownData(businessParams, results)
+      : [];
+  }, [businessParams, results]);
   
   return (
     <div dir="rtl" className="space-y-6 pb-10">
@@ -68,7 +68,7 @@ export default function BreakEven() {
           <TargetProfitAnalysis
             businessParams={businessParams}
             results={results}
-            updateBusinessParams={null} // Remove editing capability
+            updateBusinessParams={null} // إزالة إمكانية التعديل
             readOnly={true}
             isUsingStoredData={isUsingStoredData} 
           />
@@ -94,7 +94,7 @@ export default function BreakEven() {
         
         <div className="col-span-1 md:col-span-3">
           <CostBreakdownChart 
-            data={businessParams.monthlyFixedCost > 0 ? generateCostBreakdownData(businessParams, results) : []}
+            data={costBreakdownData}
             isUsingStoredData={isUsingStoredData}
           />
         </div>
@@ -111,6 +111,3 @@ export default function BreakEven() {
     </div>
   );
 }
-
-// Add the generateCostBreakdownData function import
-import { generateCostBreakdownData } from "@/utils/calculationUtils";

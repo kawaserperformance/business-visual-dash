@@ -1,140 +1,156 @@
 
-import React, { createContext, useContext, useState, ReactNode, useCallback, useMemo, useEffect } from 'react';
-import { BusinessParams, CalculationResults, calculateBusinessMetrics } from "@/utils/calculationUtils";
-import { BusinessInformation } from "@/types/business-info";
-import { defaultBusinessParams } from './types';
-import { useBusinessData } from './BusinessDataProvider';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { BusinessParams, calculateBusinessMetrics, CalculationResults } from '@/utils/calculationUtils';
+import { BusinessInformation, DEFAULT_BUSINESS_INFO } from "@/types/business-info";
 
+// تعريف القيم الافتراضية
+const DEFAULT_PARAMS: BusinessParams = {
+  monthlyUnits: 1000,
+  unitDirectCost: 3500,
+  monthlyFixedCost: 60000,
+  profitMargin: 0.3,
+  variableCostMargin: 0.1,
+  initialInvestment: 200000,
+  targetProfit: 50000,
+  funnelDistribution: {
+    tofu: 40,
+    mofu: 30,
+    bofu: 30
+  },
+  marketingCosts: {
+    advertisingCostPercentage: 10,
+    advertisingTaxRate: 0.14,
+    contentProductionCost: 15000,
+    influencerCost: 30000,
+    marketingTeamCost: 25000,
+  }
+};
+
+// تعريف سياق الحسابات التجارية
 interface BusinessCalculationsContextType {
   businessParams: BusinessParams;
   calculationResults: CalculationResults;
   updateBusinessParams: (params: Partial<BusinessParams>) => void;
-  syncParamsWithBusinessInfo: (businessInfo: BusinessInformation) => BusinessInformation | null;
+  syncParamsWithBusinessInfo: (businessInfo: BusinessInformation | null) => BusinessInformation | null;
   syncBusinessInfoWithParams: (businessInfo: BusinessInformation | null) => BusinessParams;
 }
 
 const BusinessCalculationsContext = createContext<BusinessCalculationsContextType | undefined>(undefined);
 
-export const BusinessCalculationsProvider = ({ children }: { children: ReactNode }) => {
-  const { businessInfo, updateBusinessInfo } = useBusinessData();
-  const [businessParams, setBusinessParams] = useState<BusinessParams>(defaultBusinessParams);
+export const BusinessCalculationsProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [businessParams, setBusinessParams] = useState<BusinessParams>(DEFAULT_PARAMS);
+  const [calculationResults, setCalculationResults] = useState<CalculationResults>(() => calculateBusinessMetrics(DEFAULT_PARAMS));
+  const [lastUpdated, setLastUpdated] = useState<number>(Date.now());
 
-  // Calculate all metrics based on current parameters
-  const calculationResults = useMemo<CalculationResults>(() => {
-    return calculateBusinessMetrics(businessParams);
-  }, [businessParams]);
+  // تحديث النتائج عند تغيير المعلمات
+  useEffect(() => {
+    const results = calculateBusinessMetrics(businessParams);
+    setCalculationResults(results);
+  }, [businessParams, lastUpdated]); // استخدم lastUpdated بدلاً من الاعتماد المباشر على businessParams فقط
 
-  // Update business parameters
-  const updateBusinessParams = useCallback((newParams: Partial<BusinessParams>) => {
-    setBusinessParams(prevParams => ({
-      ...prevParams,
-      ...newParams,
-    }));
-  }, []);
-
-  // Sync business info with params
-  const syncParamsWithBusinessInfo = useCallback((updatedInfo: BusinessInformation | null): BusinessInformation | null => {
-    if (!updatedInfo) return null;
-    
-    // Create a copy of the business info
-    const updated: BusinessInformation = { ...updatedInfo };
-    
-    // Update financial plan with latest parameters
-    updated.financialPlan = {
-      ...updated.financialPlan,
-      monthlyFixedCost: businessParams.monthlyFixedCost,
-      monthlyVariableCostMargin: businessParams.variableCostMargin * 100,
-      expectedMonthlyUnits: businessParams.monthlyUnits,
-      initialInvestment: businessParams.initialInvestment || updated.financialPlan.initialInvestment,
-    };
-    
-    // Update products and services info
-    updated.productsServices = {
-      ...updated.productsServices,
-      averageUnitCost: businessParams.unitDirectCost,
-      averageSellingPrice: calculationResults.sellingPrice,
-      averageProfitMargin: businessParams.profitMargin * 100,
-    };
-    
-    // Update marketing strategy
-    updated.marketingStrategy = {
-      ...updated.marketingStrategy,
-      // Map marketing costs fields with consistent naming
-      advertisingCostPercentage: businessParams.marketingCosts.advertisingCostPercentage,
-      advertisingTaxRate: businessParams.marketingCosts.advertisingTaxRate,
-      contentProductionCost: businessParams.marketingCosts.contentProductionCost,
-      influencerMarketingCost: businessParams.marketingCosts.influencerCost,
-      marketingTeamCost: businessParams.marketingCosts.marketingTeamCost,
-      // Sync the funnel distribution
-      funnelDistribution: businessParams.funnelDistribution,
-    };
-    
-    return updated;
-  }, [businessParams, calculationResults]);
-
-  // Sync params with business info (reverse direction)
-  const syncBusinessInfoWithParams = useCallback((businessInfo: BusinessInformation | null): BusinessParams => {
-    const currentParams = { ...businessParams };
-    
-    if (businessInfo) {
-      // Map financial plan data to params
-      currentParams.monthlyFixedCost = businessInfo.financialPlan.monthlyFixedCost || currentParams.monthlyFixedCost;
-      currentParams.monthlyUnits = businessInfo.financialPlan.expectedMonthlyUnits || currentParams.monthlyUnits;
-      currentParams.variableCostMargin = businessInfo.financialPlan.monthlyVariableCostMargin / 100 || currentParams.variableCostMargin;
-      currentParams.initialInvestment = businessInfo.financialPlan.initialInvestment || currentParams.initialInvestment;
+  // تحديث معلمات النشاط
+  const updateBusinessParams = useCallback((params: Partial<BusinessParams>) => {
+    setBusinessParams(prevParams => {
+      // تحديث معلمات التسويق بشكل خاص
+      if (params.marketingCosts) {
+        params.marketingCosts = {
+          ...prevParams.marketingCosts,
+          ...params.marketingCosts
+        };
+      }
       
-      // Map products data
-      currentParams.unitDirectCost = businessInfo.productsServices.averageUnitCost || currentParams.unitDirectCost;
-      currentParams.profitMargin = businessInfo.productsServices.averageProfitMargin / 100 || currentParams.profitMargin;
-      
-      // Map marketing data
-      currentParams.marketingCosts = {
-        ...currentParams.marketingCosts,
-        advertisingCostPercentage: businessInfo.marketingStrategy.advertisingCostPercentage || currentParams.marketingCosts.advertisingCostPercentage,
-        advertisingTaxRate: businessInfo.marketingStrategy.advertisingTaxRate || currentParams.marketingCosts.advertisingTaxRate,
-        contentProductionCost: businessInfo.marketingStrategy.contentProductionCost || currentParams.marketingCosts.contentProductionCost,
-        influencerCost: businessInfo.marketingStrategy.influencerMarketingCost || currentParams.marketingCosts.influencerCost,
-        marketingTeamCost: businessInfo.marketingStrategy.marketingTeamCost || currentParams.marketingCosts.marketingTeamCost,
+      // دمج المعلمات الجديدة مع السابقة
+      const updatedParams = {
+        ...prevParams,
+        ...params
       };
       
-      // Sync funnel distribution if available
-      if (businessInfo.marketingStrategy.funnelDistribution) {
-        currentParams.funnelDistribution = businessInfo.marketingStrategy.funnelDistribution;
-      }
-    }
+      // تسجيل التغيير
+      console.log("Updated business params:", updatedParams);
+      
+      // تحديث الوقت الأخير للتغيير
+      setLastUpdated(Date.now());
+      
+      return updatedParams;
+    });
+  }, []);
+
+  // تزامن المعلمات مع معلومات النشاط
+  const syncParamsWithBusinessInfo = useCallback((businessInfo: BusinessInformation | null): BusinessInformation | null => {
+    if (!businessInfo) return null;
     
-    return currentParams;
+    // تحديث معلومات النشاط بناءً على المعلمات الحالية
+    return {
+      ...businessInfo,
+      financialPlan: {
+        ...businessInfo.financialPlan,
+        expectedMonthlyUnits: businessParams.monthlyUnits,
+        monthlyFixedCost: businessParams.monthlyFixedCost,
+        monthlyVariableCostMargin: businessParams.variableCostMargin * 100,
+        initialInvestment: businessParams.initialInvestment,
+      },
+      productsServices: {
+        ...businessInfo.productsServices,
+        averageUnitCost: businessParams.unitDirectCost,
+        averageProfitMargin: businessParams.profitMargin * 100,
+      },
+      marketingStrategy: {
+        ...businessInfo.marketingStrategy,
+        advertisingCostPercentage: businessParams.marketingCosts.advertisingCostPercentage,
+        contentProductionCost: businessParams.marketingCosts.contentProductionCost,
+        influencerMarketingCost: businessParams.marketingCosts.influencerCost,
+        marketingTeamCost: businessParams.marketingCosts.marketingTeamCost,
+      }
+    };
   }, [businessParams]);
 
-  // Sync when business info changes
-  useEffect(() => {
-    if (businessInfo) {
-      const updatedParams = syncBusinessInfoWithParams(businessInfo);
-      updateBusinessParams(updatedParams);
+  // تزامن معلومات النشاط مع المعلمات
+  const syncBusinessInfoWithParams = useCallback((businessInfo: BusinessInformation | null): BusinessParams => {
+    if (!businessInfo) {
+      return businessParams;
     }
-  }, [businessInfo, syncBusinessInfoWithParams, updateBusinessParams]);
+
+    const { financialPlan, productsServices, marketingStrategy } = businessInfo;
+    
+    // إنشاء نسخة جديدة من المعلمات بناءً على معلومات النشاط
+    const syncedParams: BusinessParams = {
+      ...businessParams,
+      monthlyUnits: financialPlan.expectedMonthlyUnits || businessParams.monthlyUnits,
+      monthlyFixedCost: financialPlan.monthlyFixedCost || businessParams.monthlyFixedCost,
+      variableCostMargin: (financialPlan.monthlyVariableCostMargin / 100) || businessParams.variableCostMargin,
+      unitDirectCost: productsServices.averageUnitCost || businessParams.unitDirectCost,
+      profitMargin: (productsServices.averageProfitMargin / 100) || businessParams.profitMargin,
+      initialInvestment: financialPlan.initialInvestment || businessParams.initialInvestment,
+      marketingCosts: {
+        advertisingCostPercentage: marketingStrategy?.advertisingCostPercentage || businessParams.marketingCosts.advertisingCostPercentage,
+        advertisingTaxRate: businessParams.marketingCosts.advertisingTaxRate,
+        contentProductionCost: marketingStrategy?.contentProductionCost || businessParams.marketingCosts.contentProductionCost,
+        influencerCost: marketingStrategy?.influencerMarketingCost || businessParams.marketingCosts.influencerCost,
+        marketingTeamCost: marketingStrategy?.marketingTeamCost || businessParams.marketingCosts.marketingTeamCost,
+      }
+    };
+    
+    return syncedParams;
+  }, [businessParams]);
 
   return (
-    <BusinessCalculationsContext.Provider
-      value={{
-        businessParams,
-        calculationResults,
-        updateBusinessParams,
-        syncParamsWithBusinessInfo,
-        syncBusinessInfoWithParams
-      }}
-    >
+    <BusinessCalculationsContext.Provider value={{
+      businessParams,
+      calculationResults,
+      updateBusinessParams,
+      syncParamsWithBusinessInfo,
+      syncBusinessInfoWithParams
+    }}>
       {children}
     </BusinessCalculationsContext.Provider>
   );
 };
 
+// Hook لاستخدام سياق الحسابات التجارية
 export const useBusinessCalculations = () => {
   const context = useContext(BusinessCalculationsContext);
-  
   if (context === undefined) {
-    throw new Error("useBusinessCalculations must be used within a BusinessCalculationsProvider");
+    throw new Error('useBusinessCalculations must be used within a BusinessCalculationsProvider');
   }
-  
   return context;
 };

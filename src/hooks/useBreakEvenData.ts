@@ -12,14 +12,21 @@ export const useBreakEvenData = () => {
   } = useBusinessContext();
   
   // استخدام معلومات النشاط التجاري المحفوظة لتحديث businessParams
+  const isUsingStoredData = useMemo(() => {
+    return businessInfo !== null && 
+           businessInfo.financialPlan.monthlyFixedCost > 0 && 
+           businessInfo.productsServices.averageUnitCost > 0;
+  }, [businessInfo]);
+  
+  // استخدام useMemo لتجنب الحسابات المتكررة والتحديثات غير الضرورية
   const syncedBusinessParams = useMemo(() => {
-    if (businessInfo) {
+    if (businessInfo && isUsingStoredData) {
       return syncBusinessInfoWithParams(businessInfo);
     }
     return businessParams;
-  }, [businessInfo, businessParams, syncBusinessInfoWithParams]);
+  }, [businessInfo, businessParams, syncBusinessInfoWithParams, isUsingStoredData]);
 
-  // Generate chart data for the break-even analysis
+  // توليد بيانات المخطط البياني لنقطة التعادل
   const breakEvenChartData = useMemo(() => {
     return generateBreakEvenChartData(syncedBusinessParams, results);
   }, [syncedBusinessParams, results]);
@@ -27,6 +34,7 @@ export const useBreakEvenData = () => {
   return {
     businessParams: syncedBusinessParams,
     results,
-    breakEvenChartData
+    breakEvenChartData,
+    isUsingStoredData
   };
 };
