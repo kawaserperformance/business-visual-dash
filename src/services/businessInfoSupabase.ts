@@ -13,7 +13,7 @@ export const saveBusinessInfoToSupabase = async (data: BusinessInformation) => {
       return { success: false, error: "User not authenticated" };
     }
 
-    // Using any type to bypass TypeScript's type checking for RPC functions
+    // Using type assertion to bypass TypeScript's type checking for RPC functions
     const { data: result, error } = await supabase
       .rpc('upsert_business_info', {
         p_data: JSON.parse(JSON.stringify(data)),
@@ -42,7 +42,7 @@ export const getBusinessInfoFromSupabase = async () => {
       return { success: false, error: "User not authenticated" };
     }
 
-    // Using any type to bypass TypeScript's type checking for RPC functions
+    // Using type assertion to bypass TypeScript's type checking for RPC functions
     const { data, error } = await supabase
       .rpc('get_business_info', {
         p_user_id: user.id

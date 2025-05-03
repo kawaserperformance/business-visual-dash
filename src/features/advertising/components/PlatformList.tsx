@@ -17,6 +17,9 @@ interface PlatformListProps {
   totalPercentage: number;
   validationError: string | null;
   autoDistribute: () => void;
+  totalBudget: number;
+  setTotalBudget: (budget: number) => void;
+  isEditing: boolean;
 }
 
 export const PlatformList: React.FC<PlatformListProps> = ({
@@ -26,6 +29,9 @@ export const PlatformList: React.FC<PlatformListProps> = ({
   totalPercentage,
   validationError,
   autoDistribute,
+  totalBudget,
+  setTotalBudget,
+  isEditing,
 }) => {
   return (
     <div className="space-y-4">
