@@ -1,643 +1,201 @@
+
 import { useState, useEffect } from "react";
 import { toast } from "@/components/ui/sonner";
-import { BudgetRow, ResultMetrics, Scenario } from "@/features/advertising/types";
-import { Platform } from "@/features/advertising/types/budget-plan";
+import { BudgetPlan } from "@/features/advertising/types/budget-plan";
 import { 
-  UnifiedBudgetPlan,
-  UnifiedBudgetScenario
-} from "@/features/advertising/types/unified-budget";
-import { 
-  saveUnifiedBudgetPlan, 
-  getUnifiedBudgetPlans, 
-  deleteUnifiedPlan,
-  unifiedPlanToScenario
-} from "@/features/advertising/services/unifiedBudgetStorage";
-import { platformObjectives, platformStrategies, generalStrategyTemplate } from "@/features/advertising/constants";
+  saveBudgetPlan as saveBudgetPlanToStorage, 
+  getAllBudgetPlans, 
+  getCurrentPlan
+} from "@/features/advertising/services/budgetStorage";
+import { generalStrategyTemplate } from "@/features/advertising/constants";
 
 export const useAdvertisingBudget = () => {
-  // General state
-  const [loading, setLoading] = useState<boolean>(true);
-  const [currentView, setCurrentView] = useState<"objective" | "platform">("objective");
-  const [activeTab, setActiveTab] = useState<string>("budget-config");
-  const [isEditing, setIsEditing] = useState<boolean>(false);
-  
-  // Budget state
-  const [totalBudget, setTotalBudget] = useState<number>(300000);
-  const [simulatedBudget, setSimulatedBudget] = useState<number>(totalBudget);
+  const [totalBudget, setTotalBudget] = useState<number>(10000);
+  const [simulatedBudget, setSimulatedBudget] = useState<number>(10000);
   const [planName, setPlanName] = useState<string>("خطة تسويق جديدة");
-  const [plans, setPlans] = useState<UnifiedBudgetPlan[]>([]);
-  const [currentPlanId, setCurrentPlanId] = useState<string | null>(null);
-  
-  // Objective-based budget state
-  const [budgetRows, setBudgetRows] = useState<BudgetRow[]>([
-    {
-      id: "1",
-      objective: "الوعي بالعلامة التجارية",
-      budget: 30000,
-      percentage: 10,
-      costPerResult: 0.01,
-      results: 3000000,
-      cpm: 4,
-      impressions: 7500000,
-      isActive: true,
-    },
-    {
-      id: "2",
-      objective: "تفاعل",
-      budget: 30000,
-      percentage: 10,
-      costPerResult: 0.01,
-      results: 3000000,
-      cpm: 5,
-      impressions: 6000000,
-      isActive: true,
-    },
-    {
-      id: "3",
-      objective: "رسائل",
-      budget: 120000,
-      percentage: 40,
-      costPerResult: 15,
-      results: 8000,
-      cpm: 12,
-      impressions: 10000000,
-      isActive: true,
-    },
-    {
-      id: "4",
-      objective: "Leads",
-      budget: 120000,
-      percentage: 40,
-      costPerResult: 80,
-      results: 1500,
-      cpm: 5,
-      impressions: 24000000,
-      isActive: true,
-    },
-  ]);
-
-  // Platform-based budget state
-  const [platforms, setPlatforms] = useState<Platform[]>([
-    {
-      id: "facebook",
-      name: "فيسبوك",
-      percentage: 0,
-      isSelected: false,
-      budget: 0,
-      funnelStages: {
-        tofu: { percentage: 40, budget: 0, objective: platformObjectives?.facebook?.tofu || "زيادة الوعي بالعلامة التجارية" },
-        mofu: { percentage: 35, budget: 0, objective: platformObjectives?.facebook?.mofu || "زيادة التفاعل" },
-        bofu: { percentage: 25, budget: 0, objective: platformObjectives?.facebook?.bofu || "زيادة التحويلات" },
-      },
-      strategy: platformStrategies?.facebook || [],
-    },
-    {
-      id: "google",
-      name: "جوجل",
-      percentage: 0,
-      isSelected: false,
-      budget: 0,
-      funnelStages: {
-        tofu: { percentage: 30, budget: 0, objective: platformObjectives?.google?.tofu || "زيادة الوعي بالعلامة التجارية" },
-        mofu: { percentage: 40, budget: 0, objective: platformObjectives?.google?.mofu || "زيادة التفاعل" },
-        bofu: { percentage: 30, budget: 0, objective: platformObjectives?.google?.bofu || "زيادة التحويلات" },
-      },
-      strategy: platformStrategies?.google || [],
-    },
-    {
-      id: "instagram",
-      name: "انستجرام",
-      percentage: 0,
-      isSelected: false,
-      budget: 0,
-      funnelStages: {
-        tofu: { percentage: 45, budget: 0, objective: platformObjectives?.instagram?.tofu || "زيادة الوعي بالعلامة التجارية" },
-        mofu: { percentage: 35, budget: 0, objective: platformObjectives?.instagram?.mofu || "زيادة التفاعل" },
-        bofu: { percentage: 20, budget: 0, objective: platformObjectives?.instagram?.bofu || "زيادة التحويلات" },
-      },
-      strategy: platformStrategies?.instagram || [],
-    }
-  ]);
-  
-  // Results & analytics state
-  const [totalResults, setTotalResults] = useState<ResultMetrics>({
-    expectedSales: 9936000,
-    openDeals: 276,
-    sql: 1380,
-    mql: 2300,
-    spendingPercentage: 0.03,
-    conversionValue: 36000,
-    sqlConversion: 0.2,
-    mqlConversion: 0.6,
+  const [funnelDistribution, setFunnelDistribution] = useState<{
+    tofu: number;
+    mofu: number;
+    bofu: number;
+  }>({
+    tofu: 40,
+    mofu: 40,
+    bofu: 20
   });
-  
-  // Platform allocation state
-  const [totalPercentage, setTotalPercentage] = useState<number>(0);
+  const [budgetPlan, setBudgetPlan] = useState<BudgetPlan>({
+    id: "1",
+    name: "خطة تسويق جديدة",
+    totalBudget: 10000,
+    platforms: [
+      {
+        id: "facebook",
+        name: "فيسبوك",
+        percentage: 0,
+        isSelected: false,
+        budget: 0,
+        funnelStages: {
+          tofu: { percentage: 40, budget: 0, objective: "زيادة الوعي بالعلامة التجارية" },
+          mofu: { percentage: 35, budget: 0, objective: "زيادة التفاعل" },
+          bofu: { percentage: 25, budget: 0, objective: "زيادة التحويلات" },
+        },
+        strategy: [],
+      },
+    ],
+    createdAt: new Date(),
+    generalStrategy: generalStrategyTemplate,
+  });
+  const [savedPlans, setSavedPlans] = useState<BudgetPlan[]>([]);
   const [validationError, setValidationError] = useState<string | null>(null);
-  
+  const [activeTab, setActiveTab] = useState<string>("funnel");
+  const [isEditing, setIsEditing] = useState(true);
+
   // Load saved plans on mount
   useEffect(() => {
-    const loadPlans = async () => {
-      // Load all unified plans
-      const plans = getUnifiedBudgetPlans();
-      setPlans(plans);
-      
-      // If there are plans, load the most recent one
-      if (plans.length > 0) {
-        const sortedPlans = [...plans].sort((a, b) => {
-          return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-        });
-        
-        const mostRecentPlan = sortedPlans[0];
-        loadPlan(mostRecentPlan);
-      }
-      
-      setLoading(false);
-    };
-    
-    loadPlans();
-  }, []);
-  
-  // Calculate derived values
-  useEffect(() => {
-    if (currentView === "objective") {
-      recalculateBudgetRows();
-    } else {
-      calculateTotalPercentage();
-      distributePlatformBudgets();
+    const response = getAllBudgetPlans();
+    if (response.success && response.data) {
+      setSavedPlans(response.data);
     }
-  }, [totalBudget, budgetRows, currentView, platforms]);
-  
-  // Recalculate budget row percentages and results
-  const recalculateBudgetRows = () => {
-    // Recalculate budget distribution
-    let newRows = [...budgetRows];
-    let activeTotal = 0;
-    let totalImpressions = 0;
     
-    // Calculate active budget total
-    newRows.forEach(row => {
-      if (row.isActive) {
-        activeTotal += row.budget;
-      }
-    });
-    
-    // Adjust percentages and recalculate results
-    newRows = newRows.map(row => {
-      if (!row.isActive) return row;
-      
-      const percentage = activeTotal > 0 ? (row.budget / activeTotal * 100) : 0;
-      const results = row.costPerResult > 0 ? row.budget / row.costPerResult : 0;
-      const impressions = row.cpm > 0 ? (row.budget / row.cpm) * 1000 : 0;
-      
-      totalImpressions += impressions;
-      
-      return {
-        ...row,
-        percentage: Math.round(percentage),
-        results,
-        impressions
-      };
-    });
-    
-    setBudgetRows(newRows);
-    
-    // Update total results metrics based on new budget
-    const budgetRatio = totalBudget / 300000; // Ratio compared to baseline
-    setTotalResults(prev => ({
-      ...prev,
-      expectedSales: Math.round(9936000 * budgetRatio),
-      openDeals: Math.round(276 * budgetRatio),
-      sql: Math.round(1380 * budgetRatio),
-      mql: Math.round(2300 * budgetRatio),
-    }));
-  };
-  
-  // Calculate total platform percentage
-  const calculateTotalPercentage = () => {
-    const total = platforms.reduce(
-      (sum, platform) => (platform.isSelected ? sum + platform.percentage : sum),
-      0
-    );
-    
-    setTotalPercentage(total);
+    // Load current plan if exists
+    const currentPlanResponse = getCurrentPlan();
+    if (currentPlanResponse.success && currentPlanResponse.data) {
+      setBudgetPlan(currentPlanResponse.data);
+      setTotalBudget(currentPlanResponse.data.totalBudget);
+      setSimulatedBudget(currentPlanResponse.data.totalBudget);
+      setPlanName(currentPlanResponse.data.name);
+    }
+  }, []);
 
-    if (total > 100) {
-      setValidationError("مجموع النسب المخصصة يتجاوز 100%");
+  // Validate funnel distribution total
+  useEffect(() => {
+    const total = funnelDistribution.tofu + funnelDistribution.mofu + funnelDistribution.bofu;
+    
+    if (total !== 100) {
+      setValidationError(`مجموع نسب توزيع القمع التسويقي يجب أن يساوي 100% (النسبة الحالية: ${total}%)`);
     } else {
       setValidationError(null);
     }
-  };
-  
-  // Distribute budget across platforms and funnel stages
-  const distributePlatformBudgets = () => {
-    const updatedPlatforms = platforms.map((platform) => {
-      if (!platform.isSelected) return platform;
+  }, [funnelDistribution]);
 
-      const platformBudget = (platform.percentage / 100) * totalBudget;
-      const tofuBudget = (platform.funnelStages.tofu.percentage / 100) * platformBudget;
-      const mofuBudget = (platform.funnelStages.mofu.percentage / 100) * platformBudget;
-      const bofuBudget = (platform.funnelStages.bofu.percentage / 100) * platformBudget;
-
+  // Handle funnel stage percentage change
+  const handleFunnelDistributionChange = (stage: "tofu" | "mofu" | "bofu", value: number) => {
+    setFunnelDistribution(prev => {
+      // Calculate how much we're changing this stage by
+      const change = value - prev[stage];
+      
+      // If the change is 0, don't do anything
+      if (change === 0) return prev;
+      
+      // Get the other two stages
+      const otherStages = ["tofu", "mofu", "bofu"].filter(s => s !== stage) as Array<"tofu" | "mofu" | "bofu">;
+      
+      // Calculate the total of the other two stages
+      const otherTotal = otherStages.reduce((total, s) => total + prev[s], 0);
+      
+      if (otherTotal === 0) {
+        // If other stages are 0, set this stage to value and leave others at 0
+        return { ...prev, [stage]: value };
+      }
+      
+      // Calculate new values for other stages
+      const newOtherValues = otherStages.map(s => {
+        const proportion = prev[s] / otherTotal;
+        // Decrease by proportion of change
+        return Math.max(0, prev[s] - (change * proportion));
+      });
+      
+      // Create new distribution
       return {
-        ...platform,
-        budget: platformBudget,
-        funnelStages: {
-          tofu: { ...platform.funnelStages.tofu, budget: tofuBudget },
-          mofu: { ...platform.funnelStages.mofu, budget: mofuBudget },
-          bofu: { ...platform.funnelStages.bofu, budget: bofuBudget },
-        },
+        ...prev,
+        [stage]: value,
+        [otherStages[0]]: newOtherValues[0],
+        [otherStages[1]]: newOtherValues[1]
       };
     });
-
-    setPlatforms(updatedPlatforms);
   };
 
-  // Handle budget change for a specific row
-  const handleBudgetChange = (id: string, value: number) => {
-    const newRows = budgetRows.map(row => {
-      if (row.id === id) {
-        return { ...row, budget: value };
-      }
-      return row;
+  // Auto-distribute funnel percentages evenly
+  const autoDistributeFunnel = () => {
+    setFunnelDistribution({
+      tofu: 33.33,
+      mofu: 33.33,
+      bofu: 33.34
     });
-    setBudgetRows(newRows);
+    toast.success("تم توزيع نسب القمع التسويقي بالتساوي");
   };
 
-  // Handle CPM change
-  const handleCPMChange = (id: string, value: number) => {
-    const newRows = budgetRows.map(row => {
-      if (row.id === id) {
-        const impressions = value > 0 ? (row.budget / value) * 1000 : 0;
-        return { ...row, cpm: value, impressions };
-      }
-      return row;
-    });
-    setBudgetRows(newRows);
-  };
-
-  // Handle cost per result change
-  const handleCostPerResultChange = (id: string, value: number) => {
-    const newRows = budgetRows.map(row => {
-      if (row.id === id) {
-        const results = value > 0 ? row.budget / value : 0;
-        return { ...row, costPerResult: value, results };
-      }
-      return row;
-    });
-    setBudgetRows(newRows);
-  };
-
-  // Toggle row active state
-  const toggleRowActive = (id: string) => {
-    const newRows = budgetRows.map(row => {
-      if (row.id === id) {
-        return { ...row, isActive: !row.isActive };
-      }
-      return row;
-    });
-    setBudgetRows(newRows);
-  };
-
-  // Add a new budget row
-  const addBudgetRow = () => {
-    const newRow: BudgetRow = {
-      id: `row-${Date.now()}`,
-      objective: "هدف جديد",
-      budget: 10000,
-      percentage: 5,
-      costPerResult: 10,
-      results: 1000,
-      cpm: 5,
-      impressions: 200000,
-      isActive: true,
-    };
-    setBudgetRows(prev => [...prev, newRow]);
-  };
-
-  // Delete a budget row
-  const deleteBudgetRow = (id: string) => {
-    setBudgetRows(prev => prev.filter(row => row.id !== id));
-  };
-  
-  // Handle platform selection toggling
-  const handlePlatformSelection = (platformId: string) => {
-    const updatedPlatforms = platforms.map((platform) => {
-      if (platform.id === platformId) {
-        return {
-          ...platform,
-          isSelected: !platform.isSelected,
-          // Reset percentage if deselected
-          percentage: !platform.isSelected ? platform.percentage : 0,
-        };
-      }
-      return platform;
-    });
-
-    setPlatforms(updatedPlatforms);
-  };
-
-  // Handle platform percentage change
-  const handlePercentageChange = (platformId: string, value: number) => {
-    const percentage = Math.max(0, Math.min(100, value)); // Clamp between 0-100
-    const updatedPlatforms = platforms.map((platform) => {
-      if (platform.id === platformId) {
-        return { ...platform, percentage };
-      }
-      return platform;
-    });
-
-    setPlatforms(updatedPlatforms);
-  };
-  
-  // Auto-distribute remaining percentage
-  const autoDistribute = () => {
-    if (totalPercentage >= 100) {
-      toast.error("المجموع يبلغ 100% بالفعل. قم بخفض بعض النسب أولاً.");
+  // Save the current budget plan
+  const saveBudgetPlan = () => {
+    if (funnelDistribution.tofu + funnelDistribution.mofu + funnelDistribution.bofu !== 100) {
+      toast.error("يرجى التأكد من أن مجموع نسب القمع التسويقي يساوي 100% قبل الحفظ");
       return;
     }
 
-    const selectedPlatforms = platforms.filter((p) => p.isSelected);
-    
-    if (selectedPlatforms.length === 0) {
-      toast.error("يرجى اختيار منصة واحدة على الأقل.");
-      return;
-    }
-
-    const remaining = 100 - totalPercentage;
-    const distributionPerPlatform = remaining / selectedPlatforms.length;
-
-    const updatedPlatforms = platforms.map((platform) => {
-      if (platform.isSelected) {
-        return {
-          ...platform,
-          percentage: platform.percentage + distributionPerPlatform,
-        };
-      }
-      return platform;
-    });
-
-    setPlatforms(updatedPlatforms);
-    toast.success("تم توزيع النسبة المتبقية بالتساوي.");
-  };
-  
-  // Save the current plan
-  const savePlan = () => {
-    // Validation based on current view
-    if (currentView === "platform" && totalPercentage !== 100) {
-      toast.error("يرجى التأكد من أن مجموع النسب يساوي 100% قبل الحفظ.");
-      return;
-    }
-
-    if (!planName.trim()) {
-      toast.error("يرجى إدخال اسم للخطة");
-      return;
-    }
-    
-    // Create a unified plan object
-    const plan: UnifiedBudgetPlan = {
-      id: currentPlanId || Date.now().toString(),
+    const updatedBudgetPlan: BudgetPlan = {
+      ...budgetPlan,
+      id: budgetPlan.id || Date.now().toString(),
       name: planName,
-      totalBudget,
-      budgetRows,
-      platforms,
-      resultMetrics: totalResults,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-      isPlatformBased: currentView === "platform",
-      generalStrategy: generalStrategyTemplate || []
+      totalBudget: totalBudget,
+      createdAt: new Date(),
     };
     
-    // Save the plan
-    const response = saveUnifiedBudgetPlan(plan);
+    const response = saveBudgetPlanToStorage(updatedBudgetPlan);
     
     if (response.success) {
-      setCurrentPlanId(plan.id);
+      setBudgetPlan(updatedBudgetPlan);
       
-      // Update the plans list
-      const updatedPlans = getUnifiedBudgetPlans();
-      setPlans(updatedPlans);
-      
-      toast.success(`تم حفظ خطة "${planName}" بنجاح`);
-    } else {
-      toast.error(response.error || "حدث خطأ أثناء حفظ الخطة");
-    }
-  };
-  
-  // Load an existing plan
-  const loadPlan = (plan: UnifiedBudgetPlan) => {
-    setTotalBudget(plan.totalBudget);
-    setSimulatedBudget(plan.totalBudget);
-    setPlanName(plan.name);
-    setCurrentPlanId(plan.id);
-    
-    // Load rows and platforms
-    setBudgetRows(plan.budgetRows);
-    setPlatforms(plan.platforms);
-    
-    // Set the view based on the plan type
-    setCurrentView(plan.isPlatformBased ? "platform" : "objective");
-    
-    toast.success(`تم تحميل خطة "${plan.name}" بنجاح`);
-  };
-  
-  // Delete a plan
-  const deletePlan = (id: string) => {
-    // Delete the plan
-    const response = deleteUnifiedPlan(id);
-    
-    if (response.success) {
-      // Update plans list
-      setPlans(plans.filter(p => p.id !== id));
-      
-      // If the deleted plan was the current one, reset to default
-      if (id === currentPlanId) {
-        setCurrentPlanId(null);
-        setPlanName("خطة تسويق جديدة");
-        
-        // Reset to default state
-        if (currentView === "objective") {
-          setBudgetRows([
-            {
-              id: "1",
-              objective: "الوعي بالعلامة التجارية",
-              budget: 30000,
-              percentage: 10,
-              costPerResult: 0.01,
-              results: 3000000,
-              cpm: 4,
-              impressions: 7500000,
-              isActive: true,
-            },
-            {
-              id: "2",
-              objective: "تفاعل",
-              budget: 30000,
-              percentage: 10,
-              costPerResult: 0.01,
-              results: 3000000,
-              cpm: 5,
-              impressions: 6000000,
-              isActive: true,
-            },
-            {
-              id: "3",
-              objective: "رسائل",
-              budget: 120000,
-              percentage: 40,
-              costPerResult: 15,
-              results: 8000,
-              cpm: 12,
-              impressions: 10000000,
-              isActive: true,
-            },
-            {
-              id: "4",
-              objective: "Leads",
-              budget: 120000,
-              percentage: 40,
-              costPerResult: 80,
-              results: 1500,
-              cpm: 5,
-              impressions: 24000000,
-              isActive: true,
-            },
-          ]);
-        } else {
-          setPlatforms(platforms.map(p => ({
-            ...p,
-            isSelected: false,
-            percentage: 0,
-            budget: 0
-          })));
-        }
+      // Update saved plans list
+      const plansResponse = getAllBudgetPlans();
+      if (plansResponse.success && plansResponse.data) {
+        setSavedPlans(plansResponse.data);
       }
       
-      toast.success("تم حذف الخطة بنجاح");
+      toast.success(`تم حفظ خطة "${planName}" بنجاح.`);
     } else {
-      toast.error(response.error || "حدث خطأ أثناء حذف الخطة");
+      toast.error(response.error || "حدث خطأ أثناء حفظ الخطة. يرجى المحاولة مرة أخرى.");
     }
   };
-  
-  // Reset the current plan to default
+
+  // Reset the plan
   const resetPlan = () => {
     if (window.confirm("هل أنت متأكد من رغبتك في إعادة تعيين الخطة؟")) {
-      if (currentView === "objective") {
-        setBudgetRows([
-          {
-            id: "1",
-            objective: "الوعي بالعلامة التجارية",
-            budget: 30000,
-            percentage: 10,
-            costPerResult: 0.01,
-            results: 3000000,
-            cpm: 4,
-            impressions: 7500000,
-            isActive: true,
-          },
-          {
-            id: "2",
-            objective: "تفاعل",
-            budget: 30000,
-            percentage: 10,
-            costPerResult: 0.01,
-            results: 3000000,
-            cpm: 5,
-            impressions: 6000000,
-            isActive: true,
-          },
-          {
-            id: "3",
-            objective: "رسائل",
-            budget: 120000,
-            percentage: 40,
-            costPerResult: 15,
-            results: 8000,
-            cpm: 12,
-            impressions: 10000000,
-            isActive: true,
-          },
-          {
-            id: "4",
-            objective: "Leads",
-            budget: 120000,
-            percentage: 40,
-            costPerResult: 80,
-            results: 1500,
-            cpm: 5,
-            impressions: 24000000,
-            isActive: true,
-          },
-        ]);
-      } else {
-        setPlatforms(platforms.map(p => ({
-          ...p,
-          isSelected: false,
-          percentage: 0,
-          budget: 0
-        })));
-      }
-      
-      setTotalBudget(300000);
-      setSimulatedBudget(300000);
-      setPlanName("خطة تسويق جديدة");
-      setCurrentPlanId(null);
+      setFunnelDistribution({
+        tofu: 40,
+        mofu: 40,
+        bofu: 20
+      });
       toast.success("تم إعادة تعيين الخطة.");
     }
   };
-  
-  // Export plan as PDF
+
+  // Export plan as PDF with language selection
   const exportPDF = (language: "ar" | "en" = "ar") => {
-    // Placeholder for PDF export logic
+    if (funnelDistribution.tofu + funnelDistribution.mofu + funnelDistribution.bofu !== 100) {
+      toast.error("يرجى التأكد من أن مجموع نسب القمع التسويقي يساوي 100% قبل التصدير");
+      return;
+    }
+
     toast.success(language === "ar" ? "تم تصدير خطة الميزانية بنجاح كملف PDF" : "Budget plan exported successfully as PDF");
   };
 
-  // Convert the current plan to a scenario for components that expect that format
-  const getCurrentScenario = (): Scenario => {
-    return {
-      id: currentPlanId || "default",
-      name: planName,
-      budget: totalBudget,
-      rows: budgetRows,
-      createdAt: new Date().toISOString()
-    };
-  };
-
   return {
-    loading,
-    currentView,
-    setCurrentView,
-    activeTab,
-    setActiveTab,
-    isEditing,
-    setIsEditing,
     totalBudget,
     setTotalBudget,
     simulatedBudget,
     setSimulatedBudget,
     planName,
     setPlanName,
-    plans,
-    currentPlanId,
-    budgetRows,
-    platforms,
-    totalResults,
-    totalPercentage,
+    funnelDistribution,
+    budgetPlan,
+    savedPlans,
     validationError,
-    handleBudgetChange,
-    handleCPMChange,
-    handleCostPerResultChange,
-    toggleRowActive,
-    addBudgetRow,
-    deleteBudgetRow,
-    handlePlatformSelection,
-    handlePercentageChange,
-    autoDistribute,
-    savePlan,
-    loadPlan,
-    deletePlan,
+    activeTab,
+    setActiveTab,
+    isEditing,
+    handleFunnelDistributionChange,
+    autoDistributeFunnel,
+    saveBudgetPlan,
     resetPlan,
-    exportPDF,
-    getCurrentScenario
+    exportPDF
   };
 };
