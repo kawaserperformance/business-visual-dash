@@ -1,10 +1,11 @@
 
-import React from "react";
+import React, { useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { useBusinessInfoPage } from "@/hooks/useBusinessInfoPage";
 import { BusinessInfoHeader } from "@/components/business-info/BusinessInfoHeader";
 import { BusinessInfoTabs } from "@/components/business-info/BusinessInfoTabs";
 import { LoadingState } from "@/components/business-info/LoadingState";
+import { useBusinessContext } from "@/contexts/BusinessContext";
 
 const BusinessInfo = () => {
   const {
@@ -17,6 +18,15 @@ const BusinessInfo = () => {
     handleImport,
     updateBusinessInfo,
   } = useBusinessInfoPage();
+  
+  const { syncParamsWithBusinessInfo } = useBusinessContext();
+
+  // Sync business info with params whenever it changes
+  useEffect(() => {
+    if (businessInfo) {
+      syncParamsWithBusinessInfo(businessInfo);
+    }
+  }, [businessInfo, syncParamsWithBusinessInfo]);
 
   if (isLoading) {
     return <LoadingState />;

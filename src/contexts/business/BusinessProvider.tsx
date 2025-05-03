@@ -23,7 +23,7 @@ export const BusinessProvider = ({ children }: { children: ReactNode }) => {
     businessParams,
     calculationResults,
     updateBusinessParams,
-    syncParamsWithBusinessInfo
+    syncParamsWithBusinessInfo: originalSyncParams
   } = useBusinessCalculations(defaultBusinessParams);
 
   const {
@@ -44,6 +44,19 @@ export const BusinessProvider = ({ children }: { children: ReactNode }) => {
     
     // Log activity based on the field being updated
     await logBusinessInfoUpdate(field);
+  };
+
+  // Sync business info with params
+  const syncParamsWithBusinessInfo = (updatedInfo: BusinessInformation) => {
+    // Create a copy and sync with the latest business params
+    const synced = originalSyncParams(updatedInfo);
+    
+    // Update the business info with the synced data
+    if (synced) {
+      setBusinessInfo(synced);
+    }
+    
+    return synced;
   };
 
   // Load business data on initial mount
@@ -104,7 +117,8 @@ export const BusinessProvider = ({ children }: { children: ReactNode }) => {
         saveAllData,
         refreshData,
         triggerSync,
-        getDataRelationships
+        getDataRelationships,
+        syncParamsWithBusinessInfo
       }}
     >
       {children}

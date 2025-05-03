@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useMemo } from "react";
 import { generateBreakEvenChartData } from "@/utils/calculationUtils";
 import { useBusinessContext } from "@/contexts/BusinessContext";
 
@@ -10,7 +10,9 @@ export const useBreakEvenData = () => {
   } = useBusinessContext();
 
   // Generate chart data for the break-even analysis
-  const breakEvenChartData = generateBreakEvenChartData(businessParams, results);
+  const breakEvenChartData = useMemo(() => {
+    return generateBreakEvenChartData(businessParams, results);
+  }, [businessParams, results]);
 
   return {
     businessParams,

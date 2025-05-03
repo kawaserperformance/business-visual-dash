@@ -38,4 +38,5 @@ export interface BusinessContextType {
   refreshData: () => Promise<void>;
   triggerSync: () => void;
   getDataRelationships: () => Record<string, string[]>;
+  syncParamsWithBusinessInfo: (businessInfo: BusinessInformation) => BusinessInformation | null;
 }

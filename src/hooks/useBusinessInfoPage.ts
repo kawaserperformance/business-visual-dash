@@ -1,87 +1,33 @@
 
 import { useState, useEffect } from "react";
 import { BusinessInformation } from "@/types/business-info";
-import { getBusinessInfo, saveBusinessInfo } from "@/services/businessInfoStorage";
 import { toast } from "sonner";
+import { useBusinessContext } from "@/contexts/BusinessContext";
 
 export const useBusinessInfoPage = () => {
   const [activeTab, setActiveTab] = useState("summary");
-  const [businessInfo, setBusinessInfo] = useState<BusinessInformation | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const { 
+    businessInfo, 
+    updateBusinessInfo, 
+    saveAllData, 
+    isLoading,
+    refreshData
+  } = useBusinessContext();
 
   // Load business info on mount
   useEffect(() => {
-    loadData();
-  }, []);
-
-  const loadData = async () => {
-    setIsLoading(true);
-    const result = await getBusinessInfo();
-    if (result.success && result.data) {
-      setBusinessInfo(result.data);
-    } else {
-      // Initialize with default values if no data found
-      initializeDefaultBusinessInfo();
+    if (!businessInfo && !isLoading) {
+      refreshData();
     }
-    setIsLoading(false);
-  };
-
-  const initializeDefaultBusinessInfo = () => {
-    setBusinessInfo({
-      basicInfo: {
-        businessName: "",
-        industry: "",
-        description: "",
-        foundedDate: "",
-        employeesCount: 0,
-        location: "",
-        contactInfo: {
-          email: "",
-          phone: "",
-          website: "",
-          address: ""
-        }
-      },
-      productsServices: {
-        items: [],
-        averageUnitCost: 0,
-        averageSellingPrice: 0,
-        averageProfitMargin: 0
-      },
-      marketInfo: {
-        targetMarket: "",
-        marketSize: 0,
-        competitors: [],
-        marketShare: 0,
-        marketGrowthRate: 0,
-        targetAudience: ""
-      },
-      financialPlan: {
-        monthlyFixedCost: 0,
-        monthlyVariableCostMargin: 0,
-        expectedMonthlyUnits: 0,
-        expectedRevenueGrowth: 0,
-        initialInvestment: 0,
-        breakEvenTimeframe: 0
-      },
-      marketingStrategy: {
-        channels: [],
-        marketingBudget: 0,
-        advertisingCostPercentage: 0,
-        contentProductionCost: 0,
-        influencerMarketingCost: 0,
-        marketingTeamCost: 0
-      }
-    });
-  };
+  }, [refreshData, businessInfo, isLoading]);
 
   const handleSave = async () => {
     if (!businessInfo) return;
     
-    const result = await saveBusinessInfo(businessInfo);
-    if (result.success) {
+    try {
+      await saveAllData();
       toast.success("تم حفظ بيانات النشاط التجاري بنجاح");
-    } else {
+    } catch (error) {
       toast.error("حدث خطأ أثناء حفظ البيانات");
     }
   };
@@ -110,25 +56,20 @@ export const useBusinessInfoPage = () => {
     reader.onload = (e) => {
       try {
         const importedData = JSON.parse(e.target?.result as string);
-        setBusinessInfo(importedData);
+        
+        // Update each section of the business information
+        Object.keys(importedData).forEach(key => {
+          const section = key as keyof BusinessInformation;
+          updateBusinessInfo(section, importedData[section]);
+        });
+        
         toast.success("تم استيراد البيانات بنجاح");
+        handleSave();
       } catch (error) {
         toast.error("حدث خطأ أثناء قراءة الملف");
       }
     };
     reader.readAsText(file);
-  };
-
-  const updateBusinessInfo = (section: keyof BusinessInformation, data: any) => {
-    if (!businessInfo) return;
-    
-    setBusinessInfo({
-      ...businessInfo,
-      [section]: {
-        ...businessInfo[section],
-        ...data
-      }
-    });
   };
 
   return {
