@@ -1,5 +1,5 @@
 
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import { Outlet, useNavigate, useLocation } from "react-router-dom";
 import { useBusinessContext } from "@/contexts/BusinessContext";
 import { BusinessInfoHeader } from "@/components/business-info/BusinessInfoHeader";
@@ -18,6 +18,7 @@ export function BusinessInfoLayout() {
   const navigate = useNavigate();
   const location = useLocation();
   const { debouncedNotify } = useDebouncedNotification();
+  const fileInputRef = useRef<HTMLInputElement>(null);
   
   const {
     businessInfo,
@@ -155,13 +156,34 @@ export function BusinessInfoLayout() {
     return <BusinessLoadingState />;
   }
 
-  // Changed handleImport to match expected signature (no arguments)
+  // Create a wrapper function that triggers file upload and passes the event to handleImport
   const handleImportWrapper = () => {
-    handleImport();
+    if (fileInputRef.current) {
+      fileInputRef.current.click();
+    }
+  };
+
+  // Handle the actual file change event
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    handleImport(event);
+    
+    // Reset the file input value so the same file can be selected again
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
   };
 
   return (
     <div className="space-y-6 animate-fade-in">
+      {/* Hidden file input for import functionality */}
+      <input
+        type="file"
+        ref={fileInputRef}
+        onChange={handleFileChange}
+        accept=".json"
+        className="hidden"
+      />
+      
       <BusinessInfoHeader 
         onSave={handleSave} 
         onExport={handleExport}
