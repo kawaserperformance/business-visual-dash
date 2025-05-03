@@ -38,6 +38,9 @@ export const ModernBarChart: React.FC<ModernBarChartProps> = ({
   const { colors, isDarkMode } = useChartTheme();
   const colorPalette = colors[colorScheme];
   const gradientId = `${colorScheme}-gradient`;
+  
+  // Make sure we have valid gradient colors
+  const gradientColors = colors.gradients[colorScheme as keyof typeof colors.gradients] || colors.gradients.blue;
 
   // Fix the bar radius type issue
   const getBarRadius = () => {
@@ -54,7 +57,7 @@ export const ModernBarChart: React.FC<ModernBarChartProps> = ({
           className="text-sm"
         >
           <defs>
-            <GradientPack id={colorScheme} colors={colors.gradients[colorScheme as keyof typeof colors.gradients]} />
+            <GradientPack id={colorScheme} colors={gradientColors} />
           </defs>
           <CartesianGrid 
             strokeDasharray="3 3" 

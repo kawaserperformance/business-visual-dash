@@ -95,7 +95,25 @@ export const CustomTooltip = ({
   return null;
 };
 
+// Fixed version of the GradientPack component - we now check if colors is defined and has at least 2 elements
 export const GradientPack = ({ id, colors }: { id: string, colors: string[] }) => {
+  // Check if colors array exists and has the required elements before accessing them
+  if (!colors || colors.length < 2) {
+    // Provide fallback colors if the colors array is invalid
+    return (
+      <>
+        <linearGradient id={`${id}-gradient`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#3b82f6" stopOpacity={0.8} />
+          <stop offset="100%" stopColor="#93c5fd" stopOpacity={0.2} />
+        </linearGradient>
+        <linearGradient id={`${id}-gradient-stroke`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#3b82f6" stopOpacity={1} />
+          <stop offset="100%" stopColor="#93c5fd" stopOpacity={0.8} />
+        </linearGradient>
+      </>
+    );
+  }
+  
   return (
     <>
       <linearGradient id={`${id}-gradient`} x1="0" y1="0" x2="0" y2="1">
