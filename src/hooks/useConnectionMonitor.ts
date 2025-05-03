@@ -1,3 +1,4 @@
+
 import { useEffect, useState, useRef, useCallback } from 'react';
 import { toast } from "sonner";
 import { getPendingChangesState } from '@/contexts/dataSyncUtils';
@@ -12,7 +13,7 @@ export function useConnectionMonitor(
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const [wasOffline, setWasOffline] = useState(false);
   const [failedChecks, setFailedChecks] = useState(0);
-  const [connectionStability, setConnectionStability<'stable' | 'unstable' | 'offline'>('stable');
+  const [connectionStability, setConnectionStability] = useState<'stable' | 'unstable' | 'offline'>('stable');
   const connectionCheckerRef = useRef<number | null>(null);
   const reconnectAttemptRef = useRef<number | null>(null);
   const lastCheckTimeRef = useRef<Date>(new Date());
