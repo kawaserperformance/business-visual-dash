@@ -7,6 +7,7 @@ import { CostTrendsChart } from "@/components/dashboard/CostTrendsChart";
 import { CostEfficiencyMetrics } from "@/components/dashboard/CostEfficiencyMetrics";
 import { CostOptimizationCard } from "@/components/dashboard/CostOptimizationCard";
 import { BusinessParams, CalculationResults } from "@/utils/calculationUtils";
+import { useMediaQuery } from "@/hooks/use-media-query";
 
 interface CostsReportViewProps {
   businessParams: BusinessParams;
@@ -23,41 +24,52 @@ export function CostsReportView({
   sensitivityScenarios,
   results
 }: CostsReportViewProps) {
+  // Use media queries to adjust layout based on screen size
+  const isSmallScreen = typeof window !== 'undefined' && window.innerWidth < 640;
+  const isMediumScreen = typeof window !== 'undefined' && window.innerWidth >= 640 && window.innerWidth < 1024;
+
+  // Determine chart heights based on screen size
+  const getChartHeight = () => {
+    if (isSmallScreen) return "h-[280px]";
+    if (isMediumScreen) return "h-[320px]";
+    return "h-[380px]";
+  };
+
   return (
     <div className="space-y-4 md:space-y-6">
-      {/* Use a responsive grid for the charts */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
-        <div className="h-[300px] sm:h-[350px] md:h-[400px]">
+      {/* Responsive grid layout with improved spacing */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 md:gap-6">
+        <div className={`${getChartHeight()} shadow-sm rounded-lg overflow-hidden`}>
           <CostBreakdownChart data={costBreakdownData} />
         </div>
         
-        <div className="h-[300px] sm:h-[350px] md:h-[400px]">
+        <div className={`${getChartHeight()} shadow-sm rounded-lg overflow-hidden`}>
           <MarketingCostsChart data={marketingCostData} />
         </div>
       </div>
       
-      <div>
+      <div className="bg-white/60 dark:bg-gray-800/60 rounded-lg shadow-sm p-3 md:p-4">
         <CostEfficiencyMetrics 
           businessParams={businessParams}
           results={results}
         />
       </div>
       
-      <div className="h-[300px] sm:h-[350px] md:h-[400px]">
+      <div className={`${getChartHeight()} shadow-sm rounded-lg overflow-hidden`}>
         <CostTrendsChart 
           businessParams={businessParams}
           results={results}
         />
       </div>
       
-      <div>
+      <div className="bg-white/60 dark:bg-gray-800/60 rounded-lg shadow-sm p-3 md:p-4">
         <CostOptimizationCard 
           businessParams={businessParams}
           results={results}
         />
       </div>
       
-      <div>
+      <div className="overflow-x-auto bg-white/60 dark:bg-gray-800/60 rounded-lg shadow-sm p-2 md:p-4">
         <SensitivityAnalysisTable 
           scenarios={sensitivityScenarios} 
         />

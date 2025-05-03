@@ -25,6 +25,9 @@ const ChartLineRenderer: React.FC<ChartLineRendererProps> = ({
           activeDotConfig
         } = getResponsiveLineConfig(line, isSmallScreen, colors, index);
         
+        // Convert Symbol to String to avoid TS error
+        const gradientId = `url(#${String(colorKey)}-gradient)`;
+        
         return line.isArea ? (
           <Area
             key={line.dataKey}
@@ -33,7 +36,7 @@ const ChartLineRenderer: React.FC<ChartLineRendererProps> = ({
             name={line.name || line.dataKey}
             stroke={lineColor}
             fillOpacity={line.opacity || 0.3}
-            fill={`url(#${colorKey}-gradient)`}
+            fill={gradientId}
             strokeWidth={strokeWidth}
             dot={dotConfig}
             activeDot={activeDotConfig}

@@ -1,5 +1,5 @@
 
-import React from "react";
+import React, { useMemo } from "react";
 import { 
   ComposedChart, ResponsiveContainer 
 } from "recharts";
@@ -9,6 +9,7 @@ import ChartLineRenderer from "./ChartLineRenderer";
 import ChartLegendTooltip from "./ChartLegendTooltip";
 import { LineDataConfig, getDefaultProps } from "./LineConfigs";
 import { formatCurrency } from "@/utils/calculationUtils";
+import { useMediaQuery } from "@/hooks/use-media-query";
 
 type ModernLineChartProps = {
   data: any[];
@@ -42,17 +43,36 @@ export const ModernLineChart: React.FC<ModernLineChartProps> = ({
 }) => {
   const { colors, isDarkMode } = useChartTheme();
   
-  // Detect if we're on a small screen
-  const isSmallScreen = typeof window !== 'undefined' && window.innerWidth < 768;
+  // Use our new media query hook
+  const isMobile = useMediaQuery('(max-width: 639px)');
+  const isTablet = useMediaQuery('(min-width: 640px) and (max-width: 1023px)');
+  
+  // Determine if this is a small screen (either mobile or tablet)
+  const isSmallScreen = isMobile || isTablet;
   
   // Optimize data for small screens
-  const optimizedData = React.useMemo(() => {
-    if (isSmallScreen && data.length > 8) {
-      // For small screens with lots of data points, reduce by skipping elements
+  const optimizedData = useMemo(() => {
+    if (isMobile && data.length > 8) {
+      // For mobile screens with lots of data points, reduce by skipping elements
       return data.filter((_, index) => index % 2 === 0);
     }
+    if (isTablet && data.length > 12) {
+      // For tablet screens, use a less aggressive reduction
+      return data.filter((_, index) => index % 1.5 === 0);
+    }
     return data;
-  }, [data, isSmallScreen]);
+  }, [data, isMobile, isTablet]);
+
+  // Calculate margins based on screen size
+  const chartMargins = useMemo(() => {
+    if (isMobile) {
+      return { top: 8, right: 8, left: 5, bottom: 16 };
+    } else if (isTablet) {
+      return { top: 15, right: 15, left: 10, bottom: 25 };
+    } else {
+      return { top: 20, right: 30, left: 20, bottom: 40 };
+    }
+  }, [isMobile, isTablet]);
 
   // RTL support using CSS instead of direct prop
   const rtlStyles: React.CSSProperties = {
@@ -60,18 +80,18 @@ export const ModernLineChart: React.FC<ModernLineChartProps> = ({
     textAlign: 'right'
   };
 
+  // Dynamic title font size
+  const titleClass = isMobile ? "text-xs font-semibold mb-1" : 
+                    isTablet ? "text-sm font-semibold mb-2" :
+                    "text-lg font-semibold mb-4";
+
   return (
     <div className={`w-full h-full ${className}`} style={rtlStyles}>
-      {title && <h3 className="text-sm md:text-lg font-semibold mb-2 md:mb-4 text-right">{title}</h3>}
+      {title && <h3 className={`${titleClass} text-right`}>{title}</h3>}
       <ResponsiveContainer width="100%" height="100%">
         <ComposedChart
           data={optimizedData}
-          margin={{ 
-            top: isSmallScreen ? 10 : 20, 
-            right: isSmallScreen ? 5 : 30, 
-            left: isSmallScreen ? 0 : 20, 
-            bottom: isSmallScreen ? 20 : 40 
-          }}
+          margin={chartMargins}
         >
           <defs>
             {Object.entries(colors.gradients).map(([key, value], index) => (
