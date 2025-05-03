@@ -21,14 +21,14 @@ const BusinessInfo = () => {
   
   const { syncParamsWithBusinessInfo } = useBusinessContext();
   
-  // Improved synchronization mechanism using useCallback to prevent unnecessary rerenders
+  // استخدام useCallback لمنع إنشاء نسخ جديدة من الدالة مع كل عملية عرض
   const syncBusinessData = useCallback(() => {
     if (businessInfo) {
       syncParamsWithBusinessInfo(businessInfo);
     }
   }, [businessInfo, syncParamsWithBusinessInfo]);
   
-  // Execute synchronization when business data changes
+  // تنفيذ المزامنة فقط عند تغير بيانات النشاط التجاري
   useEffect(() => {
     if (businessInfo) {
       syncBusinessData();
@@ -64,3 +64,4 @@ const BusinessInfo = () => {
 };
 
 export default BusinessInfo;
+

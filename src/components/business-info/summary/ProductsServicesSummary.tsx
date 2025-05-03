@@ -9,14 +9,20 @@ interface ProductsServicesSummaryProps {
 }
 
 export const ProductsServicesSummary: React.FC<ProductsServicesSummaryProps> = ({ productsServices }) => {
-  // Content for products and services section
+  // تحسين التحقق من وجود منتجات وخدمات قبل عرضها
+  const hasItems = Array.isArray(productsServices.items) && productsServices.items.length > 0;
+  const itemsCount = hasItems ? productsServices.items.length : 0;
+  
+  // محتوى قسم المنتجات والخدمات
   const renderContent = () => {
-    if (Array.isArray(productsServices.items) && productsServices.items.length > 0) {
+    if (hasItems) {
       return (
         <div className="space-y-2">
-          <p className="text-sm">عدد المنتجات: <span className="font-semibold">{productsServices.items.length}</span></p>
-          <p className="text-sm">متوسط سعر البيع: <span className="font-semibold">{formatCurrency(productsServices.averageSellingPrice)}</span></p>
-          <p className="text-sm">متوسط هامش الربح: <span className="font-semibold">{productsServices.averageProfitMargin.toFixed(2)}%</span></p>
+          <p className="text-sm">عدد المنتجات: <span className="font-semibold">{itemsCount}</span></p>
+          <p className="text-sm">متوسط سعر البيع: <span className="font-semibold">{formatCurrency(productsServices.averageSellingPrice || 0)}</span></p>
+          <p className="text-sm">متوسط هامش الربح: <span className="font-semibold">
+            {(productsServices.averageProfitMargin || 0).toFixed(2)}%
+          </span></p>
         </div>
       );
     }
@@ -31,3 +37,4 @@ export const ProductsServicesSummary: React.FC<ProductsServicesSummaryProps> = (
     </>
   );
 };
+

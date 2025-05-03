@@ -9,14 +9,17 @@ interface MarketingStrategySummaryProps {
 }
 
 export const MarketingStrategySummary: React.FC<MarketingStrategySummaryProps> = ({ marketingStrategy }) => {
-  // Content for marketing strategy section
+  // تحسين طريقة التحقق من وجود قنوات التسويق
+  const channelsCount = Array.isArray(marketingStrategy.channels) ? marketingStrategy.channels.length : 0;
+  
+  // محتوى قسم استراتيجية التسويق
   const renderContent = () => {
-    if (Array.isArray(marketingStrategy.channels) && marketingStrategy.channels.length > 0) {
+    if (channelsCount > 0) {
       return (
         <div className="space-y-2">
-          <p className="text-sm">ميزانية التسويق: <span className="font-semibold">{formatCurrency(marketingStrategy.marketingBudget)}</span></p>
-          <p className="text-sm">عدد القنوات: <span className="font-semibold">{marketingStrategy.channels.length}</span></p>
-          <p className="text-sm">نسبة الإعلانات: <span className="font-semibold">{marketingStrategy.advertisingCostPercentage}%</span></p>
+          <p className="text-sm">ميزانية التسويق: <span className="font-semibold">{formatCurrency(marketingStrategy.marketingBudget || 0)}</span></p>
+          <p className="text-sm">عدد القنوات: <span className="font-semibold">{channelsCount}</span></p>
+          <p className="text-sm">نسبة الإعلانات: <span className="font-semibold">{marketingStrategy.advertisingCostPercentage || 0}%</span></p>
         </div>
       );
     }
@@ -31,3 +34,4 @@ export const MarketingStrategySummary: React.FC<MarketingStrategySummaryProps> =
     </>
   );
 };
+
