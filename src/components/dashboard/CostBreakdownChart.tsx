@@ -17,19 +17,25 @@ export function CostBreakdownChart({ data }: CostBreakdownChartProps) {
   const totalCost = data.reduce((sum, item) => sum + item.value, 0);
 
   return (
-    <Card>
+    <Card className="overflow-hidden">
       <CardHeader>
         <CardTitle>تحليل التكاليف</CardTitle>
       </CardHeader>
       <CardContent>
         <ChartThemeProvider>
-          <div className="h-64">
+          <div className="h-64 sm:h-72 md:h-80">
             <ModernPieChart
               data={data}
               type="donut"
               showPercentage={true}
               formatter={(value) => formatCurrency(value)}
             />
+          </div>
+          <div className="mt-4">
+            <div className="text-center">
+              <p className="text-sm text-muted-foreground">إجمالي التكاليف</p>
+              <p className="text-2xl font-bold">{formatCurrency(totalCost)} ريال</p>
+            </div>
           </div>
         </ChartThemeProvider>
       </CardContent>

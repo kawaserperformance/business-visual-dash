@@ -55,6 +55,9 @@ export const ModernPieChart: React.FC<ModernPieChartProps> = ({
     const x = cx + radius * Math.cos(-midAngle * RADIAN);
     const y = cy + radius * Math.sin(-midAngle * RADIAN);
 
+    // Only show percentage if it's significant (> 5%)
+    if (percent < 0.05) return null;
+
     return (
       <text
         x={x}
@@ -103,7 +106,7 @@ export const ModernPieChart: React.FC<ModernPieChartProps> = ({
             y={cy}
             textAnchor="middle"
             dominantBaseline="central"
-            fontSize={16}
+            fontSize={14}
             fontWeight="bold"
             fill={isDarkMode ? "#ffffff" : "#333333"}
             className="select-none"
@@ -119,19 +122,30 @@ export const ModernPieChart: React.FC<ModernPieChartProps> = ({
     handleSetActiveIndex(index);
   };
 
+  // Adjust inner and outer radius based on container size
+  const getRadiusPercentage = () => {
+    return {
+      innerRadius: type === "donut" ? "50%" : 0,
+      outerRadius: "75%"
+    };
+  };
+
+  const labelSize = showPercentage ? 14 : 0;
+  const { innerRadius, outerRadius } = getRadiusPercentage();
+
   return (
     <div className={`w-full h-full ${className}`}>
       {title && <h3 className="text-lg font-semibold mb-4">{title}</h3>}
       <ResponsiveContainer width="100%" height="100%">
-        <PieChart>
+        <PieChart margin={{ top: 5, right: 5, bottom: 5, left: 5 }}>
           <Pie
             activeIndex={effectiveActiveIndex}
             activeShape={renderActiveShape}
             data={data}
             cx="50%"
             cy="50%"
-            innerRadius={type === "donut" ? "60%" : 0}
-            outerRadius="80%"
+            innerRadius={innerRadius}
+            outerRadius={outerRadius}
             dataKey="value"
             onMouseEnter={onPieEnter}
             labelLine={false}
@@ -146,7 +160,7 @@ export const ModernPieChart: React.FC<ModernPieChartProps> = ({
                 fillColor = entry.color || colorPalette[index % colorPalette.length];
               } else {
                 // If it's an object with color arrays, use the first color scheme
-                fillColor = entry.color || colorPalette.blue[index % colorPalette.blue.length];
+                fillColor = entry.color || colors.primary[index % colors.primary.length];
               }
               
               return (
@@ -157,13 +171,13 @@ export const ModernPieChart: React.FC<ModernPieChartProps> = ({
                 />
               );
             })}
-            {type === "donut" && showPercentage && !effectiveActiveIndex && (
+            {type === "donut" && showPercentage && !effectiveActiveIndex && totalValue > 0 && (
               <Label
                 position="center"
-                value={totalValue.toLocaleString()}
+                value={formatter(totalValue)}
                 offset={0}
                 style={{ 
-                  fontSize: '24px',
+                  fontSize: '16px',
                   fontWeight: 'bold',
                   fill: isDarkMode ? '#ffffff' : '#333333',
                 }}
@@ -173,19 +187,20 @@ export const ModernPieChart: React.FC<ModernPieChartProps> = ({
           <Tooltip 
             content={
               <CustomTooltip 
-                formatter={(value) => formatter(value)} 
+                formatter={formatter} 
                 labelFormatter={(name) => `${name}`} 
               />
             } 
           />
-          {showLegend && (
+          {showLegend && data.length > 0 && (
             <Legend
               layout="horizontal"
               verticalAlign="bottom"
               align="center"
               wrapperStyle={{ paddingTop: 20 }}
               iconType="circle"
-              iconSize={10}
+              iconSize={8}
+              fontSize={12}
             />
           )}
         </PieChart>

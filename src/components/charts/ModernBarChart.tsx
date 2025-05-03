@@ -53,7 +53,7 @@ export const ModernBarChart: React.FC<ModernBarChartProps> = ({
       <ResponsiveContainer width="100%" height="100%">
         <BarChart
           data={data}
-          margin={{ top: 20, right: 30, left: 20, bottom: 40 }}
+          margin={{ top: 20, right: 30, left: isDarkMode ? 0 : 20, bottom: 40 }}
           className="text-sm"
         >
           <defs>
@@ -66,7 +66,7 @@ export const ModernBarChart: React.FC<ModernBarChartProps> = ({
           />
           <XAxis 
             dataKey={xAxisDataKey} 
-            tick={{ fill: isDarkMode ? "#d1d5db" : "#4b5563" }}
+            tick={{ fill: isDarkMode ? "#d1d5db" : "#4b5563", fontSize: 11 }}
             axisLine={{ stroke: isDarkMode ? "#374151" : "#d1d5db" }}
             tickLine={false}
             padding={{ left: 10, right: 10 }}
@@ -74,19 +74,22 @@ export const ModernBarChart: React.FC<ModernBarChartProps> = ({
               value: xAxisLabel, 
               position: "bottom", 
               offset: 20, 
-              fill: isDarkMode ? "#d1d5db" : "#4b5563" 
+              fill: isDarkMode ? "#d1d5db" : "#4b5563",
+              fontSize: 12
             } : undefined}
           />
           <YAxis 
-            tick={{ fill: isDarkMode ? "#d1d5db" : "#4b5563" }}
+            tick={{ fill: isDarkMode ? "#d1d5db" : "#4b5563", fontSize: 11 }}
             axisLine={{ stroke: isDarkMode ? "#374151" : "#d1d5db" }}
             tickLine={false}
+            width={60}
             label={yAxisLabel ? { 
               value: yAxisLabel, 
               angle: -90, 
               position: "left", 
               offset: 0,
-              fill: isDarkMode ? "#d1d5db" : "#4b5563" 
+              fill: isDarkMode ? "#d1d5db" : "#4b5563",
+              fontSize: 12
             } : undefined}
           />
           <Tooltip 
