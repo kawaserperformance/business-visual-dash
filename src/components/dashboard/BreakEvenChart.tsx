@@ -3,7 +3,7 @@ import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import ChartThemeProvider from "@/components/charts/ChartThemeProvider";
 import { ModernLineChart } from "@/components/charts/ModernLineChart";
-import { formatCurrency } from "@/utils/calculationUtils";
+import { chartCurrencyFormatter } from "@/utils/formatting/formatters";
 import { CalculationResults } from "@/utils/types/business";
 
 interface BreakEvenChartProps {
@@ -70,7 +70,7 @@ export function BreakEvenChart({ data, breakEvenPoint, results }: BreakEvenChart
                   opacity: 0.2,
                 }
               ]}
-              formatter={formatCurrency}
+              formatter={chartCurrencyFormatter}
             />
           </div>
         </ChartThemeProvider>

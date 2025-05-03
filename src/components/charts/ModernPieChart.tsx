@@ -10,12 +10,14 @@ import { PieChartLabel } from "./pie/PieChartLabel";
 import { getRadiusPercentage, useScreenSize, getValidChartData } from "./pie/PieChartUtils";
 import { formatCurrency } from "@/utils/formatting/formatters";
 
+type ChartDataItem = {
+  name: string;
+  value: number;
+  color?: string;
+};
+
 type ModernPieChartProps = {
-  data: Array<{
-    name: string;
-    value: number;
-    color?: string;
-  }>;
+  data: ChartDataItem[];
   className?: string;
   formatter?: (value: number, name?: string) => string;
   title?: string;

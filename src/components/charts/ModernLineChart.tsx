@@ -8,7 +8,7 @@ import ChartAxes from "./ChartAxes";
 import ChartLineRenderer from "./ChartLineRenderer";
 import ChartLegendTooltip from "./ChartLegendTooltip";
 import { LineDataConfig, getDefaultProps } from "./LineConfigs";
-import { formatCurrency } from "@/utils/calculationUtils";
+import { chartCurrencyFormatter } from "@/utils/formatting/formatters";
 import { useMediaQuery } from "@/hooks/use-media-query";
 
 type ModernLineChartProps = {
@@ -34,7 +34,7 @@ export const ModernLineChart: React.FC<ModernLineChartProps> = ({
   data,
   lines,
   className,
-  formatter = formatCurrency,
+  formatter = chartCurrencyFormatter,
   xAxisDataKey = "name",
   xAxisLabel,
   yAxisLabel,

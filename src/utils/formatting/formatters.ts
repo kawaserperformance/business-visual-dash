@@ -2,7 +2,10 @@
 /**
  * Format currency values consistently
  */
-export function formatCurrency(value: number, compact: boolean = false): string {
+export function formatCurrency(value: number, options?: { compact?: boolean } | string): string {
+  // Handle the case where the second parameter might be a string (name) for chart compatibility
+  const compact = typeof options === 'object' ? options?.compact || false : false;
+  
   return new Intl.NumberFormat('ar-SA', {
     style: 'currency',
     currency: 'SAR',

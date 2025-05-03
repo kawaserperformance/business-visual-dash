@@ -5,7 +5,7 @@ import {
   ResponsiveContainer, Cell, ReferenceLine, Label 
 } from "recharts";
 import { chartColors, CustomTooltip, GradientPack, useChartTheme } from "./ChartThemeProvider";
-import { formatCurrency } from "@/utils/calculationUtils";
+import { chartCurrencyFormatter } from "@/utils/formatting/formatters";
 
 type ModernBarChartProps = {
   data: any[];
@@ -28,7 +28,7 @@ export const ModernBarChart: React.FC<ModernBarChartProps> = ({
   dataKey,
   barSize = 30,
   className,
-  formatter = formatCurrency,
+  formatter = chartCurrencyFormatter,
   xAxisDataKey = "name",
   xAxisLabel,
   yAxisLabel,
