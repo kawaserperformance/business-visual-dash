@@ -1,3 +1,4 @@
+
 import React from "react";
 import { 
   PieChart, Pie, Cell, Tooltip, Legend, 
@@ -8,6 +9,7 @@ import { ActiveShapeRenderer } from "./pie/ActiveShapeRenderer";
 import { PieChartLabel } from "./pie/PieChartLabel";
 import { getRadiusPercentage, useScreenSize, getValidChartData } from "./pie/PieChartUtils";
 import { formatCurrency } from "@/utils/formatting/formatters";
+import { useResponsive } from "@/hooks/use-responsive";
 
 type ChartDataItem = {
   name: string;
@@ -41,11 +43,13 @@ export const ModernPieChart: React.FC<ModernPieChartProps> = ({
   setActiveIndex
 }) => {
   const { colors, isDarkMode } = useChartTheme();
+  const { isMobile, isTablet } = useResponsive();
+  
   const colorPalette = colors[colorScheme] || colors.primary;
   const [localActiveIndex, setLocalActiveIndex] = React.useState<number | undefined>(undefined);
-  const isSmallScreen = useScreenSize();
+  const isSmallScreen = isMobile || isTablet;
   
-  // Make sure we have valid data to avoid errors
+  // التأكد من وجود بيانات صالحة لتجنب الأخطاء
   const validData = React.useMemo(() => getValidChartData(data), [data]);
   
   const effectiveActiveIndex = activeIndex !== undefined ? activeIndex : localActiveIndex;
@@ -57,10 +61,22 @@ export const ModernPieChart: React.FC<ModernPieChartProps> = ({
     handleSetActiveIndex(index);
   };
 
-  // Adjust inner and outer radius based on container size
-  const { innerRadius, outerRadius } = getRadiusPercentage(type, isSmallScreen);
+  // تعديل نصف القطر الداخلي والخارجي بناءً على حجم الحاوية
+  const getInnerOuterRadius = () => {
+    if (type === "pie") {
+      if (isMobile) return { innerRadius: 0, outerRadius: "60%" };
+      if (isTablet) return { innerRadius: 0, outerRadius: "70%" };
+      return { innerRadius: 0, outerRadius: "80%" };
+    } else {
+      if (isMobile) return { innerRadius: "40%", outerRadius: "70%" };
+      if (isTablet) return { innerRadius: "45%", outerRadius: "75%" };
+      return { innerRadius: "50%", outerRadius: "80%" };
+    }
+  };
 
-  // If we don't have valid data, render an empty chart with a message
+  const { innerRadius, outerRadius } = getInnerOuterRadius();
+
+  // إذا لم تكن لدينا بيانات صالحة، قم بعرض مخطط فارغ مع رسالة
   if (!validData.length) {
     return (
       <div className={`w-full h-full flex items-center justify-center ${className}`} dir="rtl">
@@ -69,9 +85,16 @@ export const ModernPieChart: React.FC<ModernPieChartProps> = ({
     );
   }
 
+  // حجم خط العنوان وفقًا لحجم الشاشة
+  const getTitleSize = () => {
+    if (isMobile) return "text-xs font-medium mb-1";
+    if (isTablet) return "text-sm font-semibold mb-2";
+    return "text-base lg:text-lg font-semibold mb-3";
+  };
+
   return (
     <div className={`w-full h-full ${className}`} dir="rtl">
-      {title && <h3 className="text-sm md:text-lg font-semibold mb-2 md:mb-4 text-right">{title}</h3>}
+      {title && <h3 className={`${getTitleSize()} text-right`}>{title}</h3>}
       <ResponsiveContainer width="100%" height="100%">
         <PieChart margin={{ top: 0, right: 0, bottom: 0, left: 0 }}>
           <Pie
@@ -98,12 +121,12 @@ export const ModernPieChart: React.FC<ModernPieChartProps> = ({
             className="drop-shadow-sm"
           >
             {validData.map((entry, index) => {
-              // Get color based on colorScheme or entry.color
+              // الحصول على اللون بناءً على colorScheme أو entry.color
               let fillColor;
               if (Array.isArray(colorPalette)) {
                 fillColor = entry.color || colorPalette[index % colorPalette.length];
               } else {
-                // If it's an object with color arrays, use the first color scheme
+                // إذا كان كائنًا بمصفوفات ألوان، استخدم مخطط الألوان الأول
                 fillColor = entry.color || colors.primary[index % colors.primary.length];
               }
               
@@ -121,7 +144,7 @@ export const ModernPieChart: React.FC<ModernPieChartProps> = ({
                 value={formatter(totalValue)}
                 offset={0}
                 style={{ 
-                  fontSize: isSmallScreen ? '10px' : '14px',
+                  fontSize: isMobile ? '9px' : isTablet ? '12px' : '14px',
                   fontWeight: 'bold',
                   fill: isDarkMode ? '#ffffff' : '#333333',
                 }}
@@ -143,12 +166,12 @@ export const ModernPieChart: React.FC<ModernPieChartProps> = ({
               verticalAlign="bottom"
               align="center"
               wrapperStyle={{ 
-                paddingTop: isSmallScreen ? 5 : 10, 
-                fontSize: isSmallScreen ? 9 : 11,
-                direction: 'rtl' // Support RTL for Arabic
+                paddingTop: isMobile ? 3 : isTablet ? 5 : 10, 
+                fontSize: isMobile ? 8 : isTablet ? 9 : 11,
+                direction: 'rtl' // دعم RTL للغة العربية
               }}
               iconType="circle"
-              iconSize={isSmallScreen ? 6 : 8}
+              iconSize={isMobile ? 5 : isTablet ? 6 : 8}
             />
           )}
         </PieChart>

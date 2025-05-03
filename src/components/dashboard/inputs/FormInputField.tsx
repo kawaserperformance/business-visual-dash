@@ -2,6 +2,7 @@
 import React from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useResponsive } from "@/hooks/use-responsive";
 
 interface FormInputFieldProps {
   id: string;
@@ -26,9 +27,11 @@ export function FormInputField({
   max,
   step
 }: FormInputFieldProps) {
+  const { isMobile } = useResponsive();
+  
   return (
-    <div className="space-y-2">
-      <Label htmlFor={id}>{label}</Label>
+    <div className="space-y-1.5 md:space-y-2">
+      <Label htmlFor={id} className="text-sm md:text-base">{label}</Label>
       <Input
         id={id}
         name={name}
@@ -38,11 +41,11 @@ export function FormInputField({
         min={min}
         max={max}
         step={step}
-        className="text-left"
+        className="text-left text-sm md:text-base h-9 md:h-10"
         dir="ltr"
       />
       {helperText && (
-        <p className="text-xs text-muted-foreground">{helperText}</p>
+        <p className="text-xs md:text-sm text-muted-foreground">{helperText}</p>
       )}
     </div>
   );

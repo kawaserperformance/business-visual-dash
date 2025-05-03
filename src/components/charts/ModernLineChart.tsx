@@ -9,7 +9,7 @@ import ChartLineRenderer from "./ChartLineRenderer";
 import ChartLegendTooltip from "./ChartLegendTooltip";
 import { LineDataConfig, getDefaultProps } from "./LineConfigs";
 import { chartCurrencyFormatter } from "@/utils/formatting/formatters";
-import { useMediaQuery } from "@/hooks/use-media-query";
+import { useResponsive } from "@/hooks/use-responsive";
 
 type ModernLineChartProps = {
   data: any[];
@@ -23,11 +23,11 @@ type ModernLineChartProps = {
   colorScheme?: keyof typeof chartColors;
   referenceLine?: number;
   referenceLabel?: string;
-  secondReferenceLine?: number; // Added support for second reference line
-  secondReferenceLabel?: string; // Added label for second reference line
+  secondReferenceLine?: number;
+  secondReferenceLabel?: string;
 };
 
-// Import chartColors from ChartThemeProvider without creating circular dependency
+// استيراد chartColors من ChartThemeProvider بدون إنشاء تبعية دائرية
 import { chartColors } from "./ChartThemeProvider";
 
 export const ModernLineChart: React.FC<ModernLineChartProps> = ({
@@ -46,48 +46,45 @@ export const ModernLineChart: React.FC<ModernLineChartProps> = ({
   secondReferenceLabel,
 }) => {
   const { colors, isDarkMode } = useChartTheme();
+  const { isMobile, isTablet, isDesktop } = useResponsive();
   
-  // Use our new media query hook
-  const isMobile = useMediaQuery('(max-width: 639px)');
-  const isTablet = useMediaQuery('(min-width: 640px) and (max-width: 1023px)');
-  
-  // Determine if this is a small screen (either mobile or tablet)
+  // تحديد ما إذا كانت الشاشة صغيرة (إما هاتف أو جهاز لوحي)
   const isSmallScreen = isMobile || isTablet;
   
-  // Optimize data for small screens
+  // تحسين البيانات للشاشات الصغيرة
   const optimizedData = useMemo(() => {
     if (isMobile && data.length > 8) {
-      // For mobile screens with lots of data points, reduce by skipping elements
-      return data.filter((_, index) => index % 2 === 0);
+      // للشاشات الصغيرة ذات نقاط البيانات الكثيرة، نقلل عن طريق تخطي العناصر
+      return data.filter((_, index) => index % 3 === 0);
     }
     if (isTablet && data.length > 12) {
-      // For tablet screens, use a less aggressive reduction
-      return data.filter((_, index) => index % 1.5 === 0);
+      // للأجهزة اللوحية، نستخدم تقليلًا أقل حدة
+      return data.filter((_, index) => index % 2 === 0);
     }
     return data;
   }, [data, isMobile, isTablet]);
 
-  // Calculate margins based on screen size
+  // حساب الهوامش بناءً على حجم الشاشة
   const chartMargins = useMemo(() => {
     if (isMobile) {
-      return { top: 8, right: 8, left: 5, bottom: 16 };
+      return { top: 5, right: 5, left: 5, bottom: 16 };
     } else if (isTablet) {
-      return { top: 15, right: 15, left: 10, bottom: 25 };
+      return { top: 10, right: 10, left: 10, bottom: 25 };
     } else {
       return { top: 20, right: 30, left: 20, bottom: 40 };
     }
   }, [isMobile, isTablet]);
 
-  // RTL support using CSS instead of direct prop
+  // دعم RTL باستخدام CSS بدلاً من الخاصية المباشرة
   const rtlStyles: React.CSSProperties = {
     direction: 'rtl',
     textAlign: 'right'
   };
 
-  // Dynamic title font size
+  // حجم خط العنوان الديناميكي
   const titleClass = isMobile ? "text-xs font-semibold mb-1" : 
                     isTablet ? "text-sm font-semibold mb-2" :
-                    "text-lg font-semibold mb-4";
+                    "text-base lg:text-lg font-semibold mb-4";
 
   return (
     <div className={`w-full h-full ${className}`} style={rtlStyles}>
@@ -103,7 +100,7 @@ export const ModernLineChart: React.FC<ModernLineChartProps> = ({
             ))}
           </defs>
           
-          {/* Chart Axes */}
+          {/* محاور المخطط */}
           <ChartAxes 
             xAxisDataKey={xAxisDataKey}
             xAxisLabel={xAxisLabel}
@@ -116,13 +113,13 @@ export const ModernLineChart: React.FC<ModernLineChartProps> = ({
             secondReferenceLabel={secondReferenceLabel}
           />
           
-          {/* Legend and Tooltip */}
+          {/* وسيلة إيضاح وتلميح */}
           <ChartLegendTooltip 
             isSmallScreen={isSmallScreen}
             formatter={formatter}
           />
           
-          {/* Chart Lines */}
+          {/* خطوط المخطط */}
           <ChartLineRenderer 
             lines={lines}
             colors={colors}
