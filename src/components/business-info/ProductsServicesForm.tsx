@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { ProductsServices, ProductService } from "@/types/business-info";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -13,9 +12,10 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 interface ProductsServicesFormProps {
   data: ProductsServices;
   onUpdate: (data: Partial<ProductsServices>) => void;
+  onFieldChange?: () => void;
 }
 
-export const ProductsServicesForm: React.FC<ProductsServicesFormProps> = ({ data, onUpdate }) => {
+export const ProductsServicesForm: React.FC<ProductsServicesFormProps> = ({ data, onUpdate, onFieldChange }) => {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [currentItem, setCurrentItem] = useState<ProductService | null>(null);
   const [formData, setFormData] = useState<Omit<ProductService, "id">>({
@@ -87,6 +87,10 @@ export const ProductsServicesForm: React.FC<ProductsServicesFormProps> = ({ data
       averageProfitMargin: avgProfitMargin || 0
     });
     
+    if (onFieldChange) {
+      onFieldChange();
+    }
+    
     setIsDialogOpen(false);
   };
 
@@ -104,6 +108,10 @@ export const ProductsServicesForm: React.FC<ProductsServicesFormProps> = ({ data
       averageSellingPrice: avgSellingPrice,
       averageProfitMargin: avgProfitMargin
     });
+    
+    if (onFieldChange) {
+      onFieldChange();
+    }
   };
 
   const calculateProfitMargin = () => {

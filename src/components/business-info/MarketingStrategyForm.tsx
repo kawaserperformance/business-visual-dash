@@ -22,6 +22,15 @@ export const MarketingStrategyForm: React.FC<MarketingStrategyFormProps> = ({ da
     description: ""
   });
 
+  // Update function to handle the onFieldChange callback
+  const handleUpdate = (updateData: Partial<MarketingStrategy>) => {
+    onUpdate(updateData);
+    
+    if (onFieldChange) {
+      onFieldChange();
+    }
+  };
+
   // تأكد من وجود مصفوفة channels قبل استخدامها
   const calculateTotalChannelBudget = () => {
     return Array.isArray(data.channels) 
@@ -67,13 +76,9 @@ export const MarketingStrategyForm: React.FC<MarketingStrategyFormProps> = ({ da
       });
     }
     
-    onUpdate({
+    handleUpdate({
       channels: newChannels
     });
-
-    if (onFieldChange) {
-      onFieldChange();
-    }
     
     setIsDialogOpen(false);
   };
@@ -83,13 +88,9 @@ export const MarketingStrategyForm: React.FC<MarketingStrategyFormProps> = ({ da
     if (!Array.isArray(data.channels)) return;
     
     const newChannels = data.channels.filter(c => c.id !== id);
-    onUpdate({
+    handleUpdate({
       channels: newChannels
     });
-
-    if (onFieldChange) {
-      onFieldChange();
-    }
   };
 
   // حساب الإجماليات مع التحقق من السلامة
@@ -103,7 +104,12 @@ export const MarketingStrategyForm: React.FC<MarketingStrategyFormProps> = ({ da
           <CardTitle>استراتيجية التسويق</CardTitle>
         </CardHeader>
         <CardContent className="space-y-6">
-          <MarketingBudgetInputs data={data} onUpdate={onUpdate} />
+          <MarketingBudgetInputs 
+            data={data} 
+            onUpdate={(updatedData) => {
+              handleUpdate(updatedData);
+            }} 
+          />
           
           <Separator className="my-4" />
           

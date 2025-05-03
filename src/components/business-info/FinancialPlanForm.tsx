@@ -8,12 +8,17 @@ import { Label } from "@/components/ui/label";
 interface FinancialPlanFormProps {
   data: FinancialPlan;
   onUpdate: (data: Partial<FinancialPlan>) => void;
+  onFieldChange?: () => void;
 }
 
-export const FinancialPlanForm: React.FC<FinancialPlanFormProps> = ({ data, onUpdate }) => {
+export const FinancialPlanForm: React.FC<FinancialPlanFormProps> = ({ data, onUpdate, onFieldChange }) => {
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     onUpdate({ [name]: Number(value) });
+    
+    if (onFieldChange) {
+      onFieldChange();
+    }
   };
 
   return (

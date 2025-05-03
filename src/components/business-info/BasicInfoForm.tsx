@@ -10,9 +10,10 @@ import { Separator } from "@/components/ui/separator";
 interface BasicInfoFormProps {
   data: BasicInfo;
   onUpdate: (data: Partial<BasicInfo>) => void;
+  onFieldChange?: () => void;
 }
 
-export const BasicInfoForm: React.FC<BasicInfoFormProps> = ({ data, onUpdate }) => {
+export const BasicInfoForm: React.FC<BasicInfoFormProps> = ({ data, onUpdate, onFieldChange }) => {
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     
@@ -26,6 +27,10 @@ export const BasicInfoForm: React.FC<BasicInfoFormProps> = ({ data, onUpdate }) 
       });
     } else {
       onUpdate({ [name]: value });
+    }
+    
+    if (onFieldChange) {
+      onFieldChange();
     }
   };
 

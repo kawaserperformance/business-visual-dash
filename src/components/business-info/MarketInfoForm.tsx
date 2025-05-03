@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { MarketInfo, Competitor } from "@/types/business-info";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -13,9 +12,10 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 interface MarketInfoFormProps {
   data: MarketInfo;
   onUpdate: (data: Partial<MarketInfo>) => void;
+  onFieldChange?: () => void;
 }
 
-export const MarketInfoForm: React.FC<MarketInfoFormProps> = ({ data, onUpdate }) => {
+export const MarketInfoForm: React.FC<MarketInfoFormProps> = ({ data, onUpdate, onFieldChange }) => {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [currentCompetitor, setCurrentCompetitor] = useState<Competitor | null>(null);
   const [formData, setFormData] = useState<Omit<Competitor, "id">>({
@@ -34,6 +34,10 @@ export const MarketInfoForm: React.FC<MarketInfoFormProps> = ({ data, onUpdate }
       onUpdate({ [name]: Number(value) });
     } else {
       onUpdate({ [name]: value });
+    }
+    
+    if (onFieldChange) {
+      onFieldChange();
     }
   };
 
@@ -88,6 +92,10 @@ export const MarketInfoForm: React.FC<MarketInfoFormProps> = ({ data, onUpdate }
       competitors: newCompetitors
     });
     
+    if (onFieldChange) {
+      onFieldChange();
+    }
+    
     setIsDialogOpen(false);
   };
 
@@ -96,6 +104,10 @@ export const MarketInfoForm: React.FC<MarketInfoFormProps> = ({ data, onUpdate }
     onUpdate({
       competitors: newCompetitors
     });
+    
+    if (onFieldChange) {
+      onFieldChange();
+    }
   };
 
   return (
