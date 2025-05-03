@@ -3,15 +3,11 @@ import { supabase } from "@/integrations/supabase/client";
 import { BusinessInformation } from "@/types/business-info";
 import { toast } from "sonner";
 
-// التحقق من وجود جدول business_info
+// التحقق من وجود جدول business_info باستخدام الدالة الجديدة
 export async function checkTableExists() {
   try {
     const { data, error } = await supabase
-      .from('information_schema.tables')
-      .select('table_name')
-      .eq('table_schema', 'public')
-      .eq('table_name', 'business_info')
-      .single();
+      .rpc('check_table_exists', { p_table_name: 'business_info' });
       
     return !error && data;
   } catch (error) {
@@ -25,60 +21,84 @@ export async function getBusinessInfo(userId: string) {
   try {
     // التحقق من وجود الجدول قبل الاستعلام
     const tableExists = await checkTableExists();
-    if (!tableExists) {
-      console.info("Table 'business_info' does not exist yet");
-      return null;
-    }
-
-    const { data, error } = await supabase
-      .from('business_info')
+    
+    // محاولة الحصول على البيانات من جدول user_data أولاً
+    const { data: userData, error: userDataError } = await supabase
+      .from('user_data')
       .select('data')
       .eq('user_id', userId)
+      .eq('key', 'business_info')
       .maybeSingle();
+    
+    if (userData) {
+      console.info("Business info found in user_data table");
+      return userData.data as BusinessInformation;
+    }
+    
+    // إذا لم يكن هناك بيانات في user_data، تحقق من جدول business_info إذا كان موجوداً
+    if (tableExists) {
+      const { data, error } = await supabase
+        .from('business_info')
+        .select('data')
+        .eq('user_id', userId)
+        .maybeSingle();
 
-    if (error) {
-      console.error("Error fetching business info from Supabase:", error);
-      return null;
+      if (error) {
+        console.error("Error fetching business info from Supabase:", error);
+        return null;
+      }
+
+      if (!data) {
+        console.info("No business info found for user:", userId);
+        return null;
+      }
+
+      // ترحيل البيانات من business_info إلى user_data للمستقبل
+      await migrateBusinessInfoToUserData(userId);
+
+      return data.data as BusinessInformation;
     }
 
-    if (!data) {
-      console.info("No business info found for user:", userId);
-      return null;
-    }
-
-    return data.data as BusinessInformation;
+    console.info("Business info table does not exist yet");
+    return null;
   } catch (error) {
     console.error("Error fetching business info from Supabase:", error);
     return null;
   }
 }
 
+// ترحيل البيانات من business_info إلى user_data
+async function migrateBusinessInfoToUserData(userId: string) {
+  try {
+    const { data, error } = await supabase
+      .rpc('migrate_business_info_to_user_data', { p_user_id: userId });
+      
+    if (data) {
+      console.log("Successfully migrated business info to user_data");
+    }
+    return !error && data;
+  } catch (error) {
+    console.error("Error migrating business info data:", error);
+    return false;
+  }
+}
+
 // حفظ بيانات النشاط التجاري في Supabase
 export async function saveBusinessInfo(userId: string, businessInfo: BusinessInformation) {
   try {
-    // التحقق من وجود الجدول قبل الاستعلام
-    const tableExists = await checkTableExists();
-    if (!tableExists) {
-      console.info("Table 'business_info' does not exist yet, will use local storage only");
-      
-      // تخزين البيانات محلياً في حال عدم وجود الجدول
-      localStorage.setItem(`business_info_${userId}`, JSON.stringify(businessInfo));
-      
-      return true;
-    }
-    
+    // استخدم جدول user_data مباشرة
     const { error } = await supabase
-      .from('business_info')
+      .from('user_data')
       .upsert({
         user_id: userId,
+        key: 'business_info',
         data: businessInfo,
-        updated_at: new Date().toISOString()
       }, {
-        onConflict: 'user_id'
+        onConflict: 'user_id,key'
       });
 
     if (error) {
-      console.error("Error saving business info to Supabase:", error);
+      console.error("Error saving business info to user_data:", error);
       // تخزين البيانات محلياً في حال فشل الحفظ على السيرفر
       localStorage.setItem(`business_info_${userId}`, JSON.stringify(businessInfo));
       throw error;

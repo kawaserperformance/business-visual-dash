@@ -3,12 +3,13 @@ import React, { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useBusinessContext } from "@/contexts/BusinessContext";
-import { CheckCircle2, CloudOff, RefreshCw, Info, AlertCircle } from "lucide-react";
+import { CheckCircle2, CloudOff, RefreshCw, Info, AlertCircle, Clock } from "lucide-react";
 
 export function SyncStatusIndicator() {
   const { lastSyncedAt, isOnline, hasPendingChanges, triggerSync } = useBusinessContext();
   const [timeAgo, setTimeAgo] = useState<string>("");
-  const [syncStatus, setSyncStatus] = useState<"synced" | "pending" | "offline" | "stale">("synced");
+  const [syncStatus, setSyncStatus] = useState<"synced" | "pending" | "offline" | "stale" | "syncing">("synced");
+  const [isSyncing, setIsSyncing] = useState(false);
   
   // Format the last synced time
   useEffect(() => {
@@ -49,9 +50,31 @@ export function SyncStatusIndicator() {
     
     return () => clearInterval(interval);
   }, [lastSyncedAt, hasPendingChanges, isOnline]);
+
+  const handleSync = async () => {
+    if (isSyncing) return;
+    
+    setIsSyncing(true);
+    setSyncStatus("syncing");
+    
+    try {
+      await triggerSync();
+    } finally {
+      setIsSyncing(false);
+    }
+  };
   
   // Handle status display
   const getStatusIndicator = () => {
+    if (syncStatus === "syncing" || isSyncing) {
+      return {
+        icon: <RefreshCw className="h-4 w-4 ml-1 animate-spin" />,
+        label: "جاري المزامنة",
+        description: "جاري مزامنة البيانات...",
+        variant: "secondary" as const
+      };
+    }
+    
     if (!isOnline) {
       return {
         icon: <CloudOff className="h-4 w-4 ml-1" />,
@@ -63,7 +86,7 @@ export function SyncStatusIndicator() {
     
     if (hasPendingChanges) {
       return {
-        icon: <RefreshCw className="h-4 w-4 ml-1 animate-pulse" />,
+        icon: <Clock className="h-4 w-4 ml-1 animate-pulse" />,
         label: "غير متزامن",
         description: "لديك تغييرات غير متزامنة. انقر لمزامنة البيانات.",
         variant: "outline" as const
@@ -75,7 +98,7 @@ export function SyncStatusIndicator() {
         icon: <AlertCircle className="h-4 w-4 ml-1" />,
         label: "البيانات قديمة",
         description: `آخر تحديث: ${timeAgo}. انقر للتحديث.`,
-        variant: "secondary" as const // Changed from "warning" to "secondary" to match allowed variants
+        variant: "secondary" as const
       };
     }
     
@@ -95,8 +118,8 @@ export function SyncStatusIndicator() {
         <TooltipTrigger asChild>
           <Badge 
             variant={status.variant} 
-            className="cursor-pointer flex items-center gap-1 px-2 py-1"
-            onClick={hasPendingChanges || syncStatus === "stale" ? triggerSync : undefined}
+            className={`cursor-pointer flex items-center gap-1 px-2 py-1 ${isSyncing ? 'opacity-80' : ''}`}
+            onClick={hasPendingChanges || syncStatus === "stale" || !isOnline ? handleSync : undefined}
           >
             {status.icon}
             {status.label}
@@ -108,6 +131,11 @@ export function SyncStatusIndicator() {
           {lastSyncedAt && (
             <p className="text-xs text-muted-foreground mt-1">
               آخر مزامنة: {lastSyncedAt.toLocaleString('ar-SA')}
+            </p>
+          )}
+          {!isOnline && hasPendingChanges && (
+            <p className="text-xs text-amber-500 mt-1">
+              سيتم مزامنة التغييرات عند استعادة الاتصال
             </p>
           )}
         </TooltipContent>

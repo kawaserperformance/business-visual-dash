@@ -7,7 +7,9 @@ import {
 } from './dataSyncTypes';
 import { 
   getPendingChangesState, 
-  getLastSyncTime
+  getLastSyncTime,
+  storePendingChangesState,
+  storeLastSyncTime
 } from './dataSyncUtils';
 import { 
   syncDataToSupabase, 
@@ -41,19 +43,24 @@ export const DataSyncProvider = ({ children }: DataSyncProviderProps) => {
   
   // تعيين معالج تغيير حالة الاتصال
   const handleOnlineStatusChange = (online: boolean) => {
-    // الاستجابة لتغييرات حالة الاتصال تتم في useConnectionMonitor
+    if (online && hasPendingChanges) {
+      triggerSync();
+    }
   };
   
   // معالج المزامنة
   const triggerSync = async (): Promise<void> => {
-    if (isSyncing) return;
+    if (isSyncing || !user) return;
+    
     setIsSyncing(true);
     
     try {
-      const success = await syncAllPendingChanges(user?.id, isOnline);
+      const success = await syncAllPendingChanges(user.id, isOnline);
       if (success) {
         setHasPendingChanges(false);
-        setLastSyncedAt(new Date());
+        const now = new Date();
+        setLastSyncedAt(now);
+        storeLastSyncTime(now);
       }
     } finally {
       setIsSyncing(false);
@@ -68,13 +75,13 @@ export const DataSyncProvider = ({ children }: DataSyncProviderProps) => {
     if (!user) return;
     
     const interval = setInterval(() => {
-      if (isOnline && hasPendingChanges) {
+      if (isOnline && hasPendingChanges && !isSyncing) {
         triggerSync();
       }
     }, DEFAULT_SYNC_INTERVAL);
     
     return () => clearInterval(interval);
-  }, [user, isOnline, hasPendingChanges]);
+  }, [user, isOnline, hasPendingChanges, isSyncing]);
   
   // وظيفة حفظ البيانات
   const syncData = async <T,>(key: string, data: T): Promise<boolean> => {
@@ -82,6 +89,7 @@ export const DataSyncProvider = ({ children }: DataSyncProviderProps) => {
     
     if (!isOnline) {
       setHasPendingChanges(true);
+      storePendingChangesState(true);
     }
     
     return result;

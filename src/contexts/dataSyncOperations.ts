@@ -1,5 +1,5 @@
 
-import { supabase, isOffline } from "@/integrations/supabase/client";
+import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { storePendingChangesState, storeLastSyncTime, getLocalStorageKey } from "./dataSyncUtils";
 
@@ -22,14 +22,13 @@ export async function syncDataToSupabase<T>(
       return true;
     }
     
-    // محاولة الحفظ في Supabase
+    // محاولة الحفظ في Supabase user_data
     const { error } = await supabase
       .from('user_data')
       .upsert({
         user_id: userId,
         key,
         data,
-        updated_at: new Date().toISOString()
       }, {
         onConflict: 'user_id,key'
       });
@@ -72,13 +71,13 @@ export async function getDataFromStorage<T>(
       return defaultValue;
     }
     
-    // محاولة الجلب من Supabase
+    // محاولة الجلب من user_data
     const { data, error } = await supabase
       .from('user_data')
       .select('data')
       .eq('user_id', userId)
       .eq('key', key)
-      .single();
+      .maybeSingle();
       
     if (error) {
       console.error('خطأ في جلب البيانات من Supabase:', error);
@@ -110,29 +109,67 @@ export async function syncAllPendingChanges(
   try {
     // الحصول على جميع المفاتيح من localStorage التي تبدأ بـ 'data_'
     const keys = Object.keys(localStorage).filter(key => key.startsWith('data_'));
+    let allSuccess = true;
+    let syncCount = 0;
     
+    // أيضًا تحقق من وجود البيانات القديمة في business_info_userId
+    const businessInfoKey = `business_info_${userId}`;
+    const businessInfoData = localStorage.getItem(businessInfoKey);
+    if (businessInfoData) {
+      try {
+        const parsedData = JSON.parse(businessInfoData);
+        
+        // الحفظ في user_data
+        const { error } = await supabase
+          .from('user_data')
+          .upsert({
+            user_id: userId,
+            key: 'business_info',
+            data: parsedData
+          }, {
+            onConflict: 'user_id,key'
+          });
+          
+        if (!error) {
+          syncCount++;
+        } else {
+          console.error(`خطأ في مزامنة ${businessInfoKey} إلى Supabase:`, error);
+          allSuccess = false;
+        }
+      } catch (parseError) {
+        console.error(`خطأ في تحليل ${businessInfoKey}:`, parseError);
+      }
+    }
+    
+    // مزامنة البيانات القياسية من التنسيق الجديد
     for (const fullKey of keys) {
       const key = fullKey.replace('data_', '');
       const data = localStorage.getItem(fullKey);
       
       if (data) {
-        const parsedData = JSON.parse(data);
-        
-        // الحفظ في Supabase
-        const { error } = await supabase
-          .from('user_data')
-          .upsert({
-            user_id: userId,
-            key,
-            data: parsedData,
-            updated_at: new Date().toISOString()
-          }, {
-            onConflict: 'user_id,key'
-          });
+        try {
+          const parsedData = JSON.parse(data);
           
-        if (error) {
-          console.error(`خطأ في مزامنة ${key} إلى Supabase:`, error);
-          throw error;
+          // الحفظ في Supabase
+          const { error } = await supabase
+            .from('user_data')
+            .upsert({
+              user_id: userId,
+              key,
+              data: parsedData
+            }, {
+              onConflict: 'user_id,key'
+            });
+            
+          if (error) {
+            console.error(`خطأ في مزامنة ${key} إلى Supabase:`, error);
+            allSuccess = false;
+          } else {
+            syncCount++;
+          }
+        } catch (parseError) {
+          console.error(`خطأ في تحليل ${fullKey}:`, parseError);
+          allSuccess = false;
         }
       }
     }
@@ -140,10 +177,20 @@ export async function syncAllPendingChanges(
     // تحديث حالة المزامنة
     const now = new Date();
     storeLastSyncTime(now);
-    storePendingChangesState(false);
     
-    toast.success('تمت مزامنة جميع البيانات بنجاح');
-    return true;
+    if (allSuccess) {
+      storePendingChangesState(false);
+      
+      if (syncCount > 0) {
+        toast.success(`تمت مزامنة البيانات بنجاح (${syncCount} عنصر)`);
+      } else {
+        toast.success('جميع البيانات متزامنة');
+      }
+    } else {
+      toast.warning('تمت مزامنة بعض البيانات، ولكن واجهتنا مشاكل مع البعض الآخر');
+    }
+    
+    return allSuccess;
   } catch (error) {
     console.error('خطأ في مزامنة التغييرات المعلقة:', error);
     toast.error('فشلت عملية المزامنة، سيتم المحاولة لاحقاً');

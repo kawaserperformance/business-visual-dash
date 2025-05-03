@@ -74,9 +74,17 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      check_table_exists: {
+        Args: { p_table_name: string }
+        Returns: boolean
+      }
       get_business_info: {
         Args: { p_user_id: string }
         Returns: Json
+      }
+      migrate_business_info_to_user_data: {
+        Args: { p_user_id: string }
+        Returns: boolean
       }
       sync_business_info: {
         Args: { p_user_id: string; p_local_data: Json; p_last_synced: string }
