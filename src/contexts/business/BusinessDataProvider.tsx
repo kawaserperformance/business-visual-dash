@@ -71,7 +71,9 @@ export const BusinessDataProvider = ({ children }: { children: ReactNode }) => {
     setBusinessInfo(defaultInfo);
     setState(prev => ({ ...prev, isLoading: false }));
     
-    notification.success(); // Call with no arguments
+    notification.success("تم تهيئة البيانات الافتراضية", {
+      description: "لم نتمكن من العثور على بيانات محفوظة، تم تهيئة بيانات افتراضية"
+    });
     
     return defaultInfo;
   }, [setBusinessInfo]);
@@ -92,7 +94,9 @@ export const BusinessDataProvider = ({ children }: { children: ReactNode }) => {
       }
       
       if (!user) {
-        notification.warning(); // Call with no arguments
+        notification.warning("لم يتم تسجيل الدخول", {
+          description: "تم حفظ البيانات محلياً فقط، قم بتسجيل الدخول لحفظها على السيرفر"
+        });
         setState(prev => ({ ...prev, isLoading: false }));
         return true;
       }
@@ -144,4 +148,3 @@ export const useBusinessData = () => {
   
   return context;
 };
-

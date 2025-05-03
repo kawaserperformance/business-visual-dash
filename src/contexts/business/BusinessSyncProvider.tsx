@@ -113,15 +113,21 @@ export const BusinessSyncProvider = ({ children }: { children: ReactNode }) => {
           hasPendingChanges: false
         }));
         
-        notification.success(); // Call with no arguments
+        notification.success("تم تحميل البيانات", {
+          description: "تم تحميل بيانات النشاط التجاري بنجاح"
+        });
       } else if (!businessInfo) {
         // Initialize default data if no data found
         initializeDefaultBusinessInfo();
-        notification.info(); // Call with no arguments
+        notification.info("تم تهيئة البيانات الافتراضية", {
+          description: "لم نتمكن من العثور على بيانات محفوظة"
+        });
       }
     } catch (error) {
       console.error("Error loading business data:", error);
-      notification.error(); // Call with no arguments
+      notification.error("خطأ في تحميل البيانات", {
+        description: "لم نتمكن من تحميل البيانات المحفوظة."
+      });
       
       // Initialize default data on error
       if (!businessInfo) {
@@ -227,4 +233,3 @@ export const useBusinessSync = () => {
   
   return context;
 };
-

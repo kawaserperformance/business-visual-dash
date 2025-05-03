@@ -25,7 +25,7 @@ export const useBusinessAutoSave = ({
   businessParams,
   saveAllData
 }: UseBusinessAutoSaveProps) => {
-  const { debouncedNotify } = useDebouncedNotification();
+  const { debouncedNotify } = useDebouncedNotification(2000);
   const autoSaveTimerRef = useRef<NodeJS.Timeout | null>(null);
   const lastParamsRef = useRef<string>(JSON.stringify(businessParams));
   
@@ -64,17 +64,25 @@ export const useBusinessAutoSave = ({
         autoSaveTimerRef.current = setTimeout(async () => {
           try {
             // Show a loading notification
-            notification.notify(); // Call with no arguments
+            notification.notify('info', "جارٍ الحفظ التلقائي...", {
+              id: NotificationIds.AUTO_SAVE,
+              duration: 3000,
+            });
             
             await saveAllData();
             
             // Show success notification after successful save
-            debouncedNotify(); // Call with no arguments
+            debouncedNotify('success', "تم الحفظ تلقائيًا", NotificationIds.AUTO_SAVE, {
+              description: "تم حفظ التغييرات بنجاح"
+            });
           } catch (error) {
             console.error("Auto-save failed:", error);
             
             // Show error notification
-            notification.error(); // Call with no arguments
+            notification.error("فشل الحفظ التلقائي", {
+              id: NotificationIds.AUTO_SAVE,
+              description: "حدث خطأ أثناء محاولة الحفظ التلقائي"
+            });
           }
         }, 5000); // 5 second delay before auto-saving
       }
@@ -84,4 +92,3 @@ export const useBusinessAutoSave = ({
     return cleanup;
   }, [debouncedParams, user?.id, businessInfo, isLoading, authLoading, lastSavedAt]);
 };
-

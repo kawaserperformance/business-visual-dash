@@ -1,3 +1,4 @@
+
 import React, { useEffect, useCallback } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { useBusinessInfoPage } from "@/hooks/useBusinessInfoPage";
@@ -51,7 +52,11 @@ const BusinessInfo = () => {
       // التحقق من عدم عرض الرسالة سابقاً
       const welcomeShown = localStorage.getItem('welcome_message_shown');
       if (!welcomeShown) {
-        notification.notify(); // Call with no arguments
+        notification.notify('info', "مرحباً بك في صفحة إدارة بيانات النشاط التجاري", {
+          id: NotificationIds.DATA_LOADED,
+          description: "يمكنك تعديل معلومات النشاط والتنقل بين الأقسام المختلفة",
+          duration: 5000,
+        });
         localStorage.setItem('welcome_message_shown', 'true');
       }
     }
