@@ -38,15 +38,19 @@ export const useAdBudgetAllocation = () => {
     funnelDistribution
   });
 
-  // Load current plan if exists
+  // تحسين استخدام useEffect لتحميل الخطة الحالية مع مصفوفة التبعيات المناسبة
   useEffect(() => {
-    const currentPlanResponse = getCurrentPlan();
-    if (currentPlanResponse.success && currentPlanResponse.data) {
-      setTotalBudget(currentPlanResponse.data.totalBudget);
-      setSimulatedBudget(currentPlanResponse.data.totalBudget);
-      setPlanName(currentPlanResponse.data.name);
-    }
-  }, []);
+    const loadCurrentPlan = () => {
+      const currentPlanResponse = getCurrentPlan();
+      if (currentPlanResponse.success && currentPlanResponse.data) {
+        setTotalBudget(currentPlanResponse.data.totalBudget);
+        setSimulatedBudget(currentPlanResponse.data.totalBudget);
+        setPlanName(currentPlanResponse.data.name);
+      }
+    };
+    
+    loadCurrentPlan();
+  }, []); // تشغيل مرة واحدة فقط عند التحميل
 
   return {
     totalBudget,

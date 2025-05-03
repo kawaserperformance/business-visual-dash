@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { useAdBudgetAllocation } from "@/features/advertising/hooks/useAdBudgetAllocation";
 import { BudgetForm } from "@/features/advertising/components/BudgetForm";
 import { AdBudgetTabs } from "@/features/advertising/components/AdBudgetTabs";
@@ -117,6 +117,14 @@ export default function AdBudgetAllocation() {
 
   const [platforms, setPlatforms] = useState<Platform[]>(defaultPlatforms);
   
+  // استخدام مصفوفة تبعيات أكثر فعالية وتجنب إعادة الحساب المستمر
+  const platformDependencies = useMemo(() => {
+    return platforms
+      .filter(p => p.isSelected)
+      .map(p => `${p.id}-${p.percentage}`)
+      .join(',');
+  }, [platforms]);
+  
   // حساب ميزانية كل منصة بناءً على النسبة المئوية
   useEffect(() => {
     const updatedPlatforms = platforms.map(platform => {
@@ -142,7 +150,7 @@ export default function AdBudgetAllocation() {
     });
     
     setPlatforms(updatedPlatforms);
-  }, [totalBudget, platforms.map(p => `${p.id}-${p.isSelected}-${p.percentage}`).join(',')]);
+  }, [totalBudget, platformDependencies]);
   
   // وظيفة لاختيار المنصات
   const handlePlatformSelection = (platformId: string) => {

@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from "react";
+
+import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { 
   generateMarketingCostData, 
   calculateBusinessMetrics, 
@@ -6,8 +7,7 @@ import {
   CalculationResults
 } from "@/utils/calculationUtils";
 import { useBusinessContext } from "@/contexts/BusinessContext";
-import { notification, NotificationIds } from "@/utils/notification";
-import { formatCurrency } from "@/utils/formatting/formatters";
+import { notification } from "@/utils/notification";
 import { useDebouncedNotification } from "@/hooks/useDebouncedNotification";
 
 export function useMarketingData() {
@@ -22,69 +22,94 @@ export function useMarketingData() {
   
   const { debouncedNotify } = useDebouncedNotification(1000);
   
-  // Use funnelDistribution from businessParams but keep it in local state for UI updates
-  const [funnelDistribution, setFunnelDistribution] = useState<FunnelDistribution>({
+  // استخدام useMemo لتجنب إعادة إنشاء الكائن في كل تحديث
+  const initialFunnelDistribution = useMemo(() => ({
     tofu: businessParams.funnelDistribution.tofu,
     mofu: businessParams.funnelDistribution.mofu,
     bofu: businessParams.funnelDistribution.bofu
-  });
+  }), []);
   
-  // Sync local state with businessParams whenever they change
+  // استخدام funnelDistribution من businessParams لكن الاحتفاظ بها في state محلي لتحديثات واجهة المستخدم
+  const [funnelDistribution, setFunnelDistribution] = useState<FunnelDistribution>(initialFunnelDistribution);
+  
+  // مزامنة الحالة المحلية مع businessParams عندما تتغير
   useEffect(() => {
-    setFunnelDistribution(businessParams.funnelDistribution);
-  }, [businessParams.funnelDistribution]);
-
-  // Update funnel distribution in business params and marketingStrategy when it changes locally
-  useEffect(() => {
-    // Only update if the values are different to avoid unnecessary updates
-    if (
+    const hasChanges = 
       funnelDistribution.tofu !== businessParams.funnelDistribution.tofu ||
       funnelDistribution.mofu !== businessParams.funnelDistribution.mofu ||
-      funnelDistribution.bofu !== businessParams.funnelDistribution.bofu
-    ) {
+      funnelDistribution.bofu !== businessParams.funnelDistribution.bofu;
+      
+    if (hasChanges) {
+      setFunnelDistribution(businessParams.funnelDistribution);
+    }
+  }, [
+    businessParams.funnelDistribution.tofu,
+    businessParams.funnelDistribution.mofu,
+    businessParams.funnelDistribution.bofu
+  ]);
+
+  // تحديث funnel distribution في business params وmarketingStrategy عندما تتغير محليًا
+  useEffect(() => {
+    // فقط تحديث إذا كانت القيم مختلفة لتجنب التحديثات غير الضرورية
+    const hasChanges = 
+      funnelDistribution.tofu !== businessParams.funnelDistribution.tofu ||
+      funnelDistribution.mofu !== businessParams.funnelDistribution.mofu ||
+      funnelDistribution.bofu !== businessParams.funnelDistribution.bofu;
+    
+    if (hasChanges) {
       updateBusinessParams({
         funnelDistribution: funnelDistribution
       });
       
-      // Also update marketingStrategy in businessInfo if available
+      // أيضًا تحديث marketingStrategy في businessInfo إذا كان متاحًا
       if (businessInfo?.marketingStrategy) {
         const updatedMarketingStrategy = {
           ...businessInfo.marketingStrategy,
-          // Store the funnel distribution in marketingStrategy too for consistency
+          // تخزين funnel distribution في marketingStrategy أيضًا للاتساق
           funnelDistribution: funnelDistribution
         };
         updateBusinessInfo('marketingStrategy', updatedMarketingStrategy);
       }
     }
-  }, [funnelDistribution, updateBusinessParams, businessInfo, updateBusinessInfo]);
+  }, [
+    funnelDistribution.tofu,
+    funnelDistribution.mofu,
+    funnelDistribution.bofu,
+    updateBusinessParams,
+    businessInfo,
+    updateBusinessInfo,
+    businessParams.funnelDistribution.tofu,
+    businessParams.funnelDistribution.mofu,
+    businessParams.funnelDistribution.bofu
+  ]);
 
-  const handleFunnelDistributionChange = (stage: "tofu" | "mofu" | "bofu", value: number) => {
+  const handleFunnelDistributionChange = useCallback((stage: "tofu" | "mofu" | "bofu", value: number) => {
     setFunnelDistribution(prev => {
-      // Calculate how much we're changing this stage by
+      // حساب كم نحن نغير هذه المرحلة
       const change = value - prev[stage];
       
-      // If the change is 0, don't do anything
+      // إذا كان التغيير 0، لا تفعل أي شيء
       if (change === 0) return prev;
       
-      // Get the other two stages
+      // الحصول على المراحل الأخرى
       const otherStages = ["tofu", "mofu", "bofu"].filter(s => s !== stage) as Array<"tofu" | "mofu" | "bofu">;
       
-      // Calculate the total of the other two stages
+      // حساب إجمالي المراحل الأخرى
       const otherTotal = otherStages.reduce((total, s) => total + prev[s], 0);
       
       if (otherTotal === 0) {
-        // If other stages are 0, set this stage to value and leave others at 0
+        // إذا كانت المراحل الأخرى 0، قم بتعيين هذه المرحلة إلى القيمة واترك الأخرى عند 0
         return { ...prev, [stage]: value };
       }
       
-      // Calculate new values for other stages
+      // حساب قيم جديدة للمراحل الأخرى
       const newOtherValues = otherStages.map(s => {
         const proportion = prev[s] / otherTotal;
-        // Decrease by proportion of change
+        // تقليل بنسبة التغيير
         return Math.max(0, Math.round(prev[s] - (change * proportion)));
       });
       
-      // Create new distribution
+      // إنشاء توزيع جديد
       return {
         ...prev,
         [stage]: value,
@@ -92,12 +117,12 @@ export function useMarketingData() {
         [otherStages[1]]: newOtherValues[1]
       };
     });
-  };
+  }, []);
 
-  // Save changes to Supabase/localStorage
-  const handleSaveChanges = async () => {
+  // حفظ التغييرات إلى Supabase/localStorage
+  const handleSaveChanges = useCallback(async () => {
     try {
-      // Show saving notification
+      // إظهار إشعار الحفظ
       notification.notify('info', "جارٍ حفظ استراتيجية التسويق...", {
         id: "marketing-strategy-save",
         duration: 2000
@@ -114,17 +139,22 @@ export function useMarketingData() {
         description: error instanceof Error ? error.message : "حدث خطأ غير متوقع"
       });
     }
-  };
+  }, [saveAllData, debouncedNotify]);
 
-  const validationError = funnelDistribution.tofu + funnelDistribution.mofu + funnelDistribution.bofu !== 100
-    ? "مجموع نسب توزيع القمع التسويقي يجب أن تكون 100%"
-    : null;
+  const validationError = useMemo(() => {
+    return funnelDistribution.tofu + funnelDistribution.mofu + funnelDistribution.bofu !== 100
+      ? "مجموع نسب توزيع القمع التسويقي يجب أن تكون 100%"
+      : null;
+  }, [funnelDistribution.tofu, funnelDistribution.mofu, funnelDistribution.bofu]);
 
-  // Generate marketing cost data using the actual business parameters and calculation results
-  const marketingCostData = generateMarketingCostData(businessParams, calculationResults);
+  // توليد بيانات تكلفة التسويق باستخدام معلمات العمل الفعلية ونتائج الحساب
+  const marketingCostData = useMemo(() => 
+    generateMarketingCostData(businessParams, calculationResults),
+    [businessParams, calculationResults]
+  );
 
-  // Prepare data for the funnel chart
-  const funnelChartData = [
+  // إعداد البيانات لرسم القمع
+  const funnelChartData = useMemo(() => [
     { 
       name: "الوعي (TOFU)",
       value: calculationResults.funnelBudget?.tofu || 0
@@ -137,7 +167,8 @@ export function useMarketingData() {
       name: "التحويل (BOFU)",
       value: calculationResults.funnelBudget?.bofu || 0
     }
-  ].filter(item => item.value > 0); // Only include items with positive values
+  ].filter(item => item.value > 0), // فقط تضمين العناصر ذات القيم الإيجابية
+  [calculationResults.funnelBudget]);
 
   return {
     funnelDistribution,

@@ -1,5 +1,5 @@
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { toast } from "@/components/ui/sonner";
 
 export interface FunnelDistribution {
@@ -19,7 +19,7 @@ export const useFunnelDistribution = (initialDistribution = { tofu: 40, mofu: 40
   const [funnelDistribution, setFunnelDistribution] = useState<FunnelDistribution>(initialDistribution);
   const [validationError, setValidationError] = useState<string | null>(null);
 
-  // Validate funnel distribution total
+  // استخدام useEffect مع مصفوفة التبعيات المناسبة
   useEffect(() => {
     const total = funnelDistribution.tofu + funnelDistribution.mofu + funnelDistribution.bofu;
     
@@ -28,36 +28,36 @@ export const useFunnelDistribution = (initialDistribution = { tofu: 40, mofu: 40
     } else {
       setValidationError(null);
     }
-  }, [funnelDistribution]);
+  }, [funnelDistribution.tofu, funnelDistribution.mofu, funnelDistribution.bofu]);
 
-  // Handle funnel stage percentage change
-  const handleFunnelDistributionChange = (stage: "tofu" | "mofu" | "bofu", value: number) => {
+  // استخدام useCallback لتحسين الأداء ومنع التحديثات غير الضرورية
+  const handleFunnelDistributionChange = useCallback((stage: "tofu" | "mofu" | "bofu", value: number) => {
     setFunnelDistribution(prev => {
-      // Calculate how much we're changing this stage by
+      // حساب مقدار التغيير في هذه المرحلة
       const change = value - prev[stage];
       
-      // If the change is 0, don't do anything
+      // إذا كان التغيير 0، لا تفعل أي شيء
       if (change === 0) return prev;
       
-      // Get the other two stages
+      // الحصول على المراحل الأخرى
       const otherStages = ["tofu", "mofu", "bofu"].filter(s => s !== stage) as Array<"tofu" | "mofu" | "bofu">;
       
-      // Calculate the total of the other two stages
+      // حساب إجمالي المراحل الأخرى
       const otherTotal = otherStages.reduce((total, s) => total + prev[s], 0);
       
       if (otherTotal === 0) {
-        // If other stages are 0, set this stage to value and leave others at 0
+        // إذا كانت المراحل الأخرى 0، قم بتعيين هذه المرحلة إلى القيمة واترك الأخرى عند 0
         return { ...prev, [stage]: value };
       }
       
-      // Calculate new values for other stages
+      // حساب قيم جديدة للمراحل الأخرى
       const newOtherValues = otherStages.map(s => {
         const proportion = prev[s] / otherTotal;
-        // Decrease by proportion of change
+        // تقليل بنسبة التغيير
         return Math.max(0, prev[s] - (change * proportion));
       });
       
-      // Create new distribution
+      // إنشاء توزيع جديد
       return {
         ...prev,
         [stage]: value,
@@ -65,17 +65,17 @@ export const useFunnelDistribution = (initialDistribution = { tofu: 40, mofu: 40
         [otherStages[1]]: newOtherValues[1]
       };
     });
-  };
+  }, []);
 
-  // Auto-distribute funnel percentages evenly
-  const autoDistributeFunnel = () => {
+  // توزيع نسب القمع بالتساوي
+  const autoDistributeFunnel = useCallback(() => {
     setFunnelDistribution({
       tofu: 33.33,
       mofu: 33.33,
       bofu: 33.34
     });
     toast.success("تم توزيع نسب القمع التسويقي بالتساوي");
-  };
+  }, []);
   
   return {
     funnelDistribution,
