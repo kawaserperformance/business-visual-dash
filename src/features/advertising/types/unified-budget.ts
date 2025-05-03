@@ -62,7 +62,7 @@ export const unifiedPlanToScenario = (plan: UnifiedBudgetPlan): Scenario => {
     budget: plan.totalBudget,
     rows: plan.budgetRows,
     createdAt: plan.createdAt.toISOString(),
-    platforms: plan.isPlatformBased ? plan.platforms : undefined
+    platforms: plan.platforms
   };
 };
 

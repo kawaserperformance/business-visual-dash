@@ -6,9 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Calculator } from "lucide-react";
+import { Calculator, AlertCircle } from "lucide-react";
 import { Platform } from "../types/budget-plan";
-import { AlertCircle } from "lucide-react";
 
 interface PlatformListProps {
   platforms: Platform[];

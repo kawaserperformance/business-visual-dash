@@ -30,4 +30,6 @@ export interface Scenario {
   name: string;
   budget: number;
   rows: BudgetRow[];
+  platforms?: any;
+  createdAt?: string;
 }
