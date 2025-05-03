@@ -5,7 +5,8 @@ import { BusinessParams, CalculationResults } from '../types/business';
  * Generate data points for break-even chart
  */
 export function generateBreakEvenChartData(params: BusinessParams, results: CalculationResults) {
-  const maxUnits = Math.max(params.monthlyUnits * 1.5, results.breakEvenUnits * 1.2);
+  // Change from const to let since we need to reassign this value
+  let maxUnits = Math.max(params.monthlyUnits * 1.5, results.breakEvenUnits * 1.2);
   // If target profit is set and is significant, make sure chart includes those units
   if (results.targetProfitUnits && results.targetProfitUnits > maxUnits * 0.8) {
     maxUnits = results.targetProfitUnits * 1.2;

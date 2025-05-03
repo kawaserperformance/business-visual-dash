@@ -11,7 +11,7 @@ import {
 } from "@/utils/calculationUtils";
 import { Calculator, Target } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
-import { ModernProgressBar } from "@/components/ui/modern-progress";
+import { ModernProgress } from "@/components/ui/modern-progress";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 
@@ -123,10 +123,10 @@ export function TargetProfitAnalysis({
                 <span>تقدمك نحو تحقيق الهدف</span>
                 <span>{progressValue.toFixed(1)}%</span>
               </Label>
-              <ModernProgressBar 
+              <ModernProgress 
                 value={progressValue} 
                 className="mt-2 h-4" 
-                indicatorClassName={isAchievable ? "bg-green-500" : undefined}
+                variant={isAchievable ? "success" : "default"}
               />
             </div>
             
