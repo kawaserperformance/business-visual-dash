@@ -1,13 +1,10 @@
-
 import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ExternalLink, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
-
 export default function About() {
-  return (
-    <div dir="rtl" className="space-y-6">
+  return <div dir="rtl" className="space-y-6">
       <h2 className="text-3xl font-bold tracking-tight">حول الأداة</h2>
       
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -18,11 +15,7 @@ export default function About() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="flex justify-center mb-6">
-                <img 
-                  src="/lovable-uploads/kawaser-logo.jpg" 
-                  alt="شعار شركة كواسر" 
-                  className="h-24 object-contain"
-                />
+                <img alt="شعار شركة كواسر" className="h-24 object-contain" src="/lovable-uploads/2b837678-f132-4168-9ce3-53f7c0d27322.png" />
               </div>
               
               <p className="text-lg">
@@ -94,6 +87,5 @@ export default function About() {
           </Card>
         </div>
       </div>
-    </div>
-  );
+    </div>;
 }
