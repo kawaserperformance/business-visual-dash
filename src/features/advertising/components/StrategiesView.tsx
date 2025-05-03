@@ -4,7 +4,7 @@ import { Accordion } from "@/components/ui/accordion";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Platform } from "@/features/advertising/types/budget-plan";
-import { AlertCircle, FunnelIcon } from "lucide-react";
+import { AlertCircle, Funnel } from "lucide-react";
 import { PlatformStrategy } from "./strategies/PlatformStrategy";
 import { GeneralStrategy } from "./strategies/GeneralStrategy";
 import { FunnelStrategy } from "./strategies/FunnelStrategy";
@@ -29,7 +29,7 @@ export const StrategiesView: React.FC<StrategiesViewProps> = ({
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2">
-              <FunnelIcon className="h-5 w-5" />
+              <Funnel className="h-5 w-5" />
               <span>استراتيجية القمع التسويقي</span>
             </CardTitle>
           </CardHeader>

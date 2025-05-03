@@ -20,6 +20,11 @@ const defaultBusinessParams: BusinessParams = {
     influencerCost: 30000,
     marketingTeamCost: 25000,
   },
+  funnelDistribution: {
+    tofu: 40,
+    mofu: 40,
+    bofu: 20
+  }
 };
 
 type BusinessContextType = {

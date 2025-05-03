@@ -8,7 +8,8 @@ import {
   generateMarketingCostData, 
   calculateBusinessMetrics, 
   BusinessParams,
-  FunnelDistribution
+  FunnelDistribution,
+  formatCurrency
 } from "@/utils/calculationUtils";
 import { SavedPlansWidget } from "@/features/advertising/components/SavedPlansWidget";
 import { Button } from "@/components/ui/button";
