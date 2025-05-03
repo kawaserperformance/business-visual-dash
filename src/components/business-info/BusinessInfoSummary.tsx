@@ -9,15 +9,16 @@ import { MarketInfoSummary } from "./summary/MarketInfoSummary";
 import { MarketingStrategySummary } from "./summary/MarketingStrategySummary";
 import { FinancialPlanSummary } from "./summary/FinancialPlanSummary";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
-import { AlertCircle } from "lucide-react";
+import { AlertCircle, RefreshCw } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 interface BusinessInfoSummaryProps {
   businessInfo: BusinessInformation;
   updateBusinessInfo?: (field: keyof BusinessInformation, data: any) => Promise<void>;
 }
 
-export const BusinessInfoSummary: React.FC<BusinessInfoSummaryProps> = ({ businessInfo }) => {
-  const { getDataRelationships } = useBusinessContext();
+export const BusinessInfoSummary: React.FC<BusinessInfoSummaryProps> = ({ businessInfo, updateBusinessInfo }) => {
+  const { getDataRelationships, refreshData, isLoading } = useBusinessContext();
   
   // التحقق من وجود بيانات النشاط التجاري
   if (!businessInfo) {
@@ -25,8 +26,17 @@ export const BusinessInfoSummary: React.FC<BusinessInfoSummaryProps> = ({ busine
       <Alert variant="destructive" className="mb-6">
         <AlertCircle className="h-4 w-4" />
         <AlertTitle>خطأ في تحميل البيانات</AlertTitle>
-        <AlertDescription>
+        <AlertDescription className="mt-2">
           لم يتم العثور على بيانات النشاط التجاري. يرجى المحاولة مرة أخرى.
+          <Button 
+            variant="outline" 
+            size="sm" 
+            className="mt-2"
+            disabled={isLoading}
+            onClick={refreshData}>
+            <RefreshCw className={`ml-2 h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
+            إعادة تحميل البيانات
+          </Button>
         </AlertDescription>
       </Alert>
     );

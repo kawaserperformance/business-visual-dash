@@ -13,7 +13,8 @@ export const MarketInfoSummary: React.FC<MarketInfoSummaryProps> = ({ marketInfo
   const competitorsCount = Array.isArray(marketInfo?.competitors) ? marketInfo.competitors.length : 0;
   const hasMarketInfo = marketInfo && (
     marketInfo.targetMarket || 
-    (typeof marketInfo.marketSize === 'number' && marketInfo.marketSize > 0)
+    (typeof marketInfo.marketSize === 'number' && marketInfo.marketSize > 0) ||
+    competitorsCount > 0
   );
 
   // محتوى قسم معلومات السوق

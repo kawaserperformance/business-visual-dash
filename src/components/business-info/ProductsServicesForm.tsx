@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+
+import React, { useState, useEffect } from "react";
 import { ProductsServices, ProductService } from "@/types/business-info";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -7,7 +8,10 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Separator } from "@/components/ui/separator";
 import { Plus, Trash, Edit } from "lucide-react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
+import { useBusinessDataValidation } from "@/hooks/business/useBusinessDataValidation";
+import { notification } from "@/utils/notification";
+import { formatCurrency, safeCalculate } from "@/utils/formatting/formatters";
 
 interface ProductsServicesFormProps {
   data: ProductsServices;
@@ -26,15 +30,33 @@ export const ProductsServicesForm: React.FC<ProductsServicesFormProps> = ({ data
     profitMargin: 0
   });
 
+  const { validateField, showValidationErrors, resetErrors, getFieldError } = useBusinessDataValidation();
+
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
-    setFormData({
-      ...formData,
-      [name]: name === "name" || name === "description" ? value : Number(value)
+    setFormData(prev => {
+      const updatedData = {
+        ...prev,
+        [name]: name === "name" || name === "description" ? value : Number(value) || 0
+      };
+      
+      // Auto-calculate profit margin when cost or selling price changes
+      if (name === "unitCost" || name === "sellingPrice") {
+        const unitCost = name === "unitCost" ? Number(value) || 0 : prev.unitCost;
+        const sellingPrice = name === "sellingPrice" ? Number(value) || 0 : prev.sellingPrice;
+        
+        if (sellingPrice > 0) {
+          const profitMargin = ((sellingPrice - unitCost) / sellingPrice) * 100;
+          updatedData.profitMargin = parseFloat(profitMargin.toFixed(2));
+        }
+      }
+      
+      return updatedData;
     });
   };
 
   const openAddDialog = () => {
+    resetErrors();
     setCurrentItem(null);
     setFormData({
       name: "",
@@ -47,6 +69,7 @@ export const ProductsServicesForm: React.FC<ProductsServicesFormProps> = ({ data
   };
 
   const openEditDialog = (item: ProductService) => {
+    resetErrors();
     setCurrentItem(item);
     setFormData({
       name: item.name,
@@ -58,71 +81,137 @@ export const ProductsServicesForm: React.FC<ProductsServicesFormProps> = ({ data
     setIsDialogOpen(true);
   };
 
-  const handleSaveItem = () => {
-    const newItems = [...data.items];
-    
-    if (currentItem) {
-      // Edit existing item
-      const index = newItems.findIndex(item => item.id === currentItem.id);
-      if (index !== -1) {
-        newItems[index] = { ...currentItem, ...formData };
-      }
-    } else {
-      // Add new item
-      newItems.push({
-        id: Date.now().toString(),
-        ...formData
-      });
-    }
-    
-    // Calculate averages
-    const avgUnitCost = newItems.reduce((sum, item) => sum + item.unitCost, 0) / newItems.length;
-    const avgSellingPrice = newItems.reduce((sum, item) => sum + item.sellingPrice, 0) / newItems.length;
-    const avgProfitMargin = newItems.reduce((sum, item) => sum + item.profitMargin, 0) / newItems.length;
-    
-    onUpdate({
-      items: newItems,
-      averageUnitCost: avgUnitCost || 0,
-      averageSellingPrice: avgSellingPrice || 0,
-      averageProfitMargin: avgProfitMargin || 0
+  const validateProductData = () => {
+    const isNameValid = validateField("اسم المنتج", formData.name, { 
+      required: true, 
+      minLength: 3 
     });
     
-    if (onFieldChange) {
-      onFieldChange();
+    const isCostValid = validateField("تكلفة الوحدة", formData.unitCost, { 
+      required: true,
+      min: 0
+    });
+    
+    const isSellingPriceValid = validateField("سعر البيع", formData.sellingPrice, { 
+      required: true,
+      min: 0,
+      custom: (value) => {
+        if (value < formData.unitCost) {
+          return { 
+            valid: false, 
+            message: "سعر البيع يجب أن يكون أكبر من أو يساوي تكلفة الوحدة" 
+          };
+        }
+        return { valid: true, message: "" };
+      }
+    });
+    
+    return isNameValid && isCostValid && isSellingPriceValid;
+  };
+
+  const handleSaveItem = () => {
+    // التحقق من صحة البيانات
+    if (!validateProductData()) {
+      showValidationErrors();
+      return;
     }
     
-    setIsDialogOpen(false);
+    try {
+      const newItems = [...(Array.isArray(data.items) ? data.items : [])];
+      
+      if (currentItem) {
+        // تعديل منتج موجود
+        const index = newItems.findIndex(item => item.id === currentItem.id);
+        if (index !== -1) {
+          newItems[index] = { ...currentItem, ...formData };
+        }
+      } else {
+        // إضافة منتج جديد
+        newItems.push({
+          id: Date.now().toString(),
+          ...formData
+        });
+      }
+      
+      // حساب المتوسطات بطريقة آمنة
+      const avgUnitCost = newItems.length > 0 ? 
+        newItems.reduce((sum, item) => sum + (item.unitCost || 0), 0) / newItems.length : 0;
+      
+      const avgSellingPrice = newItems.length > 0 ? 
+        newItems.reduce((sum, item) => sum + (item.sellingPrice || 0), 0) / newItems.length : 0;
+      
+      const avgProfitMargin = newItems.length > 0 ? 
+        newItems.reduce((sum, item) => sum + (item.profitMargin || 0), 0) / newItems.length : 0;
+      
+      onUpdate({
+        items: newItems,
+        averageUnitCost: parseFloat(avgUnitCost.toFixed(2)),
+        averageSellingPrice: parseFloat(avgSellingPrice.toFixed(2)),
+        averageProfitMargin: parseFloat(avgProfitMargin.toFixed(2))
+      });
+      
+      if (onFieldChange) {
+        onFieldChange();
+      }
+      
+      setIsDialogOpen(false);
+      notification.success(currentItem ? "تم تعديل المنتج بنجاح" : "تم إضافة المنتج بنجاح");
+    } catch (error) {
+      console.error("Error saving product:", error);
+      notification.error("حدث خطأ أثناء حفظ المنتج");
+    }
   };
 
   const handleDeleteItem = (id: string) => {
-    const newItems = data.items.filter(item => item.id !== id);
-    
-    // Calculate averages
-    const avgUnitCost = newItems.length ? newItems.reduce((sum, item) => sum + item.unitCost, 0) / newItems.length : 0;
-    const avgSellingPrice = newItems.length ? newItems.reduce((sum, item) => sum + item.sellingPrice, 0) / newItems.length : 0;
-    const avgProfitMargin = newItems.length ? newItems.reduce((sum, item) => sum + item.profitMargin, 0) / newItems.length : 0;
-    
-    onUpdate({
-      items: newItems,
-      averageUnitCost: avgUnitCost,
-      averageSellingPrice: avgSellingPrice,
-      averageProfitMargin: avgProfitMargin
-    });
-    
-    if (onFieldChange) {
-      onFieldChange();
+    try {
+      const newItems = (Array.isArray(data.items) ? data.items : []).filter(item => item.id !== id);
+      
+      // حساب المتوسطات بطريقة آمنة
+      const avgUnitCost = newItems.length ? 
+        newItems.reduce((sum, item) => sum + (item.unitCost || 0), 0) / newItems.length : 0;
+      
+      const avgSellingPrice = newItems.length ? 
+        newItems.reduce((sum, item) => sum + (item.sellingPrice || 0), 0) / newItems.length : 0;
+      
+      const avgProfitMargin = newItems.length ? 
+        newItems.reduce((sum, item) => sum + (item.profitMargin || 0), 0) / newItems.length : 0;
+      
+      onUpdate({
+        items: newItems,
+        averageUnitCost: parseFloat(avgUnitCost.toFixed(2)),
+        averageSellingPrice: parseFloat(avgSellingPrice.toFixed(2)),
+        averageProfitMargin: parseFloat(avgProfitMargin.toFixed(2))
+      });
+      
+      if (onFieldChange) {
+        onFieldChange();
+      }
+      
+      notification.success("تم حذف المنتج بنجاح");
+    } catch (error) {
+      console.error("Error deleting product:", error);
+      notification.error("حدث خطأ أثناء حذف المنتج");
     }
   };
 
+  // حساب هامش الربح تلقائيًا عند تغيير تكلفة الوحدة أو سعر البيع
   const calculateProfitMargin = () => {
-    if (formData.unitCost > 0 && formData.sellingPrice > 0) {
-      const margin = (formData.sellingPrice - formData.unitCost) / formData.sellingPrice;
-      setFormData({
-        ...formData,
-        profitMargin: parseFloat((margin * 100).toFixed(2))
-      });
+    if (formData.unitCost >= 0 && formData.sellingPrice > 0) {
+      const margin = safeCalculate('divide', 
+        safeCalculate('subtract', formData.sellingPrice, formData.unitCost), 
+        formData.sellingPrice, 
+        0
+      ) * 100;
+      
+      setFormData(prev => ({
+        ...prev,
+        profitMargin: parseFloat(margin.toFixed(2))
+      }));
     }
   };
+
+  // تأكد من أن data.items هي مصفوفة
+  const safeItems = Array.isArray(data.items) ? data.items : [];
 
   return (
     <>
@@ -135,7 +224,7 @@ export const ProductsServicesForm: React.FC<ProductsServicesFormProps> = ({ data
           </Button>
         </CardHeader>
         <CardContent>
-          {data.items.length === 0 ? (
+          {safeItems.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground">
               لم يتم إضافة أي منتجات أو خدمات بعد.
               <br />
@@ -156,12 +245,12 @@ export const ProductsServicesForm: React.FC<ProductsServicesFormProps> = ({ data
                     </tr>
                   </thead>
                   <tbody>
-                    {data.items.map((item) => (
+                    {safeItems.map((item) => (
                       <tr key={item.id} className="hover:bg-muted/50">
                         <td className="py-3 px-4 border-b">{item.name}</td>
                         <td className="py-3 px-4 border-b">{item.description}</td>
-                        <td className="py-3 px-4 border-b">{item.unitCost}</td>
-                        <td className="py-3 px-4 border-b">{item.sellingPrice}</td>
+                        <td className="py-3 px-4 border-b">{formatCurrency(item.unitCost)}</td>
+                        <td className="py-3 px-4 border-b">{formatCurrency(item.sellingPrice)}</td>
                         <td className="py-3 px-4 border-b">{item.profitMargin}%</td>
                         <td className="py-3 px-4 border-b text-center">
                           <div className="flex justify-center gap-2">
@@ -184,11 +273,11 @@ export const ProductsServicesForm: React.FC<ProductsServicesFormProps> = ({ data
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div className="space-y-2">
                   <Label>متوسط تكلفة الوحدة</Label>
-                  <Input value={data.averageUnitCost.toFixed(2)} disabled />
+                  <Input value={formatCurrency(data.averageUnitCost)} disabled />
                 </div>
                 <div className="space-y-2">
                   <Label>متوسط سعر البيع</Label>
-                  <Input value={data.averageSellingPrice.toFixed(2)} disabled />
+                  <Input value={formatCurrency(data.averageSellingPrice)} disabled />
                 </div>
                 <div className="space-y-2">
                   <Label>متوسط هامش الربح</Label>
@@ -206,17 +295,27 @@ export const ProductsServicesForm: React.FC<ProductsServicesFormProps> = ({ data
             <DialogTitle>
               {currentItem ? "تعديل منتج/خدمة" : "إضافة منتج/خدمة جديدة"}
             </DialogTitle>
+            <DialogDescription>
+              أدخل بيانات المنتج أو الخدمة بدقة لتحليل التكاليف والأرباح بشكل صحيح.
+            </DialogDescription>
           </DialogHeader>
           <div className="grid gap-4 py-4">
             <div className="space-y-2">
-              <Label htmlFor="name">اسم المنتج/الخدمة</Label>
+              <Label htmlFor="name">
+                اسم المنتج/الخدمة
+                <span className="text-destructive"> *</span>
+              </Label>
               <Input
                 id="name"
                 name="name"
                 value={formData.name}
                 onChange={handleInputChange}
                 placeholder="أدخل اسم المنتج أو الخدمة"
+                className={getFieldError("اسم المنتج") ? "border-destructive" : ""}
               />
+              {getFieldError("اسم المنتج") && (
+                <p className="text-xs text-destructive mt-1">{getFieldError("اسم المنتج")}</p>
+              )}
             </div>
             
             <div className="space-y-2">
@@ -233,7 +332,10 @@ export const ProductsServicesForm: React.FC<ProductsServicesFormProps> = ({ data
             
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="unitCost">تكلفة الوحدة</Label>
+                <Label htmlFor="unitCost">
+                  تكلفة الوحدة
+                  <span className="text-destructive"> *</span>
+                </Label>
                 <Input
                   id="unitCost"
                   name="unitCost"
@@ -243,11 +345,18 @@ export const ProductsServicesForm: React.FC<ProductsServicesFormProps> = ({ data
                   onBlur={calculateProfitMargin}
                   min={0}
                   step={0.01}
+                  className={getFieldError("تكلفة الوحدة") ? "border-destructive" : ""}
                 />
+                {getFieldError("تكلفة الوحدة") && (
+                  <p className="text-xs text-destructive mt-1">{getFieldError("تكلفة الوحدة")}</p>
+                )}
               </div>
               
               <div className="space-y-2">
-                <Label htmlFor="sellingPrice">سعر البيع</Label>
+                <Label htmlFor="sellingPrice">
+                  سعر البيع
+                  <span className="text-destructive"> *</span>
+                </Label>
                 <Input
                   id="sellingPrice"
                   name="sellingPrice"
@@ -257,7 +366,11 @@ export const ProductsServicesForm: React.FC<ProductsServicesFormProps> = ({ data
                   onBlur={calculateProfitMargin}
                   min={0}
                   step={0.01}
+                  className={getFieldError("سعر البيع") ? "border-destructive" : ""}
                 />
+                {getFieldError("سعر البيع") && (
+                  <p className="text-xs text-destructive mt-1">{getFieldError("سعر البيع")}</p>
+                )}
               </div>
             </div>
             
@@ -272,7 +385,11 @@ export const ProductsServicesForm: React.FC<ProductsServicesFormProps> = ({ data
                 min={0}
                 max={100}
                 step={0.01}
+                disabled
               />
+              <p className="text-xs text-muted-foreground mt-1">
+                يتم حساب هامش الربح تلقائيًا بناءً على تكلفة الوحدة وسعر البيع
+              </p>
             </div>
           </div>
           <DialogFooter>
