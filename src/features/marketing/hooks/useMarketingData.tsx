@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { 
   generateMarketingCostData, 
@@ -7,8 +6,9 @@ import {
   CalculationResults
 } from "@/utils/calculationUtils";
 import { useBusinessContext } from "@/contexts/BusinessContext";
-import { toast } from "sonner";
+import { notification, NotificationIds } from "@/utils/notification";
 import { formatCurrency } from "@/utils/formatting/formatters";
+import { useDebouncedNotification } from "@/hooks/useDebouncedNotification";
 
 export function useMarketingData() {
   const { 
@@ -19,6 +19,8 @@ export function useMarketingData() {
     updateBusinessInfo,
     saveAllData
   } = useBusinessContext();
+  
+  const { debouncedNotify } = useDebouncedNotification(1000);
   
   // Use funnelDistribution from businessParams but keep it in local state for UI updates
   const [funnelDistribution, setFunnelDistribution] = useState<FunnelDistribution>({
@@ -95,10 +97,22 @@ export function useMarketingData() {
   // Save changes to Supabase/localStorage
   const handleSaveChanges = async () => {
     try {
+      // Show saving notification
+      notification.notify('info', "جارٍ حفظ استراتيجية التسويق...", {
+        id: "marketing-strategy-save",
+        duration: 2000
+      });
+      
       await saveAllData();
-      toast.success("تم حفظ تغييرات استراتيجية التسويق بنجاح");
+      
+      debouncedNotify('success', "تم حفظ استراتيجية التسويق", "marketing-strategy-save", {
+        description: "تم حفظ تغييرات استراتيجية التسويق بنجاح"
+      });
     } catch (error) {
-      toast.error("حدث خطأ أثناء حفظ البيانات");
+      notification.notify('error', "حدث خطأ أثناء حفظ البيانات", {
+        id: "marketing-strategy-save",
+        description: error instanceof Error ? error.message : "حدث خطأ غير متوقع"
+      });
     }
   };
 

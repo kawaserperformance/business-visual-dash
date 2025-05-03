@@ -6,7 +6,7 @@ import { BusinessInfoHeader } from "@/components/business-info/BusinessInfoHeade
 import { BusinessInfoTabs } from "@/components/business-info/BusinessInfoTabs";
 import { LoadingState } from "@/components/business-info/LoadingState";
 import { useBusinessContext } from "@/contexts/BusinessContext";
-import { toast } from "sonner";
+import { notification, NotificationIds } from "@/utils/notification";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { InfoIcon, WifiOff, Save } from "lucide-react";
 import { useMediaQuery } from "@/hooks/use-media-query";
@@ -49,13 +49,11 @@ const BusinessInfo = () => {
   // عرض رسالة ترحيب للمستخدم عند فتح الصفحة لأول مرة
   useEffect(() => {
     if (businessInfo && !lastSaveTime) {
-      const toastId = "welcome-message";
-      
       // التحقق من عدم عرض الرسالة سابقاً
       const welcomeShown = localStorage.getItem('welcome_message_shown');
       if (!welcomeShown) {
-        toast.info("مرحباً بك في صفحة إدارة بيانات النشاط التجاري", {
-          id: toastId,
+        notification.notify('info', "مرحباً بك في صفحة إدارة بيانات النشاط التجاري", {
+          id: NotificationIds.DATA_LOADED,
           description: "يمكنك تعديل معلومات النشاط والتنقل بين الأقسام المختلفة",
           duration: 5000,
         });
@@ -152,4 +150,3 @@ const BusinessInfo = () => {
 };
 
 export default BusinessInfo;
-
