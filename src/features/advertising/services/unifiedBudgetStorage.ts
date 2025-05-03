@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { BudgetRow } from "../types";
 import { ResultMetrics } from "../types";
 import { UnifiedBudgetPlan, UnifiedBudgetScenario } from "../types/unified-budget";
+import { Platform } from "../types/budget-plan";
 
 // Add the missing export
 export const unifiedPlanToScenario = (plan: UnifiedBudgetPlan): UnifiedBudgetScenario => {
@@ -92,3 +93,32 @@ export const getCurrentPlan = (): { success: boolean; data?: UnifiedBudgetPlan; 
   }
 };
 
+// Add missing export for importExistingPlans
+export const importExistingPlans = (plans: UnifiedBudgetPlan[]): { success: boolean; error?: string } => {
+  try {
+    const existingPlans = getUnifiedBudgetPlans();
+    
+    // Merge imported plans with existing ones, avoiding duplicates
+    const mergedPlans = [...existingPlans];
+    
+    for (const importedPlan of plans) {
+      const existingIndex = mergedPlans.findIndex(p => p.id === importedPlan.id);
+      
+      if (existingIndex >= 0) {
+        // Update existing plan if it's older
+        if (new Date(importedPlan.updatedAt) > new Date(mergedPlans[existingIndex].updatedAt)) {
+          mergedPlans[existingIndex] = importedPlan;
+        }
+      } else {
+        // Add new plan
+        mergedPlans.push(importedPlan);
+      }
+    }
+    
+    localStorage.setItem('unifiedBudgetPlans', JSON.stringify(mergedPlans));
+    return { success: true };
+  } catch (error) {
+    console.error('Error importing budget plans:', error);
+    return { success: false, error: 'Failed to import budget plans' };
+  }
+};

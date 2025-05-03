@@ -116,7 +116,13 @@ export default function AdvertisingBudget() {
         </Tabs>
 
         <BudgetScenarios
-          scenarios={plans.map(plan => plan)}
+          scenarios={plans.map(plan => ({
+            id: plan.id,
+            name: plan.name,
+            budget: plan.totalBudget,
+            // Adding required properties for Scenario type
+            rows: []
+          }))}
           currentScenario={planName}
           loadScenario={(scenario) => {
             const planToLoad = plans.find(p => p.id === scenario.id);

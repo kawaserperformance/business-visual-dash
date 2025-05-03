@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
@@ -136,12 +137,8 @@ export default function AdBudgetAllocation() {
   const [totalPercentage, setTotalPercentage] = useState<number>(0);
   const [validationError, setValidationError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<string>("budget");
-  const navigate = useNavigate();
-
-  // Platform allocation state
-  const [totalPercentage, setTotalPercentage] = useState<number>(0);
-  const [validationError, setValidationError] = useState<string | null>(null);
   const [isEditing, setIsEditing] = useState(true); // Add missing state for editing mode
+  const navigate = useNavigate();
 
   // Load saved plans on mount
   useEffect(() => {

@@ -139,13 +139,24 @@ export const ModernPieChart: React.FC<ModernPieChartProps> = ({
             strokeWidth={2}
             stroke={isDarkMode ? "#1f2937" : "#fff"}
           >
-            {data.map((entry, index) => (
-              <Cell
-                key={`cell-${index}`}
-                fill={entry.color || colorPalette[index % colorPalette.length]}
-                className="transition-all duration-300"
-              />
-            ))}
+            {data.map((entry, index) => {
+              // Get color based on colorScheme
+              let fillColor;
+              if (Array.isArray(colorPalette)) {
+                fillColor = entry.color || colorPalette[index % colorPalette.length];
+              } else {
+                // If it's an object with color arrays, use the first color scheme
+                fillColor = entry.color || colorPalette.blue[index % colorPalette.blue.length];
+              }
+              
+              return (
+                <Cell
+                  key={`cell-${index}`}
+                  fill={fillColor}
+                  className="transition-all duration-300"
+                />
+              );
+            })}
             {type === "donut" && showPercentage && !effectiveActiveIndex && (
               <Label
                 position="center"

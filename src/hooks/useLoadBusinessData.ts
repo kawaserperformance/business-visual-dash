@@ -24,8 +24,10 @@ export const useLoadBusinessData = (
     try {
       setIsLoading(true);
       
-      // Convert the return type to match BusinessInfoResponse
+      // Get business info from database
       const result = await getBusinessInfo();
+      
+      // Create a proper response object
       const response: BusinessInfoResponse = {
         success: !!result,
         data: result || null

@@ -1,104 +1,85 @@
 
-import { useState, useEffect } from 'react';
-import { BusinessInformation } from "@/types/business-info";
-import { getBusinessInfo, saveBusinessInfo } from "@/services/businessInfoSupabase";
+import { useState } from 'react';
+import { BusinessInformation, DEFAULT_BUSINESS_INFO } from "@/types/business-info";
+import { BusinessParams } from "@/utils/calculationUtils";
 import { toast } from "sonner";
-import { BusinessParams, calculateBusinessMetrics } from "@/utils/calculationUtils";
+import { saveBusinessInfo } from "@/services/businessInfoSupabase";
 
 export const useBusinessData = (businessParams: BusinessParams) => {
   const [businessInfo, setBusinessInfo] = useState<BusinessInformation | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
-
-  // Initialize default business info structure
+  
+  // Initialize default business information
   const initializeDefaultBusinessInfo = () => {
-    const results = calculateBusinessMetrics(businessParams);
-    
-    const defaultInfo: BusinessInformation = {
-      basicInfo: {
-        businessName: "",
-        industry: "",
-        description: "",
-        foundedDate: "",
-        employeesCount: 0,
-        location: "",
-        contactInfo: { email: "", phone: "", website: "", address: "" }
-      },
-      productsServices: {
-        items: [],
-        averageUnitCost: businessParams.unitDirectCost,
-        averageSellingPrice: results.sellingPrice,
-        averageProfitMargin: businessParams.profitMargin * 100
-      },
-      marketInfo: {
-        targetMarket: "",
-        marketSize: 0,
-        competitors: [],
-        marketShare: 0,
-        marketGrowthRate: 0,
-        targetAudience: ""
-      },
+    const defaultInfo = {
+      ...DEFAULT_BUSINESS_INFO,
       financialPlan: {
+        ...DEFAULT_BUSINESS_INFO.financialPlan,
+        expectedMonthlyUnits: businessParams.monthlyUnits,
         monthlyFixedCost: businessParams.monthlyFixedCost,
         monthlyVariableCostMargin: businessParams.variableCostMargin * 100,
-        expectedMonthlyUnits: businessParams.monthlyUnits,
-        expectedRevenueGrowth: 0,
-        initialInvestment: businessParams.monthlyFixedCost * 3,
-        breakEvenTimeframe: Math.ceil(results.breakEvenUnits / businessParams.monthlyUnits)
+      },
+      productsServices: {
+        ...DEFAULT_BUSINESS_INFO.productsServices,
+        averageUnitCost: businessParams.unitDirectCost,
+        averageProfitMargin: businessParams.profitMargin * 100,
       },
       marketingStrategy: {
-        channels: [],
-        marketingBudget: results.totalMarketingCost,
+        ...DEFAULT_BUSINESS_INFO.marketingStrategy,
         advertisingCostPercentage: businessParams.marketingCosts.advertisingCostPercentage,
         contentProductionCost: businessParams.marketingCosts.contentProductionCost,
         influencerMarketingCost: businessParams.marketingCosts.influencerCost,
-        marketingTeamCost: businessParams.marketingCosts.marketingTeamCost
+        marketingTeamCost: businessParams.marketingCosts.marketingTeamCost,
       }
     };
     
     setBusinessInfo(defaultInfo);
+    setIsLoading(false);
+    
+    toast.success("تم تهيئة البيانات الافتراضية", {
+      description: "لم نتمكن من العثور على بيانات محفوظة، تم تهيئة بيانات افتراضية"
+    });
+    
     return defaultInfo;
   };
 
-  // Update a specific section of business information
+  // Update specific field in business info
   const updateBusinessInfo = (field: keyof BusinessInformation, data: any) => {
-    if (!businessInfo) return;
-    
-    setBusinessInfo({
-      ...businessInfo,
-      [field]: {
-        ...businessInfo[field],
-        ...data
-      }
+    setBusinessInfo((prev) => {
+      if (!prev) return null;
+      return { ...prev, [field]: data };
     });
   };
 
-  // Save all business data to the database
-  const saveAllData = async (updatedInfo: BusinessInformation | null = null) => {
+  // Save business data to database
+  const saveAllData = async (updatedInfo?: BusinessInformation) => {
     try {
-      if (!businessInfo && !updatedInfo) return;
+      setIsLoading(true);
+      const dataToSave = updatedInfo || businessInfo;
       
-      const infoToSave = updatedInfo || businessInfo;
-      if (!infoToSave) return;
-      
-      const saveResult = await saveBusinessInfo(infoToSave, true);
-      
-      if (saveResult) {
-        toast("تم الحفظ بنجاح", {
-          description: "تم حفظ بيانات النشاط التجاري والحسابات المالية بنجاح"
-        });
-        
-        // Update local state with the saved data
-        setBusinessInfo(infoToSave);
-        return true;
+      if (!dataToSave) {
+        throw new Error("No data to save");
       }
       
-      throw new Error("فشل في حفظ البيانات");
-    } catch (error: any) {
+      // Convert BusinessInformation to a format acceptable by saveBusinessInfo
+      const result = await saveBusinessInfo(JSON.stringify(dataToSave));
+      
+      if (result) {
+        toast.success("تم حفظ البيانات", {
+          description: "تم حفظ بيانات النشاط التجاري بنجاح"
+        });
+        return true;
+      } else {
+        throw new Error("Failed to save data");
+      }
+    } catch (error) {
       console.error("Error saving business data:", error);
-      toast("خطأ في حفظ البيانات", {
-          description: error.message || "لم نتمكن من حفظ البيانات، يرجى المحاولة مرة أخرى."
+      toast.error("خطأ في حفظ البيانات", {
+        description: "لم نتمكن من حفظ البيانات، يرجى المحاولة مرة أخرى."
       });
       return false;
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -109,6 +90,6 @@ export const useBusinessData = (businessParams: BusinessParams) => {
     setIsLoading,
     initializeDefaultBusinessInfo,
     updateBusinessInfo,
-    saveAllData
+    saveAllData,
   };
 };

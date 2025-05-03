@@ -1,6 +1,6 @@
 
 import { Platform } from "./budget-plan";
-import { BudgetRow } from ".";
+import { BudgetRow } from "../types";
 import { ResultMetrics } from "../types";
 
 // Define the UnifiedBudgetPlan type here to fix missing export error
