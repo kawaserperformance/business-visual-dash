@@ -3,7 +3,7 @@ import React from "react";
 import { DashboardSyncIndicator } from "./DashboardSyncIndicator";
 import UserProfileButton from "../auth/UserProfileButton";
 import { NotificationCenter } from "@/components/notifications/NotificationCenter";
-import { useMedia } from "@/hooks/use-media-query";
+import { useMediaQuery } from "@/hooks/use-media-query";
 
 interface DashboardHeaderProps {
   heading: string;
@@ -14,7 +14,7 @@ interface DashboardHeaderProps {
 }
 
 export function DashboardHeader({ heading, subheading, children, setSidebarOpen, sidebarOpen }: DashboardHeaderProps) {
-  const isMobile = useMedia("(max-width: 640px)", false);
+  const isMobile = useMediaQuery("(max-width: 640px)");
   
   return (
     <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center pb-4 border-b mb-6">

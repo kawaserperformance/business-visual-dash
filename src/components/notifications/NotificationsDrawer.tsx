@@ -6,12 +6,12 @@ import { Bell } from "lucide-react";
 import { NotificationList } from "@/components/notifications/NotificationList";
 import { useNotifications } from "@/contexts/NotificationContext";
 import { cn } from "@/lib/utils";
-import { useMedia } from "@/hooks/use-media-query";
+import { useMediaQuery } from "@/hooks/use-media-query";
 
 export const NotificationsDrawer: React.FC = () => {
   const { unreadCount } = useNotifications();
   const [open, setOpen] = useState(false);
-  const isMobile = useMedia("(max-width: 640px)", true);
+  const isMobile = useMediaQuery("(max-width: 640px)");
 
   // استخدام Drawer لعرض الإشعارات من أسفل الشاشة (مناسب للأجهزة المحمولة)
   return (

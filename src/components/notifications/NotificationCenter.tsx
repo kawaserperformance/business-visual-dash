@@ -4,6 +4,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/co
 import { Button } from "@/components/ui/button";
 import { Bell } from "lucide-react";
 import { NotificationList } from "@/components/notifications/NotificationList";
+import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { useNotifications } from "@/contexts/NotificationContext";
 import { cn } from "@/lib/utils";
 
