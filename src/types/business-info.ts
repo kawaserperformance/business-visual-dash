@@ -1,4 +1,3 @@
-
 export interface ContactInfo {
   email: string;
   phone: string;
@@ -105,6 +104,7 @@ export interface MarketingStrategy {
   contentProductionCost: number;
   influencerMarketingCost: number;
   marketingTeamCost: number;
+  advertisingTaxRate?: number; // Add this field to align with BusinessParams.marketingCosts
 }
 
 export interface BusinessInformation {
@@ -161,7 +161,8 @@ export const DEFAULT_BUSINESS_INFO: BusinessInformation = {
     advertisingCostPercentage: 0,
     contentProductionCost: 0,
     influencerMarketingCost: 0,
-    marketingTeamCost: 0
+    marketingTeamCost: 0,
+    advertisingTaxRate: 0.14 // Set default value to match BusinessParams
   },
   businessRules: {
     rules: []

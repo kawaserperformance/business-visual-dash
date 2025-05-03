@@ -1,5 +1,5 @@
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useCallback } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { useBusinessInfoPage } from "@/hooks/useBusinessInfoPage";
 import { BusinessInfoHeader } from "@/components/business-info/BusinessInfoHeader";
@@ -21,21 +21,19 @@ const BusinessInfo = () => {
   
   const { syncParamsWithBusinessInfo } = useBusinessContext();
   
-  // استخدام useRef للتحكم في المزامنة وتجنب التحديثات المستمرة
-  const isSyncing = useRef(false);
-
-  // مزامنة معلومات النشاط التجاري مع المعلمات عند تغيير البيانات
-  useEffect(() => {
-    if (businessInfo && !isSyncing.current) {
-      isSyncing.current = true;
-      // تنفيذ المزامنة مع تجنب إعادة التشغيل المستمرة
+  // Improved synchronization mechanism using useCallback to prevent unnecessary rerenders
+  const syncBusinessData = useCallback(() => {
+    if (businessInfo) {
       syncParamsWithBusinessInfo(businessInfo);
-      // السماح بالمزامنة التالية بعد انتهاء هذه المزامنة
-      setTimeout(() => {
-        isSyncing.current = false;
-      }, 100);
     }
   }, [businessInfo, syncParamsWithBusinessInfo]);
+  
+  // Execute synchronization when business data changes
+  useEffect(() => {
+    if (businessInfo) {
+      syncBusinessData();
+    }
+  }, [businessInfo, syncBusinessData]);
 
   if (isLoading) {
     return <LoadingState />;

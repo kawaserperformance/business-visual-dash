@@ -23,7 +23,8 @@ export const BusinessProvider = ({ children }: { children: ReactNode }) => {
     businessParams,
     calculationResults,
     updateBusinessParams,
-    syncParamsWithBusinessInfo: originalSyncParams
+    syncParamsWithBusinessInfo: originalSyncParams,
+    syncBusinessInfoWithParams
   } = useBusinessCalculations(defaultBusinessParams);
 
   const {
@@ -37,16 +38,29 @@ export const BusinessProvider = ({ children }: { children: ReactNode }) => {
     lastSavedAt
   } = useBusinessData(businessParams);
 
-  // Enhanced updateBusinessInfo that logs activities
+  // Enhanced updateBusinessInfo that logs activities and syncs with params
   const updateBusinessInfo = async (field: keyof BusinessInformation, data: any) => {
-    // Call the original function
+    // Call the original function to update business info
     originalUpdateBusinessInfo(field, data);
+    
+    // Sync the updated business info with params if we're updating fields that affect calculations
+    const calculationRelatedFields = ['financialPlan', 'productsServices', 'marketingStrategy'];
+    if (calculationRelatedFields.includes(field)) {
+      const updatedBusinessInfo = {
+        ...businessInfo,
+        [field]: data
+      } as BusinessInformation;
+      
+      // Update business params to reflect changes in business info
+      const updatedParams = syncBusinessInfoWithParams(updatedBusinessInfo);
+      updateBusinessParams(updatedParams);
+    }
     
     // Log activity based on the field being updated
     await logBusinessInfoUpdate(field);
   };
 
-  // Sync business info with params
+  // Enhanced sync business info with params
   const syncParamsWithBusinessInfo = (updatedInfo: BusinessInformation) => {
     // Create a copy and sync with the latest business params
     const synced = originalSyncParams(updatedInfo);
@@ -118,7 +132,8 @@ export const BusinessProvider = ({ children }: { children: ReactNode }) => {
         refreshData,
         triggerSync,
         getDataRelationships,
-        syncParamsWithBusinessInfo
+        syncParamsWithBusinessInfo,
+        syncBusinessInfoWithParams // Add the new function to the context
       }}
     >
       {children}

@@ -9,6 +9,26 @@ interface MarketingTabContentProps {
 }
 
 export function MarketingTabContent({ localParams, handleInputChange }: MarketingTabContentProps) {
+  // Create a custom handler specifically for the tax rate field
+  const handleTaxRateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const inputValue = parseFloat(e.target.value);
+    const decimalValue = inputValue / 100;
+    
+    // Create a new synthetic input element
+    const syntheticInput = document.createElement('input');
+    syntheticInput.name = e.target.name;
+    syntheticInput.value = decimalValue.toString();
+    
+    // Construct a proper ChangeEvent with the synthetic input
+    const syntheticEvent = {
+      ...e,
+      target: syntheticInput
+    } as React.ChangeEvent<HTMLInputElement>;
+    
+    // Pass the properly typed event to the parent handler
+    handleInputChange(syntheticEvent);
+  };
+
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
       <FormInputField
@@ -24,13 +44,13 @@ export function MarketingTabContent({ localParams, handleInputChange }: Marketin
       <FormInputField
         id="marketingCosts.advertisingTaxRate"
         name="marketingCosts.advertisingTaxRate"
-        label="معدل ضريبة الإعلانات"
-        value={localParams.marketingCosts.advertisingTaxRate}
-        onChange={handleInputChange}
+        label="معدل ضريبة الإعلانات (%)"
+        value={localParams.marketingCosts.advertisingTaxRate * 100}
+        onChange={handleTaxRateChange}
         min="0"
-        max="1"
-        step="0.01"
-        helperText="قيمة بين 0 و 1 (مثال: 0.14 تعني 14%)"
+        max="100"
+        step="0.1"
+        helperText="قيمة بين 0 و 100 (مثال: 14 تعني 14%)"
       />
       
       <FormInputField

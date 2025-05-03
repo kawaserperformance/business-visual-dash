@@ -17,6 +17,13 @@ export const MarketingBudgetInputs: React.FC<MarketingBudgetInputsProps> = ({
     const { name, value } = e.target;
     onUpdate({ [name]: Number(value) });
   };
+  
+  // New handler specifically for tax fields displayed as percentages but stored as decimals
+  const handleTaxRateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const inputValue = parseFloat(e.target.value);
+    const decimalValue = inputValue / 100;
+    onUpdate({ advertisingTaxRate: decimalValue });
+  };
 
   return (
     <>
@@ -87,6 +94,25 @@ export const MarketingBudgetInputs: React.FC<MarketingBudgetInputsProps> = ({
             min={0}
             step={100}
           />
+        </div>
+      </div>
+
+      <div className="mt-4">
+        <div className="space-y-2">
+          <Label htmlFor="advertisingTaxRate">نسبة ضريبة الإعلانات (%)</Label>
+          <Input
+            id="advertisingTaxRate"
+            name="advertisingTaxRate"
+            type="number"
+            value={data.advertisingTaxRate ? (data.advertisingTaxRate * 100) : 14}
+            onChange={handleTaxRateChange}
+            min={0}
+            max={100}
+            step={0.1}
+          />
+          <p className="text-xs text-muted-foreground">
+            نسبة الضريبة المطبقة على الإعلانات (كنسبة مئوية)
+          </p>
         </div>
       </div>
     </>

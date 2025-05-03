@@ -39,4 +39,5 @@ export interface BusinessContextType {
   triggerSync: () => void;
   getDataRelationships: () => Record<string, string[]>;
   syncParamsWithBusinessInfo: (businessInfo: BusinessInformation) => BusinessInformation | null;
+  syncBusinessInfoWithParams: (businessInfo: BusinessInformation | null) => BusinessParams; // Added new function
 }
