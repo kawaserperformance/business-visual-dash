@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
 import { useBusinessContext } from "@/contexts/BusinessContext";
 
-interface DashboardSidebarProps {
+export interface DashboardSidebarProps {
   open: boolean;
 }
 
