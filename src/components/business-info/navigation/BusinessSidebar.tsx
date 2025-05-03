@@ -1,6 +1,7 @@
 
 import React, { memo } from "react";
 import { Card } from "@/components/ui/card";
+import { NavLink } from "react-router-dom";
 import { NavItem } from "./NavItem";
 
 interface BusinessSidebarProps {

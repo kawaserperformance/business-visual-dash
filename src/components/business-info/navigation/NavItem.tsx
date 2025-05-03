@@ -22,9 +22,9 @@ export const NavItem = memo(function NavItem({ to, label, completion, isActive }
   return (
     <NavLink 
       to={to} 
-      className={({ isActive }) => cn(
+      className={({ isActive: routeActive }) => cn(
         "flex items-center justify-between p-2 rounded-md transition-colors",
-        isActive 
+        (isActive || routeActive)
           ? "bg-primary/10 text-primary" 
           : "hover:bg-muted-foreground/10"
       )}
