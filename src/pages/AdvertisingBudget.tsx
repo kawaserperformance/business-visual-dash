@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "@/components/ui/sonner";
@@ -191,77 +190,75 @@ export default function AdBudgetAllocation() {
   
   // Main component render
   return (
-    <DashboardLayout>
-      <div dir="rtl" className="space-y-6">
-        <BudgetForm
-          totalBudget={totalBudget}
-          setTotalBudget={setTotalBudget}
-          totalPercentage={100}
-          saveBudgetPlan={saveBudgetPlan}
-          resetPlan={resetPlan}
-          exportPDF={exportPDF}
-          simulatedBudget={simulatedBudget}
-          setSimulatedBudget={setSimulatedBudget}
-          planName={planName}
-          setPlanName={setPlanName}
-          scenarios={savedPlans}
-        />
+    <div dir="rtl" className="space-y-6">
+      <BudgetForm
+        totalBudget={totalBudget}
+        setTotalBudget={setTotalBudget}
+        totalPercentage={100}
+        saveBudgetPlan={saveBudgetPlan}
+        resetPlan={resetPlan}
+        exportPDF={exportPDF}
+        simulatedBudget={simulatedBudget}
+        setSimulatedBudget={setSimulatedBudget}
+        planName={planName}
+        setPlanName={setPlanName}
+        scenarios={savedPlans}
+      />
 
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
-          <TabsList className="grid w-full max-w-lg grid-cols-3">
-            <TabsTrigger value="funnel" className="flex gap-2 items-center">
-              <Filter className="h-4 w-4" />
-              <span>القمع التسويقي</span>
-            </TabsTrigger>
-            <TabsTrigger value="charts" className="flex gap-2 items-center">
-              <PieChartIcon className="h-4 w-4" />
-              <span>الرسوم البيانية</span>
-            </TabsTrigger>
-            <TabsTrigger value="strategies" className="flex gap-2 items-center">
-              <Lightbulb className="h-4 w-4" />
-              <span>الاستراتيجيات</span>
-            </TabsTrigger>
-          </TabsList>
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
+        <TabsList className="grid w-full max-w-lg grid-cols-3">
+          <TabsTrigger value="funnel" className="flex gap-2 items-center">
+            <Filter className="h-4 w-4" />
+            <span>القمع التسويقي</span>
+          </TabsTrigger>
+          <TabsTrigger value="charts" className="flex gap-2 items-center">
+            <PieChartIcon className="h-4 w-4" />
+            <span>الرسوم البيانية</span>
+          </TabsTrigger>
+          <TabsTrigger value="strategies" className="flex gap-2 items-center">
+            <Lightbulb className="h-4 w-4" />
+            <span>الاستراتيجيات</span>
+          </TabsTrigger>
+        </TabsList>
 
-          <TabsContent value="funnel" className="space-y-6">
-            <Card>
-              <CardContent className="pt-6">
-                <FunnelBudgetDistribution
-                  totalBudget={totalBudget}
-                  funnelDistribution={funnelDistribution}
-                  onDistributionChange={handleFunnelDistributionChange}
-                  validationError={validationError}
-                />
-              </CardContent>
-            </Card>
-          </TabsContent>
-          
-          <TabsContent value="charts" className="space-y-6">
-            <Card>
-              <CardContent className="pt-6">
-                <ChartsView
-                  platforms={[]} // لن نستخدم المنصات بعد الآن
-                  totalBudget={totalBudget}
-                  funnelDistribution={funnelDistribution}
-                />
-              </CardContent>
-            </Card>
-          </TabsContent>
-          
-          <TabsContent value="strategies" className="space-y-6">
-            <Card>
-              <CardContent className="pt-6">
-                <StrategiesView
-                  platforms={[]} // لن نستخدم المنصات بعد الآن
-                  generalStrategy={budgetPlan.generalStrategy}
-                  funnelDistribution={funnelDistribution}
-                  totalBudget={totalBudget}
-                />
-              </CardContent>
-            </Card>
-          </TabsContent>
-        </Tabs>
-      </div>
-    </DashboardLayout>
+        <TabsContent value="funnel" className="space-y-6">
+          <Card>
+            <CardContent className="pt-6">
+              <FunnelBudgetDistribution
+                totalBudget={totalBudget}
+                funnelDistribution={funnelDistribution}
+                onDistributionChange={handleFunnelDistributionChange}
+                validationError={validationError}
+              />
+            </CardContent>
+          </Card>
+        </TabsContent>
+        
+        <TabsContent value="charts" className="space-y-6">
+          <Card>
+            <CardContent className="pt-6">
+              <ChartsView
+                platforms={[]} // لن نستخدم المنصات بعد الآن
+                totalBudget={totalBudget}
+                funnelDistribution={funnelDistribution}
+              />
+            </CardContent>
+          </Card>
+        </TabsContent>
+        
+        <TabsContent value="strategies" className="space-y-6">
+          <Card>
+            <CardContent className="pt-6">
+              <StrategiesView
+                platforms={[]} // لن نستخدم المنصات بعد الآن
+                generalStrategy={budgetPlan.generalStrategy}
+                funnelDistribution={funnelDistribution}
+                totalBudget={totalBudget}
+              />
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
+    </div>
   );
 }
