@@ -3,22 +3,31 @@ import React, { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useBusinessContext } from "@/contexts/BusinessContext";
-import { CheckCircle2, CloudOff, RefreshCw, Info } from "lucide-react";
+import { CheckCircle2, CloudOff, RefreshCw, Info, AlertCircle } from "lucide-react";
 
 export function SyncStatusIndicator() {
   const { lastSyncedAt, isOnline, hasPendingChanges, triggerSync } = useBusinessContext();
   const [timeAgo, setTimeAgo] = useState<string>("");
+  const [syncStatus, setSyncStatus] = useState<"synced" | "pending" | "offline" | "stale">("synced");
   
   // Format the last synced time
   useEffect(() => {
     const updateTimeAgo = () => {
       if (!lastSyncedAt) {
         setTimeAgo("لم تتم المزامنة بعد");
+        setSyncStatus("stale");
         return;
       }
       
       const now = new Date();
       const diff = now.getTime() - lastSyncedAt.getTime();
+      
+      // Check if data is stale (older than 1 hour)
+      if (diff > 60 * 60 * 1000) {
+        setSyncStatus("stale");
+      } else {
+        setSyncStatus(hasPendingChanges ? "pending" : isOnline ? "synced" : "offline");
+      }
       
       // Convert to appropriate time unit
       if (diff < 60000) {
@@ -39,7 +48,7 @@ export function SyncStatusIndicator() {
     const interval = setInterval(updateTimeAgo, 60000); // Update every minute
     
     return () => clearInterval(interval);
-  }, [lastSyncedAt]);
+  }, [lastSyncedAt, hasPendingChanges, isOnline]);
   
   // Handle status display
   const getStatusIndicator = () => {
@@ -61,6 +70,15 @@ export function SyncStatusIndicator() {
       };
     }
     
+    if (syncStatus === "stale") {
+      return {
+        icon: <AlertCircle className="h-4 w-4 ml-1" />,
+        label: "البيانات قديمة",
+        description: `آخر تحديث: ${timeAgo}. انقر للتحديث.`,
+        variant: "warning" as const
+      };
+    }
+    
     return {
       icon: <CheckCircle2 className="h-4 w-4 ml-1" />,
       label: "متزامن",
@@ -78,7 +96,7 @@ export function SyncStatusIndicator() {
           <Badge 
             variant={status.variant} 
             className="cursor-pointer flex items-center gap-1 px-2 py-1"
-            onClick={hasPendingChanges && isOnline ? triggerSync : undefined}
+            onClick={hasPendingChanges || syncStatus === "stale" ? triggerSync : undefined}
           >
             {status.icon}
             {status.label}
