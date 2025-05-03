@@ -14,7 +14,7 @@ import NotFound from "@/pages/NotFound";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "sonner";
 import { BusinessProvider } from "@/contexts/BusinessContext";
-import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
+import ProtectedRoute from "@/components/auth/ProtectedRoute";
 import Auth from "@/pages/Auth";
 import LandingPage from "@/pages/LandingPage";
 import "@/App.css";
