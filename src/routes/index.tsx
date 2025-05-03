@@ -12,6 +12,16 @@ const Settings = React.lazy(() => import("@/pages/Settings"));
 const Auth = React.lazy(() => import("@/pages/Auth"));
 const NotFound = React.lazy(() => import("@/pages/NotFound"));
 
+// Import additional pages
+const BreakEven = React.lazy(() => import("@/pages/BreakEven"));
+const Marketing = React.lazy(() => import("@/pages/Marketing"));
+const AdvertisingBudget = React.lazy(() => import("@/pages/AdvertisingBudget"));
+const AdBudgetAllocation = React.lazy(() => import("@/pages/AdBudgetAllocation"));
+const BusinessRules = React.lazy(() => import("@/pages/BusinessRules"));
+const Inventory = React.lazy(() => import("@/pages/Inventory"));
+const DataRelationships = React.lazy(() => import("@/pages/DataRelationships"));
+const BudgetPlanner = React.lazy(() => import("@/pages/BudgetPlanner"));
+
 export default function AppRoutes() {
   return (
     <React.Suspense fallback={<div className="p-8 text-center">جاري التحميل...</div>}>
@@ -40,6 +50,55 @@ export default function AppRoutes() {
         <Route path="/settings" element={
           <ProtectedRoute>
             <DashboardLayout><Settings /></DashboardLayout>
+          </ProtectedRoute>
+        } />
+        
+        {/* New Added Routes */}
+        <Route path="/break-even" element={
+          <ProtectedRoute>
+            <BreakEven />
+          </ProtectedRoute>
+        } />
+        
+        <Route path="/marketing" element={
+          <ProtectedRoute>
+            <Marketing />
+          </ProtectedRoute>
+        } />
+        
+        <Route path="/advertising-budget" element={
+          <ProtectedRoute>
+            <AdvertisingBudget />
+          </ProtectedRoute>
+        } />
+        
+        <Route path="/ad-budget-allocation" element={
+          <ProtectedRoute>
+            <AdBudgetAllocation />
+          </ProtectedRoute>
+        } />
+        
+        <Route path="/business-rules" element={
+          <ProtectedRoute>
+            <BusinessRules />
+          </ProtectedRoute>
+        } />
+        
+        <Route path="/inventory" element={
+          <ProtectedRoute>
+            <Inventory />
+          </ProtectedRoute>
+        } />
+        
+        <Route path="/data-relationships" element={
+          <ProtectedRoute>
+            <DataRelationships />
+          </ProtectedRoute>
+        } />
+        
+        <Route path="/budget-planner" element={
+          <ProtectedRoute>
+            <BudgetPlanner />
           </ProtectedRoute>
         } />
         
