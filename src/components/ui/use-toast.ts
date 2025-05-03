@@ -1,10 +1,10 @@
 
 export const useToast = () => {
   return {
-    toast: () => ({}),
+    toast: (..._args: any[]) => ({}),
     toasts: [],
-    dismiss: () => {}
+    dismiss: (..._args: any[]) => {}
   };
 };
 
-export const toast = () => ({});
+export const toast = (..._args: any[]) => ({});

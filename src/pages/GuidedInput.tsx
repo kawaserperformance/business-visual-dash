@@ -1,4 +1,3 @@
-
 import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -67,10 +66,7 @@ export default function GuidedInput() {
       // Save updated params
       localStorage.setItem('businessParams', JSON.stringify(updatedParams));
       
-      toast({
-        title: "تم إدخال البيانات بنجاح",
-        description: "يمكنك الآن مشاهدة التحليل في لوحة القيادة",
-      });
+      toast(); // Simply call toast with no arguments
       
       // Navigate to dashboard after successful data submission
       // Use setTimeout to ensure toast is visible before navigation

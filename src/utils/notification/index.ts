@@ -1,16 +1,16 @@
 
 export const notification = {
-  success: () => {},
-  error: () => {},
-  warning: () => {},
-  info: () => {},
-  loading: () => {},
-  notify: () => {},
-  dismiss: () => {},
-  update: () => {},
-  promise: () => {},
-  clearAll: () => {},
-  exists: () => false
+  success: (..._args: any[]) => {},
+  error: (..._args: any[]) => {},
+  warning: (..._args: any[]) => {},
+  info: (..._args: any[]) => {},
+  loading: (..._args: any[]) => {},
+  notify: (..._args: any[]) => {},
+  dismiss: (..._args: any[]) => {},
+  update: (..._args: any[]) => {},
+  promise: (..._args: any[]) => {},
+  clearAll: (..._args: any[]) => {},
+  exists: (..._args: any[]) => false
 };
 
 export const NotificationIds = {
@@ -23,3 +23,4 @@ export const NotificationIds = {
 };
 
 export type NotificationOptions = any;
+

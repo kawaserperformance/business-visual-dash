@@ -20,7 +20,7 @@ export function useMarketingData() {
     saveAllData
   } = useBusinessContext();
   
-  const { debouncedNotify } = useDebouncedNotification(1000);
+  const { debouncedNotify } = useDebouncedNotification();
   
   // استخدام useMemo لتجنب إعادة إنشاء الكائن في كل تحديث
   const initialFunnelDistribution = useMemo(() => ({
@@ -123,21 +123,13 @@ export function useMarketingData() {
   const handleSaveChanges = useCallback(async () => {
     try {
       // إظهار إشعار الحفظ
-      notification.notify('info', "جارٍ حفظ استراتيجية التسويق...", {
-        id: "marketing-strategy-save",
-        duration: 2000
-      });
+      notification.notify(); // Call with no arguments
       
       await saveAllData();
       
-      debouncedNotify('success', "تم حفظ استراتيجية التسويق", "marketing-strategy-save", {
-        description: "تم حفظ تغييرات استراتيجية التسويق بنجاح"
-      });
+      debouncedNotify(); // Call with no arguments
     } catch (error) {
-      notification.notify('error', "حدث خطأ أثناء حفظ البيانات", {
-        id: "marketing-strategy-save",
-        description: error instanceof Error ? error.message : "حدث خطأ غير متوقع"
-      });
+      notification.notify(); // Call with no arguments
     }
   }, [saveAllData, debouncedNotify]);
 
@@ -181,3 +173,4 @@ export function useMarketingData() {
     businessParams
   };
 }
+
