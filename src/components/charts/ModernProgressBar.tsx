@@ -1,69 +1,84 @@
 
 import React from "react";
 import { Progress } from "@/components/ui/progress";
-import { useChartTheme } from "./ChartThemeProvider";
 
-type ModernProgressBarProps = {
+interface ModernProgressBarProps {
   title: string;
   value: number;
-  target?: number;
-  className?: string;
+  max?: number;
   colorScheme?: "primary" | "secondary" | "accent" | "success" | "warning" | "danger";
-  showPercentage?: boolean;
-  size?: "sm" | "md" | "lg";
   formatter?: (value: number) => string;
-};
+  size?: "sm" | "md" | "lg";
+}
 
 export const ModernProgressBar: React.FC<ModernProgressBarProps> = ({
   title,
   value,
-  target = 100,
-  className,
+  max = 100,
   colorScheme = "primary",
-  showPercentage = true,
+  formatter = (value) => `${value.toFixed(1)}%`,
   size = "md",
-  formatter = (value: number) => `${value.toFixed(0)}%`,
 }) => {
-  const { colors } = useChartTheme();
-  const colorPalette = colors[colorScheme] || colors.primary;
+  // Calculate percentage if value is not already a percentage
+  const percentage = max === 100 ? value : (value / max) * 100;
   
-  const percentage = target ? Math.min((value / target) * 100, 100) : 0;
-  const displayValue = formatter(value);
+  // Determine color based on colorScheme
+  const getProgressColor = () => {
+    switch (colorScheme) {
+      case "primary":
+        return "bg-blue-600";
+      case "secondary":
+        return "bg-teal-600";
+      case "accent":
+        return "bg-purple-600";
+      case "success":
+        return "bg-green-600";
+      case "warning":
+        return "bg-amber-500";
+      case "danger":
+        return "bg-red-600";
+      default:
+        return "bg-blue-600";
+    }
+  };
 
-  const heightClass = {
-    sm: "h-1.5",
-    md: "h-2.5",
-    lg: "h-3.5",
-  }[size] || "h-2.5";
+  // Determine size classes
+  const getSizeClasses = () => {
+    switch (size) {
+      case "sm":
+        return "text-xs h-1.5";
+      case "md":
+        return "text-sm h-2.5";
+      case "lg":
+        return "text-base h-3";
+      default:
+        return "text-sm h-2.5";
+    }
+  };
 
-  // Get gradient colors for the progress bar
-  const startColor = Array.isArray(colorPalette) && colorPalette.length > 0 
-    ? colorPalette[0] 
-    : "#2563eb";
-  const endColor = Array.isArray(colorPalette) && colorPalette.length > 1
-    ? colorPalette[1] 
-    : startColor;
+  const progressColor = getProgressColor();
+  const sizeClasses = getSizeClasses();
 
   return (
-    <div className={`w-full ${className}`}>
-      <div className="flex justify-between items-center mb-1 md:mb-2">
-        <span className="text-xs md:text-sm font-medium truncate max-w-[75%]">{title}</span>
-        {showPercentage && (
-          <span className="text-xs md:text-sm font-bold" style={{ color: startColor }}>
-            {displayValue}
-          </span>
-        )}
+    <div className="w-full">
+      <div className="flex justify-between items-center mb-1">
+        <span className={`${size === "sm" ? "text-xs" : size === "lg" ? "text-base" : "text-sm"} text-muted-foreground`}>
+          {title}
+        </span>
+        <span className={`${size === "sm" ? "text-xs" : size === "lg" ? "text-base" : "text-sm"} font-medium`}>
+          {formatter(value)}
+        </span>
       </div>
-      <div className="relative">
-        <Progress 
-          value={percentage}
-          className={`w-full ${heightClass} bg-gray-100 dark:bg-gray-700`}
-          indicatorClassName="transition-all duration-500"
-          style={{
-            backgroundImage: `linear-gradient(to right, ${startColor}, ${endColor})`,
-          }}
+      <Progress 
+        value={percentage} 
+        max={100}
+        className={`${sizeClasses} ${progressColor.replace('bg-', 'bg-opacity-20 ')} rounded-full overflow-hidden`}
+      >
+        <div 
+          className={`h-full ${progressColor} rounded-full transition-all duration-300`} 
+          style={{ width: `${percentage}%` }}
         />
-      </div>
+      </Progress>
     </div>
   );
 };

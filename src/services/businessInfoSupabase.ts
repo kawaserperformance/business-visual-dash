@@ -1,3 +1,4 @@
+
 import { supabase, isOffline } from "@/integrations/supabase/client";
 import { BusinessInformation } from "@/types/business-info";
 import { toast } from "sonner";
@@ -114,10 +115,10 @@ export const saveBusinessInfoToSupabase = async (userId: string, businessInfo: B
 
     // Save to Supabase
     const { data, error } = await supabase.rpc(
-      'update_business_info',
+      'upsert_business_info',
       { 
         p_user_id: userId, 
-        p_business_info: businessInfo 
+        p_data: businessInfo 
       }
     );
 
@@ -156,44 +157,29 @@ export const syncBusinessInfo = async (userId: string): Promise<BusinessInformat
       return getBusinessInfoFromSupabase(userId);
     }
 
-    // Sync with server
-    const { data, error } = await supabase.rpc(
-      'sync_business_info',
-      { 
-        p_user_id: userId,
-        p_local_data: cachedData,
-        p_last_synced: lastSynced
+    // Try to synchronize with server
+    try {
+      // Since the sync_business_info function might not be available yet, 
+      // we'll just use a simple save and fetch approach
+      if (hasPendingOfflineChanges()) {
+        // Save local data to server
+        await saveBusinessInfoToSupabase(userId, cachedData);
       }
-    );
-
-    if (error) {
-      console.error("Error syncing business info:", error);
+      
+      // Fetch the latest data from server
+      const serverData = await getBusinessInfoFromSupabase(userId);
+      if (serverData) {
+        setLastSyncedTimestamp(new Date().toISOString());
+        setPendingOfflineChanges(false);
+        setCachedBusinessInfo(serverData);
+        return serverData;
+      }
+      
+      return cachedData;
+    } catch (syncError) {
+      console.error("Error during sync:", syncError);
       return cachedData;
     }
-
-    if (data && typeof data === 'object') {
-      const syncResult = data as {
-        success: boolean;
-        data: BusinessInformation;
-        synced_at: string;
-        source: 'local' | 'server';
-      };
-
-      if (syncResult.success) {
-        setLastSyncedTimestamp(syncResult.synced_at);
-        setPendingOfflineChanges(false);
-        
-        if (syncResult.source === 'server') {
-          // Server data is newer, update our cache
-          setCachedBusinessInfo(syncResult.data);
-          toast.success("تم تحديث البيانات من السيرفر");
-        }
-        
-        return syncResult.data;
-      }
-    }
-
-    return cachedData;
   } catch (error) {
     console.error("Unexpected error during sync:", error);
     return getCachedBusinessInfo();

@@ -1,7 +1,6 @@
 
 import React from "react";
-import { XAxis, YAxis, CartesianGrid, ReferenceLine } from "recharts";
-import { useMediaQuery } from "@/hooks/use-media-query";
+import { XAxis, YAxis, CartesianGrid, ReferenceLine, Label } from "recharts";
 
 interface ChartAxesProps {
   xAxisDataKey: string;
@@ -22,90 +21,63 @@ const ChartAxes: React.FC<ChartAxesProps> = ({
   referenceLine,
   referenceLabel
 }) => {
-  // Use more precise media queries for fine-tuning
-  const isMobile = useMediaQuery('(max-width: 639px)');
-  const isTablet = useMediaQuery('(min-width: 640px) and (max-width: 1023px)');
-  
-  // Calculate optimal sizes based on screen size
-  const fontSize = isMobile ? 7 : isTablet ? 9 : 11;
-  const axisColor = isDarkMode ? "#d1d5db" : "#4b5563";
-  const axisLineColor = isDarkMode ? "#374151" : "#d1d5db";
-  const labelSize = isMobile ? 9 : isTablet ? 10 : 12;
-  const xAxisHeight = isMobile ? 40 : isTablet ? 45 : 30;
-  const yAxisWidth = isMobile ? 25 : isTablet ? 35 : 50;
-  const xAxisAngle = isMobile ? -45 : isTablet ? -30 : 0;
-  const xAxisPadding = { left: isMobile ? 2 : 5, right: isMobile ? 2 : 5 };
-  
   return (
     <>
       <CartesianGrid 
         strokeDasharray="3 3" 
         vertical={false} 
-        className={`opacity-${isMobile ? '20' : '30'}`}
-        stroke={isDarkMode ? "#6b7280" : "#d1d5db"} 
+        className="opacity-30" 
       />
-      <XAxis
-        dataKey={xAxisDataKey}
+      <XAxis 
+        dataKey={xAxisDataKey} 
         tick={{ 
-          fill: axisColor,
-          fontSize: fontSize
+          fill: isDarkMode ? "#d1d5db" : "#4b5563", 
+          fontSize: isSmallScreen ? 8 : 11 
         }}
-        axisLine={{ stroke: axisLineColor }}
+        axisLine={{ stroke: isDarkMode ? "#374151" : "#d1d5db" }}
         tickLine={false}
-        padding={xAxisPadding}
-        label={(isMobile || isTablet) ? undefined : xAxisLabel ? { 
+        padding={{ left: 5, right: 5 }}
+        label={xAxisLabel && !isSmallScreen ? { 
           value: xAxisLabel, 
           position: "bottom", 
-          offset: 20,
-          fill: axisColor,
-          fontSize: labelSize
+          offset: 15, 
+          fill: isDarkMode ? "#d1d5db" : "#4b5563",
+          fontSize: 12
         } : undefined}
-        angle={xAxisAngle}
-        textAnchor={isMobile ? "end" : "middle"}
-        height={xAxisHeight}
-        tickFormatter={isMobile ? (value) => {
-          // Truncate long text on mobile
-          return typeof value === 'string' && value.length > 8 
-            ? `${value.substring(0, 8)}...` 
-            : value;
-        } : undefined}
+        textAnchor="end"
+        angle={isSmallScreen ? -45 : 0}
+        tickMargin={isSmallScreen ? 10 : 5}
+        height={isSmallScreen ? 60 : 30}
       />
-      <YAxis
+      <YAxis 
         tick={{ 
-          fill: axisColor,
-          fontSize: fontSize
+          fill: isDarkMode ? "#d1d5db" : "#4b5563", 
+          fontSize: isSmallScreen ? 8 : 11 
         }}
-        axisLine={{ stroke: axisLineColor }}
+        axisLine={{ stroke: isDarkMode ? "#374151" : "#d1d5db" }}
         tickLine={false}
-        width={yAxisWidth}
-        label={(isMobile || isTablet) ? undefined : yAxisLabel ? { 
+        width={isSmallScreen ? 35 : 60}
+        label={yAxisLabel && !isSmallScreen ? { 
           value: yAxisLabel, 
           angle: -90, 
-          position: "left",
-          fill: axisColor,
-          fontSize: labelSize
-        } : undefined}
-        tickFormatter={isMobile ? (value) => {
-          // Format large numbers on mobile
-          return value >= 1000000 
-            ? `${Math.round(value / 1000000)}M` 
-            : value >= 1000 
-              ? `${Math.round(value / 1000)}K` 
-              : value;
+          position: "left", 
+          offset: 0,
+          fill: isDarkMode ? "#d1d5db" : "#4b5563",
+          fontSize: 12
         } : undefined}
       />
       {referenceLine !== undefined && (
         <ReferenceLine
           y={referenceLine}
           stroke="#ef4444"
-          strokeWidth={isMobile ? 1 : 2}
+          strokeWidth={2}
           strokeDasharray="5 5"
           label={
-            (isMobile || isTablet) ? undefined : referenceLabel ? {
+            referenceLabel && !isSmallScreen ? {
               value: referenceLabel,
               position: "top",
               fill: "#ef4444",
-              fontSize: labelSize - 1,
+              fontSize: 11,
             } : undefined
           }
         />
