@@ -47,7 +47,18 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      get_business_info: {
+        Args: { p_user_id: string }
+        Returns: Json
+      }
+      sync_business_info: {
+        Args: { p_user_id: string; p_local_data: Json; p_last_synced: string }
+        Returns: Json
+      }
+      update_business_info: {
+        Args: { p_user_id: string; p_business_info: Json }
+        Returns: boolean
+      }
     }
     Enums: {
       [_ in never]: never

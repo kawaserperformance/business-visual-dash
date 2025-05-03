@@ -1,13 +1,16 @@
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { BusinessInformation, DEFAULT_BUSINESS_INFO } from "@/types/business-info";
 import { BusinessParams } from "@/utils/calculationUtils";
 import { toast } from "sonner";
 import { saveBusinessInfo } from "@/services/businessInfoSupabase";
+import { useAuth } from "@/contexts/AuthContext";
 
 export const useBusinessData = (businessParams: BusinessParams) => {
   const [businessInfo, setBusinessInfo] = useState<BusinessInformation | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [lastSavedAt, setLastSavedAt] = useState<Date | null>(null);
+  const { user } = useAuth();
   
   // Initialize default business information
   const initializeDefaultBusinessInfo = () => {
@@ -51,6 +54,19 @@ export const useBusinessData = (businessParams: BusinessParams) => {
     });
   };
 
+  // Save business data to database with debounced autosave
+  useEffect(() => {
+    if (businessInfo && user && lastSavedAt) {
+      const now = new Date();
+      const timeSinceLastSave = now.getTime() - lastSavedAt.getTime();
+      
+      // Only autosave if it's been more than 30 seconds since the last save
+      if (timeSinceLastSave > 30000) {
+        saveAllData();
+      }
+    }
+  }, [businessInfo, user]);
+
   // Save business data to database
   const saveAllData = async (updatedInfo?: BusinessInformation) => {
     try {
@@ -61,8 +77,16 @@ export const useBusinessData = (businessParams: BusinessParams) => {
         throw new Error("No data to save");
       }
       
-      // Pass the userId as a string (empty string for now, will be replaced by actual userId)
-      const result = await saveBusinessInfo("", dataToSave);
+      if (!user) {
+        toast.warning("لم يتم تسجيل الدخول", {
+          description: "تم حفظ البيانات محلياً فقط، قم بتسجيل الدخول لحفظها على السيرفر"
+        });
+        return false;
+      }
+      
+      // Pass the actual user ID from the auth context
+      const result = await saveBusinessInfo(user.id, dataToSave);
+      setLastSavedAt(new Date());
       
       if (result) {
         toast.success("تم حفظ البيانات", {
@@ -91,5 +115,6 @@ export const useBusinessData = (businessParams: BusinessParams) => {
     initializeDefaultBusinessInfo,
     updateBusinessInfo,
     saveAllData,
+    lastSavedAt
   };
 };

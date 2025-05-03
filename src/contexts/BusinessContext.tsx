@@ -1,10 +1,11 @@
 
-import React, { createContext, useContext, ReactNode } from 'react';
+import React, { createContext, useContext, ReactNode, useEffect } from 'react';
 import { BusinessInformation } from "@/types/business-info";
 import { BusinessParams, CalculationResults } from "@/utils/calculationUtils";
 import { useBusinessCalculations } from '@/hooks/useBusinessCalculations';
 import { useBusinessData } from '@/hooks/useBusinessData';
 import { useLoadBusinessData } from '@/hooks/useLoadBusinessData';
+import { useAuth } from '@/contexts/AuthContext';
 
 const defaultBusinessParams: BusinessParams = {
   monthlyUnits: 1000,
@@ -30,11 +31,14 @@ type BusinessContextType = {
   updateBusinessInfo: (field: keyof BusinessInformation, data: any) => void;
   saveAllData: () => Promise<void>;
   refreshData: () => Promise<void>;
+  triggerSync: () => void;
 };
 
 const BusinessContext = createContext<BusinessContextType | undefined>(undefined);
 
 export const BusinessProvider = ({ children }: { children: ReactNode }) => {
+  const { user, loading: authLoading } = useAuth();
+  
   // Use our custom hooks for better separation of concerns
   const {
     businessParams,
@@ -50,11 +54,12 @@ export const BusinessProvider = ({ children }: { children: ReactNode }) => {
     setIsLoading,
     initializeDefaultBusinessInfo,
     updateBusinessInfo,
-    saveAllData: saveBusinessData
+    saveAllData: saveBusinessData,
+    lastSavedAt
   } = useBusinessData(businessParams);
 
   // Load business data on initial mount
-  const { refreshData } = useLoadBusinessData(
+  const { refreshData, triggerSync } = useLoadBusinessData(
     isLoading,
     setIsLoading,
     businessInfo,
@@ -72,17 +77,31 @@ export const BusinessProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
+  // Auto-save on significant changes
+  useEffect(() => {
+    if (businessInfo && !isLoading && !authLoading && user) {
+      // If there have been changes and we haven't saved in the last 2 minutes
+      const shouldAutoSave = lastSavedAt === null || 
+        (new Date().getTime() - lastSavedAt.getTime() > 2 * 60 * 1000);
+      
+      if (shouldAutoSave) {
+        saveAllData();
+      }
+    }
+  }, [businessParams, user?.id]);
+
   return (
     <BusinessContext.Provider
       value={{
         businessInfo,
         businessParams,
         calculationResults,
-        isLoading,
+        isLoading: isLoading || authLoading,
         updateBusinessParams,
         updateBusinessInfo,
         saveAllData,
-        refreshData
+        refreshData,
+        triggerSync
       }}
     >
       {children}

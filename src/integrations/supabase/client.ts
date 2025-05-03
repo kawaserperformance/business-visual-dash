@@ -14,11 +14,26 @@ if (!supabaseAnonKey) {
   console.error('Missing VITE_SUPABASE_ANON_KEY environment variable. Please set it in your .env file.');
 }
 
-// Create a single supabase client for the entire app with additional configuration for auth
+// Create a single supabase client for the entire app with enhanced configuration
 export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
   auth: {
     persistSession: true,
     autoRefreshToken: true,
     storage: localStorage,
   },
+  realtime: {
+    params: {
+      eventsPerSecond: 10,
+    },
+  },
+  global: {
+    headers: {
+      'x-application-name': 'business-dashboard',
+    },
+  },
 });
+
+// Helper to determine if we're in an offline state
+export const isOffline = (): boolean => {
+  return !navigator.onLine;
+};

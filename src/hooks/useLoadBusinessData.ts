@@ -1,9 +1,10 @@
 
-import { useEffect } from 'react';
-import { getBusinessInfo } from "@/services/businessInfoSupabase";
+import { useEffect, useState } from 'react';
+import { getBusinessInfo, syncBusinessInfo, setupPeriodicSync, setupOnlineListener } from "@/services/businessInfoSupabase";
 import { toast } from "sonner";
 import { BusinessParams } from "@/utils/calculationUtils";
 import { BusinessInformation } from "@/types/business-info";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface BusinessInfoResponse {
   success: boolean;
@@ -19,13 +20,25 @@ export const useLoadBusinessData = (
   initializeDefaultBusinessInfo: () => void,
   setBusinessInfo: (info: BusinessInformation) => void
 ) => {
+  const { user } = useAuth();
+  const [syncTimeoutId, setSyncTimeoutId] = useState<NodeJS.Timeout | null>(null);
   
+  // Function to refresh data from backend
   const refreshData = async () => {
     try {
       setIsLoading(true);
       
-      // Get business info from database, passing an empty userId for now
-      const result = await getBusinessInfo("");
+      if (!user) {
+        console.log("No authenticated user, using default data");
+        if (!businessInfo) {
+          initializeDefaultBusinessInfo();
+        }
+        setIsLoading(false);
+        return;
+      }
+      
+      // Get business info from database using the authenticated user's ID
+      const result = await getBusinessInfo(user.id);
       
       // Create a proper response object
       const response: BusinessInfoResponse = {
@@ -56,7 +69,7 @@ export const useLoadBusinessData = (
           }
         });
         
-        toast("تم تحميل البيانات", {
+        toast.success("تم تحميل البيانات", {
           description: "تم تحميل بيانات النشاط التجاري بنجاح"
         });
       } else if (!businessInfo) {
@@ -65,7 +78,7 @@ export const useLoadBusinessData = (
       }
     } catch (error) {
       console.error("Error loading business data:", error);
-      toast("خطأ في تحميل البيانات", {
+      toast.error("خطأ في تحميل البيانات", {
           description: "لم نتمكن من تحميل البيانات المحفوظة."
       });
       
@@ -78,10 +91,50 @@ export const useLoadBusinessData = (
     }
   };
 
-  // Load data on initial mount
+  // Set up data synchronization when user changes
   useEffect(() => {
-    refreshData();
-  }, []);
+    if (user) {
+      // Set up periodic sync
+      const stopPeriodicSync = setupPeriodicSync(user.id);
+      
+      // Set up online/offline listener
+      const stopOnlineListener = setupOnlineListener(user.id);
+      
+      // Initial data load
+      refreshData();
+      
+      return () => {
+        stopPeriodicSync();
+        stopOnlineListener();
+        
+        // Clear any pending sync timeout
+        if (syncTimeoutId) {
+          clearTimeout(syncTimeoutId);
+        }
+      };
+    } else {
+      // Load data on initial mount even if no user
+      refreshData();
+    }
+  }, [user?.id]);
 
-  return { refreshData };
+  // Function to trigger a manual sync with debounce
+  const triggerSync = () => {
+    if (syncTimeoutId) {
+      clearTimeout(syncTimeoutId);
+    }
+    
+    if (user) {
+      const timeoutId = setTimeout(async () => {
+        const syncedData = await syncBusinessInfo(user.id);
+        if (syncedData) {
+          setBusinessInfo(syncedData);
+        }
+      }, 500); // Debounce for 500ms
+      
+      setSyncTimeoutId(timeoutId);
+    }
+  };
+
+  return { refreshData, triggerSync };
 };
