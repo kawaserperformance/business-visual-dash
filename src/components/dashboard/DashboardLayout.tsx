@@ -68,7 +68,11 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
 
   return (
     <div className="min-h-screen flex flex-col bg-custom-white">
-      <DashboardHeader setSidebarOpen={setSidebarOpen} sidebarOpen={sidebarOpen} />
+      <DashboardHeader 
+        heading="لوحة التحكم" 
+        setSidebarOpen={setSidebarOpen} 
+        sidebarOpen={sidebarOpen} 
+      />
       <div className="flex flex-1 overflow-hidden">
         <DashboardSidebar open={sidebarOpen} />
         <main className={`flex-1 overflow-y-auto ${getContentPadding()} bg-custom-white/95 backdrop-blur-sm`}>
