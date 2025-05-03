@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { BreakEvenChart } from "@/components/dashboard/BreakEvenChart";
@@ -15,9 +16,13 @@ import { Button } from "@/components/ui/button";
 import { Save, Download, RefreshCcw } from "lucide-react";
 import { useBusinessContext } from "@/contexts/BusinessContext";
 import { toast } from "sonner";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { isOffline } from "@/integrations/supabase/client";
 
 export default function BreakEven() {
   const [activeTab, setActiveTab] = useState("input");
+  const [isExporting, setIsExporting] = useState(false);
   const { 
     businessParams, 
     calculationResults, 
@@ -30,20 +35,39 @@ export default function BreakEven() {
   const costBreakdownData = generateCostBreakdownData(businessParams, calculationResults);
 
   const handleExportPDF = () => {
-    // Will be implemented in future updates
-    toast("قريباً", {
-      description: "سيتم إضافة ميزة تصدير التقرير كملف PDF في التحديثات القادمة."
-    });
+    setIsExporting(true);
+    
+    // Simulate export process
+    setTimeout(() => {
+      setIsExporting(false);
+      toast("قريباً", {
+        description: "سيتم إضافة ميزة تصدير التقرير كملف PDF في التحديثات القادمة."
+      });
+    }, 1000);
+  };
+  
+  const handleSave = async () => {
+    const success = await saveAllData();
+    
+    if (isOffline()) {
+      toast.info("تم حفظ البيانات محلياً", {
+        description: "ستتم مزامنة البيانات عند استعادة الاتصال بالإنترنت."
+      });
+    } else if (success) {
+      toast.success("تم حفظ البيانات بنجاح", {
+        description: "تم حفظ وتخزين بيانات النشاط التجاري."
+      });
+    }
   };
 
   return (
     <DashboardLayout>
       <div dir="rtl" className="space-y-6 pb-10">
-        <div className="flex justify-between items-center">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <h2 className="text-3xl font-bold tracking-tight">تحليل نقطة التعادل</h2>
-          <div className="flex space-x-2 space-x-reverse">
+          <div className="flex flex-wrap gap-2">
             <Button 
-              onClick={saveAllData} 
+              onClick={handleSave} 
               disabled={isLoading}
               className="flex items-center gap-2"
             >
@@ -53,7 +77,7 @@ export default function BreakEven() {
             <Button
               variant="outline"
               onClick={refreshData}
-              disabled={isLoading}
+              disabled={isLoading || isOffline()}
               className="flex items-center gap-2"
             >
               <RefreshCcw className="h-4 w-4" />
@@ -62,6 +86,7 @@ export default function BreakEven() {
             <Button 
               variant="outline" 
               onClick={handleExportPDF}
+              disabled={isExporting}
               className="flex items-center gap-2"
             >
               <Download className="h-4 w-4" />
@@ -69,6 +94,17 @@ export default function BreakEven() {
             </Button>
           </div>
         </div>
+
+        {isOffline() && (
+          <Alert variant="warning" className="bg-amber-50 border-amber-200">
+            <AlertTitle className="flex items-center gap-2">
+              وضع عدم الاتصال <Badge variant="outline" className="bg-amber-100">Offline</Badge>
+            </AlertTitle>
+            <AlertDescription>
+              أنت تعمل حالياً في وضع عدم الاتصال. سيتم حفظ التغييرات محلياً ومزامنتها عند استعادة الاتصال بالإنترنت.
+            </AlertDescription>
+          </Alert>
+        )}
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
           <TabsList className="grid w-full grid-cols-2">

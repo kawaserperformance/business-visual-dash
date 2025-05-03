@@ -4,7 +4,7 @@ import { SyncStatusIndicator } from "./SyncStatusIndicator";
 
 export function DashboardSyncIndicator() {
   return (
-    <div className="hidden md:flex items-center">
+    <div className="flex items-center">
       <SyncStatusIndicator />
     </div>
   );
