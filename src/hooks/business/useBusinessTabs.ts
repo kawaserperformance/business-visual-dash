@@ -113,9 +113,9 @@ function calculateCompletionPercentage(sectionData: any, fields: string[]): numb
       else if (typeof value === 'string') {
         if (value.trim() !== '') completedFields++;
       }
-      // For objects, just check existence
+      // For objects, check if it exists and has properties
       else if (typeof value === 'object') {
-        if (value !== null && Object.keys(value).length > 0) completedFields++;
+        if (value !== null && Object.keys(value as object).length > 0) completedFields++;
       }
       // For other values, consider complete
       else {
