@@ -11,20 +11,20 @@ import ChartThemeProvider from "@/components/charts/ChartThemeProvider";
 
 function App() {
   return (
-    <ThemeProvider defaultTheme="light" storageKey="theme">
-      <AuthProvider>
-        <DataSyncProvider>
-          <BusinessProvider>
-            <ChartThemeProvider>
-              <Router>
+    <Router>
+      <ThemeProvider defaultTheme="light" storageKey="theme">
+        <AuthProvider>
+          <DataSyncProvider>
+            <BusinessProvider>
+              <ChartThemeProvider>
                 <AppRoutes />
                 <Toaster position="top-center" dir="rtl" />
-              </Router>
-            </ChartThemeProvider>
-          </BusinessProvider>
-        </DataSyncProvider>
-      </AuthProvider>
-    </ThemeProvider>
+              </ChartThemeProvider>
+            </BusinessProvider>
+          </DataSyncProvider>
+        </AuthProvider>
+      </ThemeProvider>
+    </Router>
   );
 }
 

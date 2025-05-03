@@ -16,6 +16,11 @@ export default function UserProfileButton() {
 
   const userInitials = user.email ? user.email.substring(0, 2).toUpperCase() : "U";
   
+  const handleSignOut = async () => {
+    await signOut();
+    navigate("/auth");
+  };
+  
   return (
     <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
       <DropdownMenuTrigger asChild>
@@ -38,7 +43,7 @@ export default function UserProfileButton() {
           <span>الإعدادات</span>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={() => signOut()}>
+        <DropdownMenuItem onClick={handleSignOut}>
           <LogOut className="ml-2 h-4 w-4" />
           <span>تسجيل الخروج</span>
         </DropdownMenuItem>

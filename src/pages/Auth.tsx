@@ -1,5 +1,4 @@
-
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -28,7 +27,7 @@ type LoginFormValues = z.infer<typeof loginSchema>;
 type SignupFormValues = z.infer<typeof signupSchema>;
 
 export default function Auth() {
-  const { signIn, signUp, user } = useAuth();
+  const { signIn, signUp, user, isAuthenticated } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
   const [activeTab, setActiveTab] = useState<"login" | "signup">("login");
   const [showPassword, setShowPassword] = useState(false);
@@ -36,10 +35,11 @@ export default function Auth() {
   const navigate = useNavigate();
 
   // Redirect if user is already logged in
-  if (user) {
-    navigate("/dashboard");
-    return null;
-  }
+  useEffect(() => {
+    if (isAuthenticated) {
+      navigate("/");
+    }
+  }, [isAuthenticated, navigate]);
 
   const loginForm = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -62,6 +62,7 @@ export default function Auth() {
     setIsLoading(true);
     try {
       await signIn(data.email, data.password);
+      navigate("/");
     } catch (error) {
       console.error(error);
     } finally {
@@ -80,6 +81,11 @@ export default function Auth() {
     } finally {
       setIsLoading(false);
     }
+  }
+
+  // If already redirecting, don't render the form
+  if (isAuthenticated) {
+    return null;
   }
 
   return (
