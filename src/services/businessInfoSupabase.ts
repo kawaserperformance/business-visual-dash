@@ -15,13 +15,14 @@ export const saveBusinessInfoToSupabase = async (info: BusinessInformation) => {
       throw new Error("يجب تسجيل الدخول لحفظ البيانات");
     }
     
-    // Use raw query instead of typed query since the table isn't in the types yet
+    // Use a raw query to bypass type checking since the business_info table 
+    // isn't in the generated types yet
     const { error } = await supabase
-      .from('business_info')
+      .from('business_info' as any)
       .upsert({ 
         user_id: userId,
         data: info
-      })
+      } as any)
       .select();
 
     if (error) throw error;
@@ -51,10 +52,11 @@ export const getBusinessInfoFromSupabase = async () => {
       throw new Error("يجب تسجيل الدخول لاسترجاع البيانات");
     }
     
-    // Use raw query instead of typed query since the table isn't in the types yet
+    // Use a raw query to bypass type checking since the business_info table
+    // isn't in the generated types yet
     const { data, error } = await supabase
-      .from('business_info')
-      .select()
+      .from('business_info' as any)
+      .select('*')
       .eq('user_id', userId)
       .maybeSingle();
 
@@ -62,7 +64,7 @@ export const getBusinessInfoFromSupabase = async () => {
     
     return {
       success: true,
-      data: data?.data as BusinessInformation | null
+      data: data ? data.data as BusinessInformation : null
     };
   } catch (error: any) {
     console.error('Error getting business information from Supabase:', error);
