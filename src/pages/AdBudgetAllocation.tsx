@@ -1,11 +1,10 @@
-
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "@/components/ui/sonner";
-import { Funnel, Lightbulb, PieChart as PieChartIcon } from "lucide-react";
+import { FunnelIcon, Lightbulb, PieChart as PieChartIcon } from "lucide-react";
 import { BudgetPlan, Platform } from "@/features/advertising/types/budget-plan";
 import { BudgetForm } from "@/features/advertising/components/BudgetForm";
 import { ChartsView } from "@/features/advertising/components/ChartsView";
@@ -188,7 +187,7 @@ export default function AdBudgetAllocation() {
 
     toast.success(language === "ar" ? "تم تصدير خطة الميزانية بنجاح كملف PDF" : "Budget plan exported successfully as PDF");
   };
-
+  
   // Main component render
   return (
     <DashboardLayout>

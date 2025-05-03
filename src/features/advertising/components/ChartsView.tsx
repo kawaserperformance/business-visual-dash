@@ -5,9 +5,9 @@ import ChartThemeProvider from "@/components/charts/ChartThemeProvider";
 import { ModernPieChart } from "@/components/charts/ModernPieChart";
 import { BudgetDistributionChart } from "./BudgetDistributionChart";
 import { ModernBarChart } from "@/components/charts/ModernBarChart";
-import { Platform } from "../../types/budget-plan";
+import { Platform } from "@/features/advertising/types/budget-plan";
 import { formatCurrency } from "@/utils/calculationUtils";
-import { Funnel } from "lucide-react";
+import { FunnelIcon } from "lucide-react";
 
 interface ChartsViewProps {
   platforms: Platform[];
@@ -37,7 +37,7 @@ export const ChartsView: React.FC<ChartsViewProps> = ({ platforms, totalBudget, 
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Funnel className="h-5 w-5" />
+            <FunnelIcon className="h-5 w-5" />
             توزيع ميزانية القمع التسويقي
           </CardTitle>
         </CardHeader>

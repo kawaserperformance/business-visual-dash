@@ -1,10 +1,11 @@
+
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "@/components/ui/sonner";
-import { Funnel, Lightbulb, PieChart as PieChartIcon } from "lucide-react";
+import { FunnelIcon, Lightbulb, PieChart as PieChartIcon } from "lucide-react";
 import { BudgetPlan, Platform } from "@/features/advertising/types/budget-plan";
 import { BudgetForm } from "@/features/advertising/components/BudgetForm";
 import { ChartsView } from "@/features/advertising/components/ChartsView";
@@ -14,6 +15,7 @@ import { exportToPDF } from "@/features/advertising/utils/pdfExport";
 import { ResultMetrics } from "@/features/advertising/types";
 import { saveBudgetPlan as saveBudgetPlanToStorage, getAllBudgetPlans, getCurrentPlan, deletePlan } from "@/features/advertising/services/budgetStorage";
 import { FunnelBudgetDistribution } from "@/features/advertising/components/FunnelBudgetDistribution";
+import { useAdvertisingBudget } from "@/features/advertising/hooks/useAdvertisingBudget";
 
 export default function AdBudgetAllocation() {
   const [totalBudget, setTotalBudget] = useState<number>(10000);
@@ -55,7 +57,7 @@ export default function AdBudgetAllocation() {
   const [activeTab, setActiveTab] = useState<string>("funnel");
   const [isEditing, setIsEditing] = useState(true);
   const navigate = useNavigate();
-
+  
   // Load saved plans on mount
   useEffect(() => {
     const response = getAllBudgetPlans();
@@ -187,11 +189,6 @@ export default function AdBudgetAllocation() {
 
     toast.success(language === "ar" ? "تم تصدير خطة الميزانية بنجاح كملف PDF" : "Budget plan exported successfully as PDF");
   };
-
-  const {
-    funnelDistribution = { tofu: 40, mofu: 40, bofu: 20 },
-    handleFunnelDistributionChange = (stage, value) => {}
-  } = useAdvertisingBudget();
   
   // Main component render
   return (
@@ -214,7 +211,7 @@ export default function AdBudgetAllocation() {
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
           <TabsList className="grid w-full max-w-lg grid-cols-3">
             <TabsTrigger value="funnel" className="flex gap-2 items-center">
-              <Funnel className="h-4 w-4" />
+              <FunnelIcon className="h-4 w-4" />
               <span>القمع التسويقي</span>
             </TabsTrigger>
             <TabsTrigger value="charts" className="flex gap-2 items-center">

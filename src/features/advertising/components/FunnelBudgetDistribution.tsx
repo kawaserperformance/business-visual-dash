@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Funnel, AlertCircle } from "lucide-react";
+import { FunnelIcon, AlertCircle } from "lucide-react";
 import { formatCurrency } from "@/utils/calculationUtils";
 
 interface FunnelStage {
@@ -72,7 +72,7 @@ export const FunnelBudgetDistribution: React.FC<FunnelBudgetDistributionProps> =
     <Card>
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2">
-          <Funnel className="h-5 w-5" />
+          <FunnelIcon className="h-5 w-5" />
           <span>توزيع القمع التسويقي</span>
         </CardTitle>
       </CardHeader>
