@@ -1,25 +1,14 @@
 
 import React from "react";
 import { 
-  LineChart, Line, XAxis, YAxis, CartesianGrid, 
-  Tooltip, Legend, ResponsiveContainer, Area, 
-  ComposedChart, ReferenceLine 
+  ComposedChart, ResponsiveContainer 
 } from "recharts";
-import { chartColors, CustomTooltip, GradientPack, useChartTheme } from "./ChartThemeProvider";
+import { useChartTheme, GradientPack } from "./ChartThemeProvider";
+import ChartAxes from "./ChartAxes";
+import ChartLineRenderer from "./ChartLineRenderer";
+import ChartLegendTooltip from "./ChartLegendTooltip";
+import { LineDataConfig, getDefaultProps } from "./LineConfigs";
 import { formatCurrency } from "@/utils/calculationUtils";
-
-type LineDataConfig = {
-  dataKey: string;
-  color?: string;
-  name?: string;
-  type?: "monotone" | "linear" | "step" | "basis";
-  strokeWidth?: number;
-  dot?: boolean | { r?: number; strokeWidth?: number; fill?: string };
-  activeDot?: boolean | { r?: number; strokeWidth?: number };
-  isArea?: boolean;
-  opacity?: number;
-  colorIndex?: number;
-};
 
 type ModernLineChartProps = {
   data: any[];
@@ -35,6 +24,9 @@ type ModernLineChartProps = {
   referenceLabel?: string;
 };
 
+// Import chartColors from ChartThemeProvider without creating circular dependency
+import { chartColors } from "./ChartThemeProvider";
+
 export const ModernLineChart: React.FC<ModernLineChartProps> = ({
   data,
   lines,
@@ -49,7 +41,6 @@ export const ModernLineChart: React.FC<ModernLineChartProps> = ({
   referenceLabel,
 }) => {
   const { colors, isDarkMode } = useChartTheme();
-  const colorPalette = colors[colorScheme];
   
   // Detect if we're on a small screen
   const isSmallScreen = typeof window !== 'undefined' && window.innerWidth < 768;
@@ -87,125 +78,30 @@ export const ModernLineChart: React.FC<ModernLineChartProps> = ({
               <GradientPack key={key} id={key} colors={value} />
             ))}
           </defs>
-          <CartesianGrid 
-            strokeDasharray="3 3" 
-            vertical={false} 
-            className="opacity-30" 
+          
+          {/* Chart Axes */}
+          <ChartAxes 
+            xAxisDataKey={xAxisDataKey}
+            xAxisLabel={xAxisLabel}
+            yAxisLabel={yAxisLabel}
+            isDarkMode={isDarkMode}
+            isSmallScreen={isSmallScreen}
+            referenceLine={referenceLine}
+            referenceLabel={referenceLabel}
           />
-          <XAxis
-            dataKey={xAxisDataKey}
-            tick={{ 
-              fill: isDarkMode ? "#d1d5db" : "#4b5563",
-              fontSize: isSmallScreen ? 8 : 11
-            }}
-            axisLine={{ stroke: isDarkMode ? "#374151" : "#d1d5db" }}
-            tickLine={false}
-            padding={{ left: 5, right: 5 }}
-            label={xAxisLabel && !isSmallScreen ? { 
-              value: xAxisLabel, 
-              position: "bottom", 
-              offset: 20,
-              fill: isDarkMode ? "#d1d5db" : "#4b5563",
-              fontSize: 12
-            } : undefined}
-            angle={isSmallScreen ? -45 : 0}
-            textAnchor={isSmallScreen ? "end" : "middle"}
-            height={isSmallScreen ? 50 : 30}
+          
+          {/* Legend and Tooltip */}
+          <ChartLegendTooltip 
+            isSmallScreen={isSmallScreen}
+            formatter={formatter}
           />
-          <YAxis
-            tick={{ 
-              fill: isDarkMode ? "#d1d5db" : "#4b5563",
-              fontSize: isSmallScreen ? 8 : 11
-            }}
-            axisLine={{ stroke: isDarkMode ? "#374151" : "#d1d5db" }}
-            tickLine={false}
-            width={isSmallScreen ? 30 : 50}
-            label={yAxisLabel && !isSmallScreen ? { 
-              value: yAxisLabel, 
-              angle: -90, 
-              position: "left",
-              fill: isDarkMode ? "#d1d5db" : "#4b5563",
-              fontSize: 12
-            } : undefined}
+          
+          {/* Chart Lines */}
+          <ChartLineRenderer 
+            lines={lines}
+            colors={colors}
+            isSmallScreen={isSmallScreen}
           />
-          <Tooltip
-            content={<CustomTooltip formatter={formatter} />}
-            wrapperStyle={{ direction: 'rtl' }} // RTL support for tooltip
-          />
-          <Legend
-            verticalAlign="top"
-            height={isSmallScreen ? 24 : 36}
-            iconType="circle"
-            iconSize={isSmallScreen ? 6 : 8}
-            wrapperStyle={{ 
-              paddingBottom: isSmallScreen ? "5px" : "10px",
-              fontSize: isSmallScreen ? 8 : 11,
-              direction: 'rtl' // RTL support for legend
-            }}
-          />
-          {referenceLine !== undefined && (
-            <ReferenceLine
-              y={referenceLine}
-              stroke="#ef4444"
-              strokeWidth={2}
-              strokeDasharray="5 5"
-              label={
-                referenceLabel && !isSmallScreen ? {
-                  value: referenceLabel,
-                  position: "top",
-                  fill: "#ef4444",
-                  fontSize: 11,
-                } : undefined
-              }
-            />
-          )}
-          {lines.map((line, index) => {
-            const colorIndex = line.colorIndex !== undefined ? line.colorIndex : index;
-            const colorKey = Object.keys(colors.gradients)[colorIndex % Object.keys(colors.gradients).length] as keyof typeof colors.gradients;
-            const lineColor = line.color || colors.gradients[colorKey][0];
-            
-            // Scale down certain values for small screens
-            const strokeWidth = isSmallScreen ? (line.strokeWidth || 2) * 0.75 : (line.strokeWidth || 2);
-            const dotRadius = isSmallScreen ? 2 : 4;
-            const activeDotRadius = isSmallScreen ? 4 : 6;
-            
-            // Fix the spread types errors by using proper types
-            const dotConfig = line.dot === false ? false : 
-              (typeof line.dot === 'object' ? 
-                { r: dotRadius, strokeWidth: 2, fill: "#fff", ...line.dot } : 
-                { r: dotRadius, strokeWidth: 2, fill: "#fff" });
-                
-            const activeDotConfig = line.activeDot === false ? false : 
-              (typeof line.activeDot === 'object' ? 
-                { r: activeDotRadius, strokeWidth: 0, ...line.activeDot } : 
-                { r: activeDotRadius, strokeWidth: 0 });
-            
-            return line.isArea ? (
-              <Area
-                key={line.dataKey}
-                type={line.type || "monotone"}
-                dataKey={line.dataKey}
-                name={line.name || line.dataKey}
-                stroke={lineColor}
-                fillOpacity={line.opacity || 0.3}
-                fill={`url(#${colorKey}-gradient)`}
-                strokeWidth={strokeWidth}
-                dot={dotConfig}
-                activeDot={activeDotConfig}
-              />
-            ) : (
-              <Line
-                key={line.dataKey}
-                type={line.type || "monotone"}
-                dataKey={line.dataKey}
-                name={line.name || line.dataKey}
-                stroke={lineColor}
-                strokeWidth={strokeWidth}
-                dot={dotConfig}
-                activeDot={activeDotConfig}
-              />
-            );
-          })}
         </ComposedChart>
       </ResponsiveContainer>
     </div>
