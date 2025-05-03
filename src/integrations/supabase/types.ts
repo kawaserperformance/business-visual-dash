@@ -133,6 +133,10 @@ export type Database = {
         Args: { p_user_id: string; p_business_info: Json }
         Returns: boolean
       }
+      upsert_business_info: {
+        Args: { p_user_id: string; p_data: Json }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never

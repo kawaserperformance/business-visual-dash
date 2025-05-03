@@ -18,6 +18,11 @@ export const BudgetSimulator: React.FC<BudgetSimulatorProps> = ({
   onSimulatedBudgetChange,
   onApplySimulatedBudget
 }) => {
+  // تنسيق العملة
+  const formatCurrency = (value: number) => {
+    return value.toLocaleString('ar-SA');
+  };
+  
   return (
     <div className="pt-2">
       <div className="flex items-center gap-2">
@@ -33,9 +38,9 @@ export const BudgetSimulator: React.FC<BudgetSimulatorProps> = ({
         className="w-full"
       />
       <div className="flex justify-between text-sm text-muted-foreground pt-1">
-        <span>100,000</span>
-        <span>300,000</span>
-        <span>500,000</span>
+        <span>{formatCurrency(100000)}</span>
+        <span>{formatCurrency(300000)}</span>
+        <span>{formatCurrency(500000)}</span>
       </div>
       {simulatedBudget !== totalBudget && (
         <Button 
@@ -43,7 +48,7 @@ export const BudgetSimulator: React.FC<BudgetSimulatorProps> = ({
           onClick={onApplySimulatedBudget}
           className="w-full mt-2"
         >
-          تطبيق الميزانية المقترحة: {simulatedBudget.toLocaleString()}
+          تطبيق الميزانية المقترحة: {formatCurrency(simulatedBudget)}
         </Button>
       )}
     </div>
