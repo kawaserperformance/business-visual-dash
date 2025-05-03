@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { Wifi, WifiOff, CloudSync, CloudOff, Check, AlertCircle } from 'lucide-react';
+import { Wifi, WifiOff, Cloud, CloudOff, Check, AlertCircle } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { ar } from 'date-fns/locale';
 import {

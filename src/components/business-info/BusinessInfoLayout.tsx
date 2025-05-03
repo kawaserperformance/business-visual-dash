@@ -1,3 +1,4 @@
+
 import React, { useEffect } from "react";
 import { Outlet, useNavigate, useLocation } from "react-router-dom";
 import { useBusinessContext } from "@/contexts/BusinessContext";
@@ -154,12 +155,17 @@ export function BusinessInfoLayout() {
     return <BusinessLoadingState />;
   }
 
+  // Changed handleImport to match expected signature (no arguments)
+  const handleImportWrapper = () => {
+    handleImport();
+  };
+
   return (
     <div className="space-y-6 animate-fade-in">
       <BusinessInfoHeader 
         onSave={handleSave} 
         onExport={handleExport}
-        onImport={handleImport}
+        onImport={handleImportWrapper}
         completionPercentage={completionData.totalPercentage}
         lastSaveTime={lastSaveTime}
         isOnline={isOnline}
