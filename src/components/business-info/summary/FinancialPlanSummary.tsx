@@ -1,17 +1,33 @@
 
-import React from "react";
+import React, { useMemo } from "react";
 import { LineChart } from "lucide-react";
 import { BusinessInformation } from "@/types/business-info";
 import { formatCurrency } from "@/utils/calculationUtils";
 import { Separator } from "@/components/ui/separator";
+import { useBusinessContext } from "@/contexts/BusinessContext";
 
 interface FinancialPlanSummaryProps {
   businessInfo: BusinessInformation;
 }
 
 export const FinancialPlanSummary: React.FC<FinancialPlanSummaryProps> = ({ businessInfo }) => {
-  // Calculate total monthly cost
-  const calculateTotalMonthlyCost = () => {
+  const { calculationResults } = useBusinessContext();
+  
+  // استخدام النتائج المحسوبة من BusinessContext بدلاً من إعادة الحساب
+  const financialMetrics = useMemo(() => {
+    return {
+      // استخدام القيم المحسوبة من calculationResults إن وجدت
+      totalMonthlyCost: calculationResults?.totalMonthlyCost || calculateTotalMonthlyCost(),
+      estimatedMonthlyRevenue: calculationResults?.totalMonthlySales || calculateEstimatedMonthlyRevenue(),
+      monthlyProfit: calculationResults?.monthlyProfit || 
+                     (calculateEstimatedMonthlyRevenue() - calculateTotalMonthlyCost()),
+      breakEvenTimeframe: businessInfo.financialPlan.breakEvenTimeframe || 
+                         (calculationResults?.paybackPeriodMonths ? Math.ceil(calculationResults.paybackPeriodMonths) : 0)
+    };
+  }, [businessInfo, calculationResults]);
+
+  // احتساب إجمالي التكاليف الشهرية
+  function calculateTotalMonthlyCost() {
     const { financialPlan, marketingStrategy } = businessInfo;
     return financialPlan.monthlyFixedCost + 
            marketingStrategy.contentProductionCost + 
@@ -19,17 +35,13 @@ export const FinancialPlanSummary: React.FC<FinancialPlanSummaryProps> = ({ busi
            marketingStrategy.marketingTeamCost;
   };
 
-  // Calculate estimated monthly revenue
-  const calculateEstimatedMonthlyRevenue = () => {
+  // احتساب الإيرادات الشهرية المتوقعة
+  function calculateEstimatedMonthlyRevenue() {
     const { financialPlan, productsServices } = businessInfo;
     return financialPlan.expectedMonthlyUnits * productsServices.averageSellingPrice;
   };
 
-  const totalMonthlyCost = calculateTotalMonthlyCost();
-  const estimatedMonthlyRevenue = calculateEstimatedMonthlyRevenue();
-  const estimatedMonthlyProfit = estimatedMonthlyRevenue - totalMonthlyCost;
-
-  // Content for financial plan section
+  // محتوى قسم الخطة المالية
   const renderContent = () => {
     if (businessInfo.financialPlan.monthlyFixedCost === 0) {
       return (
@@ -44,16 +56,16 @@ export const FinancialPlanSummary: React.FC<FinancialPlanSummaryProps> = ({ busi
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="p-4 bg-muted/50 rounded-lg text-center">
             <p className="text-sm text-muted-foreground">التكلفة الشهرية</p>
-            <p className="text-xl font-bold">{formatCurrency(totalMonthlyCost)}</p>
+            <p className="text-xl font-bold">{formatCurrency(financialMetrics.totalMonthlyCost)}</p>
           </div>
           <div className="p-4 bg-muted/50 rounded-lg text-center">
             <p className="text-sm text-muted-foreground">الإيرادات الشهرية المتوقعة</p>
-            <p className="text-xl font-bold">{formatCurrency(estimatedMonthlyRevenue)}</p>
+            <p className="text-xl font-bold">{formatCurrency(financialMetrics.estimatedMonthlyRevenue)}</p>
           </div>
           <div className="p-4 bg-muted/50 rounded-lg text-center">
             <p className="text-sm text-muted-foreground">الربح الشهري المتوقع</p>
-            <p className={`text-xl font-bold ${estimatedMonthlyProfit < 0 ? "text-destructive" : ""}`}>
-              {formatCurrency(estimatedMonthlyProfit)}
+            <p className={`text-xl font-bold ${financialMetrics.monthlyProfit < 0 ? "text-destructive" : ""}`}>
+              {formatCurrency(financialMetrics.monthlyProfit)}
             </p>
           </div>
         </div>
@@ -67,7 +79,9 @@ export const FinancialPlanSummary: React.FC<FinancialPlanSummaryProps> = ({ busi
           </div>
           <div className="space-y-1">
             <p className="text-sm text-muted-foreground">فترة نقطة التعادل</p>
-            <p className="font-semibold">{businessInfo.financialPlan.breakEvenTimeframe} شهر</p>
+            <p className="font-semibold">
+              {financialMetrics.breakEvenTimeframe} شهر
+            </p>
           </div>
           <div className="space-y-1">
             <p className="text-sm text-muted-foreground">الوحدات المتوقعة شهرياً</p>
@@ -78,6 +92,26 @@ export const FinancialPlanSummary: React.FC<FinancialPlanSummaryProps> = ({ busi
             <p className="font-semibold">{businessInfo.financialPlan.expectedRevenueGrowth}%</p>
           </div>
         </div>
+        
+        {calculationResults && (
+          <>
+            <Separator className="my-2" />
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="space-y-1">
+                <p className="text-sm text-muted-foreground">نقطة التعادل (الوحدات)</p>
+                <p className="font-semibold">{Math.round(calculationResults.breakEvenUnits)} وحدة</p>
+              </div>
+              <div className="space-y-1">
+                <p className="text-sm text-muted-foreground">نقطة التعادل (الإيرادات)</p>
+                <p className="font-semibold">{formatCurrency(calculationResults.breakEvenRevenue)}</p>
+              </div>
+              <div className="space-y-1">
+                <p className="text-sm text-muted-foreground">العائد على الاستثمار</p>
+                <p className="font-semibold">{calculationResults.roi.toFixed(1)}%</p>
+              </div>
+            </div>
+          </>
+        )}
       </div>
     );
   };

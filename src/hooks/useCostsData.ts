@@ -1,32 +1,35 @@
 
 import { useMemo } from "react";
-import { generateSensitivityScenarios, generateCostBreakdownData, generateMarketingCostData } from "@/utils/calculationUtils";
-import { useBusinessContext } from "@/contexts/BusinessContext";
+import { 
+  generateSensitivityScenarios, 
+  generateCostBreakdownData, 
+  generateMarketingCostData, 
+  BusinessParams,
+  CalculationResults
+} from "@/utils/calculationUtils";
 
-export const useCostsData = () => {
-  const { 
-    businessParams, 
-    calculationResults: results,
-  } = useBusinessContext();
-
-  // Generate cost breakdown data for the pie chart
-  const costBreakdownData = useMemo(() => {
-    return generateCostBreakdownData(businessParams, results);
-  }, [businessParams, results]);
-
-  // Generate marketing cost breakdown data for the pie chart
-  const marketingCostData = useMemo(() => {
-    return generateMarketingCostData(businessParams, results);
-  }, [businessParams, results]);
-
-  // Generate sensitivity scenarios for the table
+export const useCostsData = (
+  businessParams: BusinessParams,
+  calculationResults: CalculationResults
+) => {
+  // توليد بيانات تحليل الحساسية
   const sensitivityScenarios = useMemo(() => {
     return generateSensitivityScenarios(businessParams);
   }, [businessParams]);
 
+  // توليد بيانات توزيع التكاليف
+  const costBreakdownData = useMemo(() => {
+    return generateCostBreakdownData(businessParams, calculationResults);
+  }, [businessParams, calculationResults]);
+
+  // توليد بيانات تكاليف التسويق
+  const marketingCostData = useMemo(() => {
+    return generateMarketingCostData(businessParams, calculationResults);
+  }, [businessParams, calculationResults]);
+
   return {
     businessParams,
-    results,
+    results: calculationResults,
     costBreakdownData,
     marketingCostData,
     sensitivityScenarios
