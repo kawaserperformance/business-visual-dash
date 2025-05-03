@@ -1,5 +1,5 @@
 
-import React, { createContext, useContext, useState, ReactNode, useCallback, useMemo } from 'react';
+import React, { createContext, useContext, useState, ReactNode, useCallback, useMemo, useEffect } from 'react';
 import { BusinessParams, CalculationResults, calculateBusinessMetrics } from "@/utils/calculationUtils";
 import { BusinessInformation } from "@/types/business-info";
 import { defaultBusinessParams } from './types';
@@ -59,11 +59,13 @@ export const BusinessCalculationsProvider = ({ children }: { children: ReactNode
     // Update marketing strategy
     updated.marketingStrategy = {
       ...updated.marketingStrategy,
+      // Map marketing costs fields with consistent naming
       advertisingCostPercentage: businessParams.marketingCosts.advertisingCostPercentage,
       advertisingTaxRate: businessParams.marketingCosts.advertisingTaxRate,
       contentProductionCost: businessParams.marketingCosts.contentProductionCost,
       influencerMarketingCost: businessParams.marketingCosts.influencerCost,
       marketingTeamCost: businessParams.marketingCosts.marketingTeamCost,
+      // Sync the funnel distribution
       funnelDistribution: businessParams.funnelDistribution,
     };
     
@@ -95,7 +97,7 @@ export const BusinessCalculationsProvider = ({ children }: { children: ReactNode
         marketingTeamCost: businessInfo.marketingStrategy.marketingTeamCost || currentParams.marketingCosts.marketingTeamCost,
       };
       
-      // Sync funnel distribution
+      // Sync funnel distribution if available
       if (businessInfo.marketingStrategy.funnelDistribution) {
         currentParams.funnelDistribution = businessInfo.marketingStrategy.funnelDistribution;
       }
