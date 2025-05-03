@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
@@ -14,6 +13,7 @@ import { Separator } from "@/components/ui/separator";
 import { ModernProgress } from "@/components/ui/modern-progress";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
+import { logActivity } from "@/services/activityService";
 
 interface TargetProfitAnalysisProps {
   businessParams: BusinessParams;
@@ -45,9 +45,20 @@ export function TargetProfitAnalysis({
     }
   };
 
-  const handleCalculate = () => {
+  const handleCalculate = async () => {
     setIsUpdating(true);
     updateBusinessParams({ targetProfit: targetProfit });
+    
+    // Log the activity
+    await logActivity({
+      action_type: "target_profit_calculated",
+      title: "تحليل الربح المستهدف",
+      description: `تم تحديد الربح المستهدف: ${formatCurrency(targetProfit)}`,
+      related_data: {
+        targetProfit,
+        requiredUnits: results.targetProfitUnits
+      }
+    });
     
     // Set a small delay for visual feedback
     setTimeout(() => {

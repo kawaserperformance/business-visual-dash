@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { BusinessParams, calculateBusinessMetrics, generateSensitivityScenarios } from "@/utils/calculationUtils";
 import { useBusinessContext } from "@/contexts/BusinessContext";
+import { logActivity } from "@/services/activityService";
 import { toast } from "sonner";
 
 export const useCostsData = () => {
@@ -42,6 +43,18 @@ export const useCostsData = () => {
     try {
       setSaveLoading(true);
       await saveAllData();
+      
+      // Log the activity
+      await logActivity({
+        action_type: "costs_updated",
+        title: "تحليل نقطة التعادل",
+        description: `تم تحديث بيانات التكاليف للمشروع`,
+        related_data: {
+          breakEvenUnits: results.breakEvenUnits,
+          monthlyProfit: results.monthlyProfit,
+          totalCost: results.totalMonthlyCost
+        }
+      });
       
       toast.success("تم حفظ البيانات بنجاح", {
         description: "تم حفظ معلمات وحسابات التكلفة بنجاح."

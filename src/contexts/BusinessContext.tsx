@@ -6,6 +6,7 @@ import { useBusinessData } from '@/hooks/useBusinessData';
 import { useLoadBusinessData } from '@/hooks/useLoadBusinessData';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from "sonner";
+import { logActivity } from '@/services/activityService';
 
 const defaultBusinessParams: BusinessParams = {
   monthlyUnits: 1000,
@@ -78,10 +79,32 @@ export const BusinessProvider = ({ children }: { children: ReactNode }) => {
     isLoading,
     setIsLoading,
     initializeDefaultBusinessInfo,
-    updateBusinessInfo,
+    updateBusinessInfo: originalUpdateBusinessInfo,
     saveAllData: saveBusinessData,
     lastSavedAt
   } = useBusinessData(businessParams);
+
+  // Enhanced updateBusinessInfo that logs activities
+  const updateBusinessInfo = async (field: keyof BusinessInformation, data: any) => {
+    // Call the original function
+    originalUpdateBusinessInfo(field, data);
+    
+    // Log activity based on the field being updated
+    const activityTitle = {
+      basicInfo: 'المعلومات الأساسية',
+      productsServices: 'المنتجات والخدمات',
+      marketInfo: 'معلومات السوق',
+      financialPlan: 'الخطة المالية',
+      marketingStrategy: 'استراتيجية التسويق',
+    }[field] || field;
+    
+    await logActivity({
+      action_type: 'business_info_updated',
+      title: `تحديث ${activityTitle}`,
+      description: `تم تحديث بيانات ${activityTitle}`,
+      related_data: { field, updatedAt: new Date().toISOString() }
+    });
+  };
 
   // Load business data on initial mount
   const { refreshData, triggerSync, lastSyncedAt } = useLoadBusinessData(
@@ -102,6 +125,18 @@ export const BusinessProvider = ({ children }: { children: ReactNode }) => {
     const updatedInfo = syncParamsWithBusinessInfo(businessInfo);
     if (updatedInfo) {
       await saveBusinessData(updatedInfo);
+      
+      // Log activity after successful save
+      await logActivity({
+        action_type: 'business_data_saved',
+        title: 'حفظ بيانات النشاط',
+        description: 'تم حفظ جميع بيانات النشاط التجاري',
+        related_data: { 
+          savedAt: new Date().toISOString(),
+          hasPendingChanges: !isOnline
+        }
+      });
+      
       if (!isOnline) {
         setHasPendingChanges(true);
         toast.info("تم حفظ التغييرات محلياً، سيتم مزامنتها عند توفر الاتصال");
@@ -111,7 +146,6 @@ export const BusinessProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
-  // Get relationships between different data models in the business info
   const getDataRelationships = (): Record<string, string[]> => {
     const relationships: Record<string, string[]> = {
       'basicInfo': ['financialPlan', 'marketInfo', 'businessRules'],
@@ -125,7 +159,6 @@ export const BusinessProvider = ({ children }: { children: ReactNode }) => {
     return relationships;
   };
 
-  // Auto-save on significant changes
   useEffect(() => {
     if (businessInfo && !isLoading && !authLoading && user) {
       // If there have been changes and we haven't saved in the last 2 minutes
