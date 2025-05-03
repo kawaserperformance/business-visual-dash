@@ -1,5 +1,5 @@
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import { BusinessInformation } from "@/types/business-info";
 import { toast } from "sonner";
 import { useBusinessContext } from "@/contexts/BusinessContext";
@@ -14,7 +14,8 @@ export const useBusinessInfoPage = () => {
     updateBusinessInfo, 
     saveAllData, 
     isLoading,
-    refreshData
+    refreshData,
+    getDataRelationships
   } = useBusinessContext();
 
   // تنظيف المؤقت عند إلغاء تحميل المكون
@@ -32,6 +33,59 @@ export const useBusinessInfoPage = () => {
       refreshData();
     }
   }, [refreshData, businessInfo, isLoading]);
+
+  // حساب نسبة إكمال البيانات
+  const calculateCompletionPercentage = useMemo(() => {
+    if (!businessInfo) return 0;
+    
+    // حقول ضرورية لكل قسم من البيانات
+    const keyFields = {
+      basicInfo: ['businessName', 'description', 'legalStructure', 'foundingDate'],
+      productsServices: ['items', 'averageSellingPrice', 'averageProfitMargin'],
+      marketInfo: ['targetMarket', 'marketSize', 'marketShare'],
+      financialPlan: ['initialInvestment', 'monthlyOperatingCosts'],
+      marketingStrategy: ['marketingBudget', 'advertisingCostPercentage', 'channels']
+    };
+    
+    let totalFields = 0;
+    let completedFields = 0;
+    
+    // حساب عدد الحقول المعبأة في كل قسم
+    Object.entries(keyFields).forEach(([section, fields]) => {
+      const sectionData = businessInfo[section as keyof BusinessInformation];
+      if (!sectionData) return;
+      
+      fields.forEach(field => {
+        totalFields++;
+        const value = sectionData[field as keyof typeof sectionData];
+        
+        if (value !== undefined && value !== null) {
+          // التحقق من المصفوفات
+          if (Array.isArray(value) && value.length > 0) {
+            completedFields++;
+          } 
+          // التحقق من النصوص
+          else if (typeof value === 'string' && value.trim() !== '') {
+            completedFields++;
+          } 
+          // التحقق من الأرقام
+          else if (typeof value === 'number' && value > 0) {
+            completedFields++;
+          }
+          // التحقق من الكائنات
+          else if (typeof value === 'object' && Object.keys(value).length > 0) {
+            completedFields++;
+          }
+          // القيم البوليانية
+          else if (typeof value === 'boolean') {
+            completedFields++;
+          }
+        }
+      });
+    });
+    
+    return totalFields > 0 ? Math.round((completedFields / totalFields) * 100) : 0;
+  }, [businessInfo]);
 
   // دالة الحفظ مع تأخير زمني لتجنب الحفظ المتكرر
   const handleSave = async () => {
@@ -121,6 +175,11 @@ export const useBusinessInfoPage = () => {
     reader.readAsText(file);
   };
 
+  // الحصول على العلاقات بين البيانات
+  const dataRelationships = useMemo(() => {
+    return businessInfo ? getDataRelationships() : {};
+  }, [businessInfo, getDataRelationships]);
+
   return {
     activeTab,
     setActiveTab,
@@ -131,5 +190,7 @@ export const useBusinessInfoPage = () => {
     handleImport,
     updateBusinessInfo,
     lastSaveTime,
+    completionPercentage: calculateCompletionPercentage,
+    dataRelationships
   };
 };

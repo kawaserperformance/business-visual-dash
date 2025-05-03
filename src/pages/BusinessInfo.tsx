@@ -7,8 +7,13 @@ import { BusinessInfoTabs } from "@/components/business-info/BusinessInfoTabs";
 import { LoadingState } from "@/components/business-info/LoadingState";
 import { useBusinessContext } from "@/contexts/BusinessContext";
 import { toast } from "sonner";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { InfoIcon } from "lucide-react";
+import { useMediaQuery } from "@/hooks/use-media-query";
 
 const BusinessInfo = () => {
+  const isMobile = useMediaQuery("(max-width: 640px)");
+  
   const {
     activeTab,
     setActiveTab,
@@ -19,6 +24,8 @@ const BusinessInfo = () => {
     handleImport,
     updateBusinessInfo,
     lastSaveTime,
+    completionPercentage,
+    dataRelationships
   } = useBusinessInfoPage();
   
   const { syncParamsWithBusinessInfo } = useBusinessContext();
@@ -57,10 +64,45 @@ const BusinessInfo = () => {
         onSave={handleSave} 
         onExport={handleExport}
         onImport={handleImport}
+        completionPercentage={completionPercentage}
+        lastSaveTime={lastSaveTime}
       />
 
-      <Card className="border-transparent shadow-md hover:shadow-lg transition-shadow duration-300">
-        <CardContent className="p-6">
+      {/* نصائح للمستخدمين الجدد */}
+      {completionPercentage < 30 && (
+        <Alert className="border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/30">
+          <InfoIcon className="h-4 w-4 text-blue-500 mt-1" />
+          <AlertTitle className="text-blue-700 dark:text-blue-300 text-sm font-semibold">نصائح لإدخال البيانات</AlertTitle>
+          <AlertDescription className="text-blue-600 dark:text-blue-400 text-xs">
+            <ul className="list-disc list-inside space-y-1 mt-1">
+              <li>ابدأ بإدخال المعلومات الأساسية عن نشاطك التجاري</li>
+              <li>استمر بالانتقال من قسم إلى آخر باستخدام أزرار "التالي" في أسفل النموذج</li>
+              <li>لا تقلق بشأن إتمام جميع البيانات في جلسة واحدة، سيتم حفظ تقدمك تلقائياً</li>
+              <li>استخدم أيقونات المساعدة <InfoIcon className="h-3 w-3 inline text-blue-500" /> للحصول على شرح لكل حقل</li>
+            </ul>
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {/* عرض معلومات عن الترابط بين البيانات للمستخدمين المتقدمين */}
+      {completionPercentage >= 50 && activeTab === "summary" && (
+        <Alert className="border-green-200 dark:border-green-800 bg-green-50 dark:bg-green-950/30">
+          <InfoIcon className="h-4 w-4 text-green-500 mt-1" />
+          <AlertTitle className="text-green-700 dark:text-green-300 text-sm font-semibold">تأثير البيانات المترابطة</AlertTitle>
+          <AlertDescription className="text-green-600 dark:text-green-400 text-xs">
+            <p className="mb-1">تذكر أن المعلومات التي تدخلها في قسم ما تؤثر على الأقسام الأخرى:</p>
+            <ul className="list-disc list-inside space-y-1">
+              <li>بيانات المنتجات تؤثر على التحليلات المالية ونقطة التعادل</li>
+              <li>استراتيجية التسويق تؤثر على تقديرات المبيعات والإيرادات</li>
+              <li>التخطيط المالي يتأثر بجميع البيانات الأخرى ويساعد في اتخاذ القرارات</li>
+            </ul>
+          </AlertDescription>
+        </Alert>
+      )}
+
+      <Card className={`border-transparent shadow-md hover:shadow-lg transition-shadow duration-300 
+        ${isMobile ? 'p-2' : 'p-6'}`}>
+        <CardContent className={isMobile ? 'p-0' : 'p-0'}>
           {businessInfo && (
             <BusinessInfoTabs 
               activeTab={activeTab}

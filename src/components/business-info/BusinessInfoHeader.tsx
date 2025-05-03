@@ -1,72 +1,120 @@
 
 import React from "react";
 import { Button } from "@/components/ui/button";
-import { Save, FileOutput, FileInput, HelpCircle } from "lucide-react";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
+import { 
+  Download, 
+  Upload, 
+  Save, 
+  AlertCircle
+} from "lucide-react";
+import { useMediaQuery } from "@/hooks/use-media-query";
+import { ModernProgress } from "@/components/ui/modern-progress";
 
 interface BusinessInfoHeaderProps {
-  onSave: () => Promise<void>;
+  onSave: () => void;
   onExport: () => void;
-  onImport: (event: React.ChangeEvent<HTMLInputElement>) => void;
+  onImport: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  completionPercentage?: number;
+  lastSaveTime?: Date | null;
 }
 
-export const BusinessInfoHeader: React.FC<BusinessInfoHeaderProps> = ({
-  onSave,
-  onExport,
-  onImport
-}) => {
+export function BusinessInfoHeader({ 
+  onSave, 
+  onExport, 
+  onImport,
+  completionPercentage = 0,
+  lastSaveTime 
+}: BusinessInfoHeaderProps) {
+  const isMobile = useMediaQuery("(max-width: 640px)");
+
+  // تنسيق وقت آخر حفظ
+  const formatLastSaveTime = () => {
+    if (!lastSaveTime) return "لم يتم الحفظ بعد";
+    
+    const now = new Date();
+    const diffMinutes = Math.floor((now.getTime() - lastSaveTime.getTime()) / (1000 * 60));
+    
+    if (diffMinutes < 1) return "تم الحفظ للتو";
+    if (diffMinutes < 60) return `تم الحفظ منذ ${diffMinutes} دقيقة`;
+    
+    const hours = Math.floor(diffMinutes / 60);
+    if (hours < 24) return `تم الحفظ منذ ${hours} ساعة`;
+    
+    const days = Math.floor(hours / 24);
+    return `تم الحفظ منذ ${days} يوم`;
+  };
+
+  // اختيار لون حسب نسبة الإكمال
+  const getCompletionVariant = () => {
+    if (completionPercentage >= 80) return "success";
+    if (completionPercentage >= 50) return "warning";
+    return "default";
+  };
+
   return (
-    <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-      <div className="flex items-center gap-2">
-        <h1 className="text-2xl md:text-3xl font-bold">مركز معلومات النشاط التجاري</h1>
-        <TooltipProvider>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button variant="ghost" size="icon" className="rounded-full">
-                <HelpCircle className="h-5 w-5 text-muted-foreground hover:text-primary transition-colors" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent className="max-w-sm">
-              <p>هنا يمكنك إدارة كافة معلومات نشاطك التجاري وحفظها واستيرادها وتصديرها.</p>
-            </TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
+    <DashboardHeader
+      heading="بيانات النشاط التجاري"
+      subheading="أدخل معلومات النشاط التجاري الخاص بك بدقة للحصول على تحليلات أفضل"
+    >
+      {/* نظام تحميل الملفات المخفي */}
+      <input
+        type="file"
+        id="import-file"
+        className="hidden"
+        accept="application/json"
+        onChange={onImport}
+      />
+      
+      {/* عرض نسبة الإكمال والتاريخ في تنسيق أفقي */}
+      <div className={`flex ${isMobile ? 'flex-col space-y-2' : 'flex-row items-center gap-4'} ml-2`}>
+        {completionPercentage > 0 && (
+          <div className="flex items-center gap-2 min-w-40">
+            <ModernProgress 
+              value={completionPercentage} 
+              size="sm" 
+              variant={getCompletionVariant()} 
+              animated={completionPercentage < 100}
+            />
+            <span className="text-xs font-medium">
+              {completionPercentage}%
+            </span>
+          </div>
+        )}
+        
+        {lastSaveTime && (
+          <div className="text-xs text-muted-foreground">
+            {formatLastSaveTime()}
+          </div>
+        )}
       </div>
       
-      <div className="flex gap-2 w-full md:w-auto">
-        <Button 
-          variant="outline" 
-          onClick={onExport}
-          className="flex-1 md:flex-none hover:bg-muted/80 transition-colors"
+      <div className={`flex ${isMobile ? 'flex-col w-full space-y-2' : 'flex-row'} gap-2`}>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => document.getElementById("import-file")?.click()}
         >
-          <FileOutput className="ml-2 h-4 w-4" />
-          تصدير البيانات
+          <Upload className="h-4 w-4 ml-2" />
+          استيراد
         </Button>
-        <div className="relative flex-1 md:flex-none">
-          <input
-            type="file"
-            id="file-import"
-            accept=".json"
-            onChange={onImport}
-            className="hidden"
-          />
-          <Button 
-            variant="outline" 
-            onClick={() => document.getElementById("file-import")?.click()}
-            className="w-full md:w-auto hover:bg-muted/80 transition-colors"
-          >
-            <FileInput className="ml-2 h-4 w-4" />
-            استيراد البيانات
-          </Button>
-        </div>
-        <Button 
-          onClick={onSave}
-          className="flex-1 md:flex-none bg-primary hover:bg-primary/90 transition-colors"
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={onExport}
         >
-          <Save className="ml-2 h-4 w-4" />
-          حفظ البيانات
+          <Download className="h-4 w-4 ml-2" />
+          تصدير
+        </Button>
+        <Button
+          variant="default"
+          size="sm"
+          onClick={onSave}
+        >
+          <Save className="h-4 w-4 ml-2" />
+          حفظ
         </Button>
       </div>
-    </div>
+    </DashboardHeader>
   );
-};
+}

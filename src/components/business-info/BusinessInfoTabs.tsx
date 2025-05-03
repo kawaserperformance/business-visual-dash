@@ -1,5 +1,5 @@
 
-import React from "react";
+import React, { useMemo } from "react";
 import { 
   Tabs, TabsContent, TabsList, TabsTrigger 
 } from "@/components/ui/tabs";
@@ -8,7 +8,9 @@ import {
   ShoppingBag, 
   Users, 
   LineChart, 
-  BarChart2 
+  BarChart2,
+  ChevronLeft,
+  ChevronRight
 } from "lucide-react";
 import { BusinessInformation } from "@/types/business-info";
 import { BasicInfoForm } from "@/components/business-info/BasicInfoForm";
@@ -17,6 +19,9 @@ import { MarketInfoForm } from "@/components/business-info/MarketInfoForm";
 import { FinancialPlanForm } from "@/components/business-info/FinancialPlanForm";
 import { MarketingStrategyForm } from "@/components/business-info/MarketingStrategyForm";
 import { BusinessInfoSummary } from "@/components/business-info/BusinessInfoSummary";
+import { TabNavigation } from "./TabNavigation";
+import { Card, CardContent } from "@/components/ui/card";
+import { useMediaQuery } from "@/hooks/use-media-query";
 
 interface BusinessInfoTabsProps {
   activeTab: string;
@@ -25,76 +30,193 @@ interface BusinessInfoTabsProps {
   updateBusinessInfo: (section: keyof BusinessInformation, data: any) => void;
 }
 
+// تعريف ترتيب التبويبات للتنقل بينها
+const TABS_ORDER = [
+  "summary",
+  "basic-info",
+  "products-services",
+  "market-info",
+  "financial-plan",
+  "marketing-strategy"
+];
+
+// تعريف أسماء التبويبات بالعربية
+const TABS_LABELS = {
+  "summary": "الملخص",
+  "basic-info": "معلومات أساسية",
+  "products-services": "المنتجات والخدمات",
+  "market-info": "بيانات السوق",
+  "financial-plan": "التخطيط المالي",
+  "marketing-strategy": "استراتيجية التسويق"
+};
+
 export const BusinessInfoTabs: React.FC<BusinessInfoTabsProps> = ({
   activeTab,
   setActiveTab,
   businessInfo,
   updateBusinessInfo
 }) => {
+  const isMobile = useMediaQuery("(max-width: 768px)");
+  
+  // حساب نسبة إكمال كل قسم من البيانات
+  const completionStatus = useMemo(() => {
+    return {
+      "summary": 100, // الملخص دائماً مكتمل
+      "basic-info": calculateCompletionPercentage(businessInfo.basicInfo, [
+        'businessName', 'description', 'legalStructure', 'foundingDate'
+      ]),
+      "products-services": calculateCompletionPercentage(businessInfo.productsServices, [
+        'items', 'averageSellingPrice', 'averageProfitMargin'
+      ]),
+      "market-info": calculateCompletionPercentage(businessInfo.marketInfo, [
+        'targetMarket', 'competitors', 'marketSize', 'marketShare'
+      ]),
+      "financial-plan": calculateCompletionPercentage(businessInfo.financialPlan, [
+        'initialInvestment', 'monthlyOperatingCosts', 'breakEvenAnalysis'
+      ]),
+      "marketing-strategy": calculateCompletionPercentage(businessInfo.marketingStrategy, [
+        'channels', 'marketingBudget', 'advertisingCostPercentage'
+      ])
+    };
+  }, [businessInfo]);
+  
+  // وظيفة لحساب نسبة اكتمال قسم معين
+  function calculateCompletionPercentage(sectionData: any, fields: string[]): number {
+    if (!sectionData) return 0;
+    
+    let completedFields = 0;
+    
+    fields.forEach(field => {
+      const value = sectionData[field];
+      if (value !== undefined && value !== null) {
+        // للمصفوفات، نتحقق من وجود عناصر
+        if (Array.isArray(value)) {
+          if (value.length > 0) completedFields++;
+        }
+        // للأرقام، نتحقق من أنها ليست صفر
+        else if (typeof value === 'number') {
+          if (value !== 0) completedFields++;
+        }
+        // للنصوص، نتحقق من أنها ليست فارغة
+        else if (typeof value === 'string') {
+          if (value.trim() !== '') completedFields++;
+        }
+        // للكائنات، نتحقق من وجودها فقط
+        else if (typeof value === 'object') {
+          completedFields++;
+        }
+        // للقيم الأخرى، نعتبرها مكتملة
+        else {
+          completedFields++;
+        }
+      }
+    });
+    
+    return Math.round((completedFields / fields.length) * 100);
+  }
+
   return (
-    <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
-      <TabsList className="grid grid-cols-6 gap-2">
-        <TabsTrigger value="summary">الملخص</TabsTrigger>
-        <TabsTrigger value="basic-info">
-          <Building className="ml-2 h-4 w-4" />
-          معلومات أساسية
-        </TabsTrigger>
-        <TabsTrigger value="products-services">
-          <ShoppingBag className="ml-2 h-4 w-4" />
-          المنتجات والخدمات
-        </TabsTrigger>
-        <TabsTrigger value="market-info">
-          <Users className="ml-2 h-4 w-4" />
-          بيانات السوق
-        </TabsTrigger>
-        <TabsTrigger value="financial-plan">
-          <LineChart className="ml-2 h-4 w-4" />
-          التخطيط المالي
-        </TabsTrigger>
-        <TabsTrigger value="marketing-strategy">
-          <BarChart2 className="ml-2 h-4 w-4" />
-          استراتيجية التسويق
-        </TabsTrigger>
-      </TabsList>
+    <div className="space-y-4">
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
+        <TabsList className={`grid ${isMobile ? 'grid-cols-3 mb-2' : 'grid-cols-6'} gap-2`}>
+          <TabsTrigger value="summary">الملخص</TabsTrigger>
+          <TabsTrigger value="basic-info">
+            <Building className="ml-2 h-4 w-4" />
+            {!isMobile && "معلومات أساسية"}
+          </TabsTrigger>
+          <TabsTrigger value="products-services">
+            <ShoppingBag className="ml-2 h-4 w-4" />
+            {!isMobile && "المنتجات والخدمات"}
+          </TabsTrigger>
+          <TabsTrigger value="market-info">
+            <Users className="ml-2 h-4 w-4" />
+            {!isMobile && "بيانات السوق"}
+          </TabsTrigger>
+          <TabsTrigger value="financial-plan">
+            <LineChart className="ml-2 h-4 w-4" />
+            {!isMobile && "التخطيط المالي"}
+          </TabsTrigger>
+          <TabsTrigger value="marketing-strategy">
+            <BarChart2 className="ml-2 h-4 w-4" />
+            {!isMobile && "استراتيجية التسويق"}
+          </TabsTrigger>
+        </TabsList>
 
-      <TabsContent value="summary" className="space-y-4">
-        <BusinessInfoSummary businessInfo={businessInfo} />
-      </TabsContent>
+        {/* عرض اسم التبويب الحالي في الأجهزة المحمولة */}
+        {isMobile && (
+          <div className="text-center font-medium mb-2">
+            {TABS_LABELS[activeTab as keyof typeof TABS_LABELS]}
+          </div>
+        )}
 
-      <TabsContent value="basic-info">
-        <BasicInfoForm 
-          data={businessInfo.basicInfo} 
-          onUpdate={(data) => updateBusinessInfo('basicInfo', data)}
-        />
-      </TabsContent>
+        <TabsContent value="summary" className="space-y-4">
+          <BusinessInfoSummary businessInfo={businessInfo} />
+        </TabsContent>
 
-      <TabsContent value="products-services">
-        <ProductsServicesForm 
-          data={businessInfo.productsServices} 
-          onUpdate={(data) => updateBusinessInfo('productsServices', data)}
-        />
-      </TabsContent>
+        <TabsContent value="basic-info">
+          <Card className="border-transparent">
+            <CardContent className="p-4">
+              <BasicInfoForm 
+                data={businessInfo.basicInfo} 
+                onUpdate={(data) => updateBusinessInfo('basicInfo', data)}
+              />
+            </CardContent>
+          </Card>
+        </TabsContent>
 
-      <TabsContent value="market-info">
-        <MarketInfoForm 
-          data={businessInfo.marketInfo} 
-          onUpdate={(data) => updateBusinessInfo('marketInfo', data)}
-        />
-      </TabsContent>
+        <TabsContent value="products-services">
+          <Card className="border-transparent">
+            <CardContent className="p-4">
+              <ProductsServicesForm 
+                data={businessInfo.productsServices} 
+                onUpdate={(data) => updateBusinessInfo('productsServices', data)}
+              />
+            </CardContent>
+          </Card>
+        </TabsContent>
 
-      <TabsContent value="financial-plan">
-        <FinancialPlanForm 
-          data={businessInfo.financialPlan} 
-          onUpdate={(data) => updateBusinessInfo('financialPlan', data)}
-        />
-      </TabsContent>
+        <TabsContent value="market-info">
+          <Card className="border-transparent">
+            <CardContent className="p-4">
+              <MarketInfoForm 
+                data={businessInfo.marketInfo} 
+                onUpdate={(data) => updateBusinessInfo('marketInfo', data)}
+              />
+            </CardContent>
+          </Card>
+        </TabsContent>
 
-      <TabsContent value="marketing-strategy">
-        <MarketingStrategyForm 
-          data={businessInfo.marketingStrategy} 
-          onUpdate={(data) => updateBusinessInfo('marketingStrategy', data)}
-        />
-      </TabsContent>
-    </Tabs>
+        <TabsContent value="financial-plan">
+          <Card className="border-transparent">
+            <CardContent className="p-4">
+              <FinancialPlanForm 
+                data={businessInfo.financialPlan} 
+                onUpdate={(data) => updateBusinessInfo('financialPlan', data)}
+              />
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="marketing-strategy">
+          <Card className="border-transparent">
+            <CardContent className="p-4">
+              <MarketingStrategyForm 
+                data={businessInfo.marketingStrategy} 
+                onUpdate={(data) => updateBusinessInfo('marketingStrategy', data)}
+              />
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
+      
+      {/* إضافة أزرار التنقل بين التبويبات ومؤشر التقدم */}
+      <TabNavigation 
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
+        tabsOrder={TABS_ORDER}
+        tabsLabels={TABS_LABELS}
+        tabsCompletionStatus={completionStatus}
+      />
+    </div>
   );
 };
