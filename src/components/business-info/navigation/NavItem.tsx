@@ -1,5 +1,5 @@
 
-import React from "react";
+import React, { memo } from "react";
 import { NavLink } from "react-router-dom";
 import { cn } from "@/lib/utils";
 
@@ -10,7 +10,15 @@ interface NavItemProps {
   isActive: boolean;
 }
 
-export function NavItem({ to, label, completion, isActive }: NavItemProps) {
+export const NavItem = memo(function NavItem({ to, label, completion, isActive }: NavItemProps) {
+  // تحديد لون شريط التقدم بناءً على نسبة الإكمال
+  const getProgressBarColor = () => {
+    if (completion >= 100) return "bg-green-500";
+    if (completion >= 60) return "bg-blue-500";
+    if (completion >= 30) return "bg-amber-500";
+    return "bg-red-500";
+  };
+  
   return (
     <NavLink 
       to={to} 
@@ -27,13 +35,7 @@ export function NavItem({ to, label, completion, isActive }: NavItemProps) {
           <div 
             className={cn(
               "h-full rounded-full",
-              completion >= 100 
-                ? "bg-green-500"
-                : completion >= 60
-                  ? "bg-blue-500"
-                  : completion >= 30
-                    ? "bg-amber-500"
-                    : "bg-red-500"
+              getProgressBarColor()
             )}
             style={{ width: `${completion}%` }}
           ></div>
@@ -44,4 +46,4 @@ export function NavItem({ to, label, completion, isActive }: NavItemProps) {
       </div>
     </NavLink>
   );
-}
+});

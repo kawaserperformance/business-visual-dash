@@ -1,5 +1,5 @@
 
-import React from "react";
+import React, { useMemo, memo } from "react";
 import { 
   PieChart, Pie, Cell, Tooltip, Legend, 
   ResponsiveContainer, Label
@@ -7,7 +7,7 @@ import {
 import { chartColors, CustomTooltip, useChartTheme } from "./ChartThemeProvider";
 import { ActiveShapeRenderer } from "./pie/ActiveShapeRenderer";
 import { PieChartLabel } from "./pie/PieChartLabel";
-import { getRadiusPercentage, useScreenSize, getValidChartData } from "./pie/PieChartUtils";
+import { getValidChartData } from "./pie/PieChartUtils";
 import { formatCurrency } from "@/utils/formatting/formatters";
 import { useResponsive } from "@/hooks/use-responsive";
 
@@ -30,7 +30,7 @@ type ModernPieChartProps = {
   setActiveIndex?: (index: number) => void;
 };
 
-export const ModernPieChart: React.FC<ModernPieChartProps> = ({
+export const ModernPieChart = memo(function ModernPieChart({
   data,
   className,
   formatter = (value) => formatCurrency(value),
@@ -41,7 +41,7 @@ export const ModernPieChart: React.FC<ModernPieChartProps> = ({
   showLegend = true,
   activeIndex,
   setActiveIndex
-}) => {
+}: ModernPieChartProps) {
   const { colors, isDarkMode } = useChartTheme();
   const { isMobile, isTablet } = useResponsive();
   
@@ -50,19 +50,19 @@ export const ModernPieChart: React.FC<ModernPieChartProps> = ({
   const isSmallScreen = isMobile || isTablet;
   
   // التأكد من وجود بيانات صالحة لتجنب الأخطاء
-  const validData = React.useMemo(() => getValidChartData(data), [data]);
+  const validData = useMemo(() => getValidChartData(data), [data]);
   
   const effectiveActiveIndex = activeIndex !== undefined ? activeIndex : localActiveIndex;
   const handleSetActiveIndex = setActiveIndex || setLocalActiveIndex;
 
-  const totalValue = validData.reduce((sum, item) => sum + item.value, 0);
+  const totalValue = useMemo(() => validData.reduce((sum, item) => sum + item.value, 0), [validData]);
 
   const onPieEnter = (_: any, index: number) => {
     handleSetActiveIndex(index);
   };
 
   // تعديل نصف القطر الداخلي والخارجي بناءً على حجم الحاوية
-  const getInnerOuterRadius = () => {
+  const { innerRadius, outerRadius } = useMemo(() => {
     if (type === "pie") {
       if (isMobile) return { innerRadius: 0, outerRadius: "60%" };
       if (isTablet) return { innerRadius: 0, outerRadius: "70%" };
@@ -72,9 +72,7 @@ export const ModernPieChart: React.FC<ModernPieChartProps> = ({
       if (isTablet) return { innerRadius: "45%", outerRadius: "75%" };
       return { innerRadius: "50%", outerRadius: "80%" };
     }
-  };
-
-  const { innerRadius, outerRadius } = getInnerOuterRadius();
+  }, [type, isMobile, isTablet]);
 
   // إذا لم تكن لدينا بيانات صالحة، قم بعرض مخطط فارغ مع رسالة
   if (!validData.length) {
@@ -92,11 +90,58 @@ export const ModernPieChart: React.FC<ModernPieChartProps> = ({
     return "text-base lg:text-lg font-semibold mb-3";
   };
 
+  // أنشاء خلايا الرسم البياني مع التذكير للأداء
+  const chartCells = useMemo(() => (
+    validData.map((entry, index) => {
+      // الحصول على اللون بناءً على colorScheme أو entry.color
+      let fillColor;
+      if (Array.isArray(colorPalette)) {
+        fillColor = entry.color || colorPalette[index % colorPalette.length];
+      } else {
+        // إذا كان كائنًا بمصفوفات ألوان، استخدم مخطط الألوان الأول
+        fillColor = entry.color || colors.primary[index % colors.primary.length];
+      }
+      
+      return (
+        <Cell
+          key={`cell-${index}`}
+          fill={fillColor}
+          className="transition-all duration-300"
+        />
+      );
+    })
+  ), [validData, colorPalette, colors.primary]);
+
+  // تحسين هوامش الرسم البياني استنادًا إلى حجم الشاشة
+  const chartMargins = useMemo(() => {
+    if (isMobile) {
+      return { top: 5, right: 5, left: 5, bottom: 20 };
+    } else if (isTablet) {
+      return { top: 10, right: 10, left: 10, bottom: 25 };
+    } else {
+      return { top: 20, right: 30, left: 20, bottom: 30 };
+    }
+  }, [isMobile, isTablet]);
+
   return (
     <div className={`w-full h-full ${className}`} dir="rtl">
       {title && <h3 className={`${getTitleSize()} text-right`}>{title}</h3>}
       <ResponsiveContainer width="100%" height="100%">
-        <PieChart margin={{ top: 0, right: 0, bottom: 0, left: 0 }}>
+        <PieChart margin={chartMargins}>
+          <defs>
+            {Object.entries(colors.gradients).map(([key, value]) => (
+              <linearGradient key={key} id={key} x1="0" y1="0" x2="0" y2="1">
+                {value.map((color, i) => (
+                  <stop 
+                    key={`${key}-${i}`} 
+                    offset={`${i * 100 / (value.length - 1)}%`} 
+                    stopColor={color} 
+                  />
+                ))}
+              </linearGradient>
+            ))}
+          </defs>
+          
           <Pie
             activeIndex={effectiveActiveIndex}
             activeShape={(props) => (
@@ -120,24 +165,7 @@ export const ModernPieChart: React.FC<ModernPieChartProps> = ({
             stroke={isDarkMode ? "#1f2937" : "#fff"}
             className="drop-shadow-sm"
           >
-            {validData.map((entry, index) => {
-              // الحصول على اللون بناءً على colorScheme أو entry.color
-              let fillColor;
-              if (Array.isArray(colorPalette)) {
-                fillColor = entry.color || colorPalette[index % colorPalette.length];
-              } else {
-                // إذا كان كائنًا بمصفوفات ألوان، استخدم مخطط الألوان الأول
-                fillColor = entry.color || colors.primary[index % colors.primary.length];
-              }
-              
-              return (
-                <Cell
-                  key={`cell-${index}`}
-                  fill={fillColor}
-                  className="transition-all duration-300"
-                />
-              );
-            })}
+            {chartCells}
             {type === "donut" && showPercentage && !effectiveActiveIndex && totalValue > 0 && (
               <Label
                 position="center"
@@ -151,6 +179,7 @@ export const ModernPieChart: React.FC<ModernPieChartProps> = ({
               />
             )}
           </Pie>
+          
           <Tooltip 
             content={
               <CustomTooltip 
@@ -160,6 +189,7 @@ export const ModernPieChart: React.FC<ModernPieChartProps> = ({
             } 
             wrapperStyle={{ direction: 'rtl' }}
           />
+          
           {showLegend && validData.length > 0 && (
             <Legend
               layout="horizontal"
@@ -178,6 +208,6 @@ export const ModernPieChart: React.FC<ModernPieChartProps> = ({
       </ResponsiveContainer>
     </div>
   );
-};
+});
 
 export default ModernPieChart;

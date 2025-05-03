@@ -1,5 +1,5 @@
 
-import React, { useMemo } from "react";
+import React, { useMemo, memo } from "react";
 import { 
   ComposedChart, ResponsiveContainer 
 } from "recharts";
@@ -7,9 +7,12 @@ import { useChartTheme, GradientPack } from "./ChartThemeProvider";
 import ChartAxes from "./ChartAxes";
 import ChartLineRenderer from "./ChartLineRenderer";
 import ChartLegendTooltip from "./ChartLegendTooltip";
-import { LineDataConfig, getDefaultProps } from "./LineConfigs";
+import { LineDataConfig } from "./LineConfigs";
 import { chartCurrencyFormatter } from "@/utils/formatting/formatters";
 import { useResponsive } from "@/hooks/use-responsive";
+
+// استيراد chartColors من ChartThemeProvider
+import { chartColors } from "./ChartThemeProvider";
 
 type ModernLineChartProps = {
   data: any[];
@@ -27,10 +30,7 @@ type ModernLineChartProps = {
   secondReferenceLabel?: string;
 };
 
-// استيراد chartColors من ChartThemeProvider بدون إنشاء تبعية دائرية
-import { chartColors } from "./ChartThemeProvider";
-
-export const ModernLineChart: React.FC<ModernLineChartProps> = ({
+export const ModernLineChart = memo(function ModernLineChart({
   data,
   lines,
   className,
@@ -44,14 +44,14 @@ export const ModernLineChart: React.FC<ModernLineChartProps> = ({
   referenceLabel,
   secondReferenceLine,
   secondReferenceLabel,
-}) => {
+}: ModernLineChartProps) {
   const { colors, isDarkMode } = useChartTheme();
-  const { isMobile, isTablet, isDesktop } = useResponsive();
+  const { isMobile, isTablet } = useResponsive();
   
   // تحديد ما إذا كانت الشاشة صغيرة (إما هاتف أو جهاز لوحي)
   const isSmallScreen = isMobile || isTablet;
   
-  // تحسين البيانات للشاشات الصغيرة
+  // تحسين البيانات للشاشات الصغيرة باستخدام useMemo لتجنب إعادة الحساب
   const optimizedData = useMemo(() => {
     if (isMobile && data.length > 8) {
       // للشاشات الصغيرة ذات نقاط البيانات الكثيرة، نقلل عن طريق تخطي العناصر
@@ -75,16 +75,18 @@ export const ModernLineChart: React.FC<ModernLineChartProps> = ({
     }
   }, [isMobile, isTablet]);
 
+  // حجم خط العنوان الديناميكي
+  const titleClass = useMemo(() => {
+    if (isMobile) return "text-xs font-semibold mb-1";
+    if (isTablet) return "text-sm font-semibold mb-2";
+    return "text-base lg:text-lg font-semibold mb-4";
+  }, [isMobile, isTablet]);
+
   // دعم RTL باستخدام CSS بدلاً من الخاصية المباشرة
   const rtlStyles: React.CSSProperties = {
     direction: 'rtl',
     textAlign: 'right'
   };
-
-  // حجم خط العنوان الديناميكي
-  const titleClass = isMobile ? "text-xs font-semibold mb-1" : 
-                    isTablet ? "text-sm font-semibold mb-2" :
-                    "text-base lg:text-lg font-semibold mb-4";
 
   return (
     <div className={`w-full h-full ${className}`} style={rtlStyles}>
@@ -95,7 +97,7 @@ export const ModernLineChart: React.FC<ModernLineChartProps> = ({
           margin={chartMargins}
         >
           <defs>
-            {Object.entries(colors.gradients).map(([key, value], index) => (
+            {Object.entries(colors.gradients).map(([key, value]) => (
               <GradientPack key={key} id={key} colors={value} />
             ))}
           </defs>
@@ -129,6 +131,6 @@ export const ModernLineChart: React.FC<ModernLineChartProps> = ({
       </ResponsiveContainer>
     </div>
   );
-};
+});
 
 export default ModernLineChart;

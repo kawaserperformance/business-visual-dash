@@ -1,12 +1,43 @@
 
-import React from "react";
+import React, { useMemo, memo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Database, GitMerge, Link } from "lucide-react";
 import { DataConnectionStatus } from "@/components/dashboard/DataConnectionStatus";
 import { DataRelationshipViewWithContext } from "@/components/dashboard/DataRelationshipView";
 
-const DataRelationships = () => {
+const DataRelationships = memo(() => {
+  // إنشاء محتوى مخطط بيانات المشروع باستخدام useMemo لتحسين الأداء
+  const dataComponentsList = useMemo(() => {
+    return [
+      {
+        id: 1,
+        title: "المعلومات الأساسية",
+        description: "بيانات المشروع الرئيسية، معلومات الاتصال، والمعلومات العامة"
+      },
+      {
+        id: 2,
+        title: "المنتجات والخدمات",
+        description: "قائمة المنتجات، الأسعار، هوامش الربح، والتكاليف"
+      },
+      {
+        id: 3,
+        title: "بيانات السوق",
+        description: "المنافسين، حجم السوق، والفرص التسويقية"
+      },
+      {
+        id: 4,
+        title: "التخطيط المالي",
+        description: "تكاليف ثابتة، متغيرة، توقعات الإنتاج والعائدات"
+      },
+      {
+        id: 5,
+        title: "استراتيجية التسويق",
+        description: "ميزانيات التسويق، قنوات التسويق والإعلان"
+      }
+    ];
+  }, []);
+
   return (
     <div className="space-y-6">
       <Card>
@@ -43,41 +74,15 @@ const DataRelationships = () => {
                   </CardHeader>
                   <CardContent className="p-4">
                     <ul className="space-y-2">
-                      <li className="flex items-start">
-                        <span className="bg-primary/10 text-primary rounded-full w-6 h-6 flex items-center justify-center text-sm font-medium mr-2">1</span>
-                        <div>
-                          <p className="font-medium">المعلومات الأساسية</p>
-                          <p className="text-sm text-muted-foreground">بيانات المشروع الرئيسية، معلومات الاتصال، والمعلومات العامة</p>
-                        </div>
-                      </li>
-                      <li className="flex items-start">
-                        <span className="bg-primary/10 text-primary rounded-full w-6 h-6 flex items-center justify-center text-sm font-medium mr-2">2</span>
-                        <div>
-                          <p className="font-medium">المنتجات والخدمات</p>
-                          <p className="text-sm text-muted-foreground">قائمة المنتجات، الأسعار، هوامش الربح، والتكاليف</p>
-                        </div>
-                      </li>
-                      <li className="flex items-start">
-                        <span className="bg-primary/10 text-primary rounded-full w-6 h-6 flex items-center justify-center text-sm font-medium mr-2">3</span>
-                        <div>
-                          <p className="font-medium">بيانات السوق</p>
-                          <p className="text-sm text-muted-foreground">المنافسين، حجم السوق، والفرص التسويقية</p>
-                        </div>
-                      </li>
-                      <li className="flex items-start">
-                        <span className="bg-primary/10 text-primary rounded-full w-6 h-6 flex items-center justify-center text-sm font-medium mr-2">4</span>
-                        <div>
-                          <p className="font-medium">التخطيط المالي</p>
-                          <p className="text-sm text-muted-foreground">تكاليف ثابتة، متغيرة، توقعات الإنتاج والعائدات</p>
-                        </div>
-                      </li>
-                      <li className="flex items-start">
-                        <span className="bg-primary/10 text-primary rounded-full w-6 h-6 flex items-center justify-center text-sm font-medium mr-2">5</span>
-                        <div>
-                          <p className="font-medium">استراتيجية التسويق</p>
-                          <p className="text-sm text-muted-foreground">ميزانيات التسويق، قنوات التسويق والإعلان</p>
-                        </div>
-                      </li>
+                      {dataComponentsList.map((item) => (
+                        <li key={item.id} className="flex items-start">
+                          <span className="bg-primary/10 text-primary rounded-full w-6 h-6 flex items-center justify-center text-sm font-medium mr-2">{item.id}</span>
+                          <div>
+                            <p className="font-medium">{item.title}</p>
+                            <p className="text-sm text-muted-foreground">{item.description}</p>
+                          </div>
+                        </li>
+                      ))}
                     </ul>
                   </CardContent>
                 </Card>
@@ -96,6 +101,6 @@ const DataRelationships = () => {
       </Card>
     </div>
   );
-};
+});
 
 export default DataRelationships;

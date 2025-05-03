@@ -7,12 +7,15 @@ import { BusinessParams, CalculationResults } from '../types/business';
 export function generateBreakEvenChartData(params: BusinessParams, results: CalculationResults) {
   // Change from const to let since we need to reassign this value
   let maxUnits = Math.max(params.monthlyUnits * 1.5, results.breakEvenUnits * 1.2);
+  
   // If target profit is set and is significant, make sure chart includes those units
   if (results.targetProfitUnits && results.targetProfitUnits > maxUnits * 0.8) {
     maxUnits = results.targetProfitUnits * 1.2;
   }
   
-  const dataPoints = 10;
+  // تقليل عدد نقاط البيانات للشاشات الصغيرة لتحسين الأداء
+  // استخدم عدد نقاط أقل للهواتف المحمولة، والمزيد من النقاط للشاشات الأكبر
+  const dataPoints = window.innerWidth < 768 ? 8 : 10;
   const unitStep = maxUnits / dataPoints;
   
   // Calculate fixed costs (monthly fixed costs + fixed marketing costs)

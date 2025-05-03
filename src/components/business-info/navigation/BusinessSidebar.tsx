@@ -1,6 +1,5 @@
 
-import React from "react";
-import { NavLink } from "react-router-dom";
+import React, { memo } from "react";
 import { Card } from "@/components/ui/card";
 import { NavItem } from "./NavItem";
 
@@ -10,7 +9,11 @@ interface BusinessSidebarProps {
   isMobile: boolean;
 }
 
-export function BusinessSidebar({ currentSection, sectionsCompletion, isMobile }: BusinessSidebarProps) {
+export const BusinessSidebar = memo(function BusinessSidebar({ 
+  currentSection, 
+  sectionsCompletion, 
+  isMobile 
+}: BusinessSidebarProps) {
   return (
     <Card className={`md:col-span-3 ${isMobile ? 'p-2' : 'p-4'} border-muted bg-card`}>
       <nav className="space-y-2">
@@ -61,4 +64,4 @@ export function BusinessSidebar({ currentSection, sectionsCompletion, isMobile }
       </div>
     </Card>
   );
-}
+});

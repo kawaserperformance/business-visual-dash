@@ -1,7 +1,7 @@
 
-import React from "react";
+import React, { memo } from "react";
 
-export function BusinessLoadingState() {
+export const BusinessLoadingState = memo(function BusinessLoadingState() {
   return (
     <div className="space-y-6 p-6">
       <div className="h-8 w-64 bg-muted animate-pulse rounded-md"></div>
@@ -11,4 +11,4 @@ export function BusinessLoadingState() {
       </div>
     </div>
   );
-}
+});
