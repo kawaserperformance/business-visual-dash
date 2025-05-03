@@ -1,10 +1,10 @@
 
 import React from "react";
 import { OverviewCard } from "@/components/dashboard/OverviewCard";
-import { BusinessMetricsResults } from "@/utils/calculationUtils";
+import { CalculationResults } from "@/utils/calculationUtils";
 
 interface MarketingMetricsOverviewProps {
-  results: BusinessMetricsResults;
+  results: CalculationResults;
 }
 
 export const MarketingMetricsOverview: React.FC<MarketingMetricsOverviewProps> = ({ results }) => {

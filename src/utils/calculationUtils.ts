@@ -33,3 +33,6 @@ export { generateSensitivityScenarios } from './analysis/sensitivityAnalysis';
 
 // Export formatters
 export { formatCurrency } from './formatting/formatters';
+
+// Alias for backward compatibility if needed
+export type BusinessMetricsResults = CalculationResults;

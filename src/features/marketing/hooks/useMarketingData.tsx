@@ -4,7 +4,8 @@ import {
   generateMarketingCostData, 
   calculateBusinessMetrics, 
   BusinessParams,
-  FunnelDistribution
+  FunnelDistribution,
+  CalculationResults
 } from "@/utils/calculationUtils";
 
 export function useMarketingData() {

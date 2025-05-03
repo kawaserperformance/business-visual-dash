@@ -2,11 +2,11 @@
 import React from "react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { formatCurrency } from "@/utils/calculationUtils";
-import { FunnelDistribution, BusinessMetricsResults } from "@/utils/calculationUtils";
+import { FunnelDistribution, CalculationResults } from "@/utils/calculationUtils";
 
 interface MarketingAnalysisCardProps {
   funnelDistribution: FunnelDistribution;
-  results: BusinessMetricsResults;
+  results: CalculationResults;
 }
 
 export const MarketingAnalysisCard: React.FC<MarketingAnalysisCardProps> = ({

@@ -2,7 +2,7 @@
 import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { FunnelBudgetDistribution } from "@/features/advertising/components/FunnelBudgetDistribution";
-import { FunnelDistribution, BusinessMetricsResults } from "@/utils/calculationUtils";
+import { FunnelDistribution, CalculationResults } from "@/utils/calculationUtils";
 import { formatCurrency } from "@/utils/calculationUtils";
 import { SavedPlansWidget } from "@/features/advertising/components/SavedPlansWidget";
 
@@ -10,7 +10,7 @@ interface FunnelBudgetSectionProps {
   funnelDistribution: FunnelDistribution;
   validationError: string | null;
   handleFunnelDistributionChange: (stage: "tofu" | "mofu" | "bofu", value: number) => void;
-  results: BusinessMetricsResults;
+  results: CalculationResults;
 }
 
 export const FunnelBudgetSection: React.FC<FunnelBudgetSectionProps> = ({
