@@ -9,6 +9,10 @@ interface BusinessOverviewProps {
 }
 
 export const BusinessOverview: React.FC<BusinessOverviewProps> = ({ basicInfo }) => {
+  // تحسين التحقق من البيانات
+  const hasBasicInfo = basicInfo && 
+    (basicInfo.businessName || basicInfo.industry || basicInfo.description);
+  
   return (
     <Card>
       <CardHeader>
@@ -18,7 +22,7 @@ export const BusinessOverview: React.FC<BusinessOverviewProps> = ({ basicInfo })
         </CardTitle>
       </CardHeader>
       <CardContent>
-        {!basicInfo.businessName ? (
+        {!hasBasicInfo ? (
           <div className="text-center py-4 text-muted-foreground">
             لم يتم إدخال المعلومات الأساسية بعد. يرجى الانتقال إلى قسم "معلومات أساسية" لإضافة بيانات النشاط التجاري.
           </div>
@@ -26,22 +30,23 @@ export const BusinessOverview: React.FC<BusinessOverviewProps> = ({ basicInfo })
           <div className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <h3 className="font-semibold text-lg">{basicInfo.businessName}</h3>
-                <p className="text-muted-foreground">{basicInfo.industry}</p>
-                <p className="mt-2">{basicInfo.description}</p>
+                <h3 className="font-semibold text-lg">{basicInfo.businessName || "غير محدد"}</h3>
+                <p className="text-muted-foreground">{basicInfo.industry || "غير محدد"}</p>
+                <p className="mt-2">{basicInfo.description || "لا يوجد وصف"}</p>
               </div>
               <div className="space-y-2">
                 <p>
-                  <span className="font-semibold">تاريخ التأسيس:</span> {basicInfo.foundedDate}
+                  <span className="font-semibold">تاريخ التأسيس:</span> {basicInfo.foundedDate || "غير محدد"}
                 </p>
                 <p>
-                  <span className="font-semibold">عدد الموظفين:</span> {basicInfo.employeesCount}
+                  <span className="font-semibold">عدد الموظفين:</span> {basicInfo.employeesCount || 0}
                 </p>
                 <p>
-                  <span className="font-semibold">الموقع:</span> {basicInfo.location}
+                  <span className="font-semibold">الموقع:</span> {basicInfo.location || "غير محدد"}
                 </p>
                 <p>
-                  <span className="font-semibold">الاتصال:</span> {basicInfo.contactInfo.email} | {basicInfo.contactInfo.phone}
+                  <span className="font-semibold">الاتصال:</span> {basicInfo.contactInfo?.email || "لا يوجد"} 
+                  {basicInfo.contactInfo?.phone && ` | ${basicInfo.contactInfo.phone}`}
                 </p>
               </div>
             </div>

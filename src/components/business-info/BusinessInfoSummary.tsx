@@ -8,6 +8,8 @@ import { ProductsServicesSummary } from "./summary/ProductsServicesSummary";
 import { MarketInfoSummary } from "./summary/MarketInfoSummary";
 import { MarketingStrategySummary } from "./summary/MarketingStrategySummary";
 import { FinancialPlanSummary } from "./summary/FinancialPlanSummary";
+import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
+import { AlertCircle } from "lucide-react";
 
 interface BusinessInfoSummaryProps {
   businessInfo: BusinessInformation;
@@ -16,6 +18,20 @@ interface BusinessInfoSummaryProps {
 
 export const BusinessInfoSummary: React.FC<BusinessInfoSummaryProps> = ({ businessInfo }) => {
   const { getDataRelationships } = useBusinessContext();
+  
+  // التحقق من وجود بيانات النشاط التجاري
+  if (!businessInfo) {
+    return (
+      <Alert variant="destructive" className="mb-6">
+        <AlertCircle className="h-4 w-4" />
+        <AlertTitle>خطأ في تحميل البيانات</AlertTitle>
+        <AlertDescription>
+          لم يتم العثور على بيانات النشاط التجاري. يرجى المحاولة مرة أخرى.
+        </AlertDescription>
+      </Alert>
+    );
+  }
+  
   const relationships = getDataRelationships();
 
   return (

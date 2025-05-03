@@ -2,7 +2,7 @@
 import React from "react";
 import { ShoppingBag } from "lucide-react";
 import { ProductsServices } from "@/types/business-info";
-import { formatCurrency } from "@/utils/calculationUtils";
+import { formatCurrency } from "@/utils/formatting/formatters";
 
 interface ProductsServicesSummaryProps {
   productsServices: ProductsServices;
@@ -10,7 +10,7 @@ interface ProductsServicesSummaryProps {
 
 export const ProductsServicesSummary: React.FC<ProductsServicesSummaryProps> = ({ productsServices }) => {
   // تحسين التحقق من وجود منتجات وخدمات قبل عرضها
-  const hasItems = Array.isArray(productsServices.items) && productsServices.items.length > 0;
+  const hasItems = Array.isArray(productsServices?.items) && productsServices.items.length > 0;
   const itemsCount = hasItems ? productsServices.items.length : 0;
   
   // محتوى قسم المنتجات والخدمات
@@ -19,9 +19,11 @@ export const ProductsServicesSummary: React.FC<ProductsServicesSummaryProps> = (
       return (
         <div className="space-y-2">
           <p className="text-sm">عدد المنتجات: <span className="font-semibold">{itemsCount}</span></p>
-          <p className="text-sm">متوسط سعر البيع: <span className="font-semibold">{formatCurrency(productsServices.averageSellingPrice || 0)}</span></p>
+          <p className="text-sm">متوسط سعر البيع: <span className="font-semibold">
+            {formatCurrency(productsServices.averageSellingPrice || 0)}
+          </span></p>
           <p className="text-sm">متوسط هامش الربح: <span className="font-semibold">
-            {(productsServices.averageProfitMargin || 0).toFixed(2)}%
+            {(productsServices.averageProfitMargin || 0).toFixed(1)}%
           </span></p>
         </div>
       );
@@ -37,4 +39,3 @@ export const ProductsServicesSummary: React.FC<ProductsServicesSummaryProps> = (
     </>
   );
 };
-

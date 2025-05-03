@@ -2,7 +2,7 @@
 import React from "react";
 import { Users } from "lucide-react";
 import { MarketInfo } from "@/types/business-info";
-import { formatCurrency } from "@/utils/calculationUtils";
+import { formatCurrency } from "@/utils/formatting/formatters";
 
 interface MarketInfoSummaryProps {
   marketInfo: MarketInfo;
@@ -10,11 +10,12 @@ interface MarketInfoSummaryProps {
 
 export const MarketInfoSummary: React.FC<MarketInfoSummaryProps> = ({ marketInfo }) => {
   // تحسين التحقق من وجود البيانات وحساب عدد المنافسين
-  const competitorsCount = Array.isArray(marketInfo.competitors) ? marketInfo.competitors.length : 0;
+  const competitorsCount = Array.isArray(marketInfo?.competitors) ? marketInfo.competitors.length : 0;
+  const hasMarketInfo = marketInfo && (marketInfo.targetMarket || marketInfo.marketSize > 0);
 
   // محتوى قسم معلومات السوق
   const renderContent = () => {
-    if (!marketInfo.targetMarket) {
+    if (!hasMarketInfo) {
       return <p className="text-muted-foreground text-sm">لم يتم إدخال معلومات السوق</p>;
     }
     
@@ -35,4 +36,3 @@ export const MarketInfoSummary: React.FC<MarketInfoSummaryProps> = ({ marketInfo
     </>
   );
 };
-

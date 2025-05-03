@@ -2,7 +2,7 @@
 import React, { useMemo } from "react";
 import { LineChart } from "lucide-react";
 import { BusinessInformation } from "@/types/business-info";
-import { formatCurrency } from "@/utils/calculationUtils";
+import { formatCurrency } from "@/utils/formatting/formatters";
 import { Separator } from "@/components/ui/separator";
 import { useBusinessContext } from "@/contexts/BusinessContext";
 
@@ -13,37 +13,56 @@ interface FinancialPlanSummaryProps {
 export const FinancialPlanSummary: React.FC<FinancialPlanSummaryProps> = ({ businessInfo }) => {
   const { calculationResults } = useBusinessContext();
   
+  // تحسين التحقق من وجود البيانات المالية
+  const hasFinancialData = businessInfo?.financialPlan && 
+    (businessInfo.financialPlan.monthlyFixedCost > 0 || 
+     businessInfo.financialPlan.expectedMonthlyUnits > 0);
+  
   // استخدام النتائج المحسوبة من BusinessContext بدلاً من إعادة الحساب
   const financialMetrics = useMemo(() => {
-    return {
-      // استخدام القيم المحسوبة من calculationResults إن وجدت
-      totalMonthlyCost: calculationResults?.totalMonthlyCost || calculateTotalMonthlyCost(),
-      estimatedMonthlyRevenue: calculationResults?.totalMonthlySales || calculateEstimatedMonthlyRevenue(),
-      monthlyProfit: calculationResults?.monthlyProfit || 
-                     (calculateEstimatedMonthlyRevenue() - calculateTotalMonthlyCost()),
-      breakEvenTimeframe: businessInfo.financialPlan.breakEvenTimeframe || 
-                         (calculationResults?.paybackPeriodMonths ? Math.ceil(calculationResults.paybackPeriodMonths) : 0)
-    };
+    try {
+      return {
+        // استخدام القيم المحسوبة من calculationResults إن وجدت
+        totalMonthlyCost: calculationResults?.totalMonthlyCost || calculateTotalMonthlyCost(),
+        estimatedMonthlyRevenue: calculationResults?.totalMonthlySales || calculateEstimatedMonthlyRevenue(),
+        monthlyProfit: calculationResults?.monthlyProfit || 
+                      (calculateEstimatedMonthlyRevenue() - calculateTotalMonthlyCost()),
+        breakEvenTimeframe: businessInfo.financialPlan.breakEvenTimeframe || 
+                          (calculationResults?.paybackPeriodMonths ? Math.ceil(calculationResults.paybackPeriodMonths) : 0)
+      };
+    } catch (error) {
+      console.error("Error calculating financial metrics:", error);
+      return {
+        totalMonthlyCost: 0,
+        estimatedMonthlyRevenue: 0,
+        monthlyProfit: 0,
+        breakEvenTimeframe: 0
+      };
+    }
   }, [businessInfo, calculationResults]);
 
-  // احتساب إجمالي التكاليف الشهرية
+  // احتساب إجمالي التكاليف الشهرية مع التحقق من وجود البيانات
   function calculateTotalMonthlyCost() {
     const { financialPlan, marketingStrategy } = businessInfo;
-    return financialPlan.monthlyFixedCost + 
-           marketingStrategy.contentProductionCost + 
-           marketingStrategy.influencerMarketingCost + 
-           marketingStrategy.marketingTeamCost;
+    if (!financialPlan || !marketingStrategy) return 0;
+    
+    return (financialPlan.monthlyFixedCost || 0) + 
+           (marketingStrategy.contentProductionCost || 0) + 
+           (marketingStrategy.influencerMarketingCost || 0) + 
+           (marketingStrategy.marketingTeamCost || 0);
   };
 
-  // احتساب الإيرادات الشهرية المتوقعة
+  // احتساب الإيرادات الشهرية المتوقعة مع التحقق من وجود البيانات
   function calculateEstimatedMonthlyRevenue() {
     const { financialPlan, productsServices } = businessInfo;
-    return financialPlan.expectedMonthlyUnits * productsServices.averageSellingPrice;
+    if (!financialPlan || !productsServices) return 0;
+    
+    return (financialPlan.expectedMonthlyUnits || 0) * (productsServices.averageSellingPrice || 0);
   };
 
   // محتوى قسم الخطة المالية
   const renderContent = () => {
-    if (businessInfo.financialPlan.monthlyFixedCost === 0) {
+    if (!hasFinancialData) {
       return (
         <div className="text-center py-4 text-muted-foreground">
           لم يتم إدخال بيانات التخطيط المالي بعد. يرجى الانتقال إلى قسم "التخطيط المالي" لإضافة البيانات.
@@ -75,7 +94,7 @@ export const FinancialPlanSummary: React.FC<FinancialPlanSummaryProps> = ({ busi
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <div className="space-y-1">
             <p className="text-sm text-muted-foreground">الاستثمار المبدئي</p>
-            <p className="font-semibold">{formatCurrency(businessInfo.financialPlan.initialInvestment)}</p>
+            <p className="font-semibold">{formatCurrency(businessInfo.financialPlan.initialInvestment || 0)}</p>
           </div>
           <div className="space-y-1">
             <p className="text-sm text-muted-foreground">فترة نقطة التعادل</p>
@@ -85,11 +104,11 @@ export const FinancialPlanSummary: React.FC<FinancialPlanSummaryProps> = ({ busi
           </div>
           <div className="space-y-1">
             <p className="text-sm text-muted-foreground">الوحدات المتوقعة شهرياً</p>
-            <p className="font-semibold">{businessInfo.financialPlan.expectedMonthlyUnits}</p>
+            <p className="font-semibold">{businessInfo.financialPlan.expectedMonthlyUnits || 0}</p>
           </div>
           <div className="space-y-1">
             <p className="text-sm text-muted-foreground">نمو الإيرادات السنوي</p>
-            <p className="font-semibold">{businessInfo.financialPlan.expectedRevenueGrowth}%</p>
+            <p className="font-semibold">{businessInfo.financialPlan.expectedRevenueGrowth || 0}%</p>
           </div>
         </div>
         
@@ -99,15 +118,15 @@ export const FinancialPlanSummary: React.FC<FinancialPlanSummaryProps> = ({ busi
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="space-y-1">
                 <p className="text-sm text-muted-foreground">نقطة التعادل (الوحدات)</p>
-                <p className="font-semibold">{Math.round(calculationResults.breakEvenUnits)} وحدة</p>
+                <p className="font-semibold">{Math.round(calculationResults.breakEvenUnits || 0)} وحدة</p>
               </div>
               <div className="space-y-1">
                 <p className="text-sm text-muted-foreground">نقطة التعادل (الإيرادات)</p>
-                <p className="font-semibold">{formatCurrency(calculationResults.breakEvenRevenue)}</p>
+                <p className="font-semibold">{formatCurrency(calculationResults.breakEvenRevenue || 0)}</p>
               </div>
               <div className="space-y-1">
                 <p className="text-sm text-muted-foreground">العائد على الاستثمار</p>
-                <p className="font-semibold">{calculationResults.roi.toFixed(1)}%</p>
+                <p className="font-semibold">{(calculationResults.roi || 0).toFixed(1)}%</p>
               </div>
             </div>
           </>
