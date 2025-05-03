@@ -1,18 +1,12 @@
 
 import { useState } from "react";
-import { BusinessParams, calculateBusinessMetrics, generateSensitivityScenarios } from "@/utils/calculationUtils";
+import { generateSensitivityScenarios } from "@/utils/calculationUtils";
 import { useBusinessContext } from "@/contexts/BusinessContext";
-import { logActivity } from "@/services/activityService";
-import { toast } from "sonner";
 
 export const useCostsData = () => {
-  const [saveLoading, setSaveLoading] = useState<boolean>(false);
-  
   const { 
     businessParams, 
-    updateBusinessParams, 
     calculationResults: results,
-    saveAllData 
   } = useBusinessContext();
 
   // Generate cost breakdown data for the pie chart
@@ -33,50 +27,11 @@ export const useCostsData = () => {
   // Generate sensitivity scenarios for the table
   const sensitivityScenarios = generateSensitivityScenarios(businessParams);
 
-  // Handle parameter updates
-  const handleUpdateParams = (params: Partial<BusinessParams>) => {
-    updateBusinessParams(params);
-  };
-
-  // Handle saving data
-  const handleSaveData = async () => {
-    try {
-      setSaveLoading(true);
-      await saveAllData();
-      
-      // Log the activity
-      await logActivity({
-        action_type: "costs_updated",
-        title: "تحليل نقطة التعادل",
-        description: `تم تحديث بيانات التكاليف للمشروع`,
-        related_data: {
-          breakEvenUnits: results.breakEvenUnits,
-          monthlyProfit: results.monthlyProfit,
-          totalCost: results.totalMonthlyCost
-        }
-      });
-      
-      toast.success("تم حفظ البيانات بنجاح", {
-        description: "تم حفظ معلمات وحسابات التكلفة بنجاح."
-      });
-    } catch (error) {
-      console.error("Error saving cost data:", error);
-      toast.error("حدث خطأ أثناء الحفظ", { 
-        description: "يرجى المحاولة مرة أخرى لاحقاً."
-      });
-    } finally {
-      setSaveLoading(false);
-    }
-  };
-
   return {
-    saveLoading,
     businessParams,
     results,
     costBreakdownData,
     marketingCostData,
-    sensitivityScenarios,
-    handleUpdateParams,
-    handleSaveData
+    sensitivityScenarios
   };
 };

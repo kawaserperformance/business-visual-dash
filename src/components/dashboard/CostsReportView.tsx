@@ -7,7 +7,7 @@ import { CostTrendsChart } from "@/components/dashboard/CostTrendsChart";
 import { CostEfficiencyMetrics } from "@/components/dashboard/CostEfficiencyMetrics";
 import { CostOptimizationCard } from "@/components/dashboard/CostOptimizationCard";
 import { BusinessParams, CalculationResults } from "@/utils/calculationUtils";
-import { useMediaQuery } from "@/hooks/use-media-query";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 interface CostsReportViewProps {
   businessParams: BusinessParams;
@@ -36,44 +36,78 @@ export function CostsReportView({
   };
 
   return (
-    <div className="space-y-4 md:space-y-6">
-      {/* Responsive grid layout with improved spacing */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 md:gap-6">
-        <div className={`${getChartHeight()} shadow-sm rounded-lg overflow-hidden`}>
-          <CostBreakdownChart data={costBreakdownData} />
-        </div>
-        
-        <div className={`${getChartHeight()} shadow-sm rounded-lg overflow-hidden`}>
-          <MarketingCostsChart data={marketingCostData} />
-        </div>
-      </div>
+    <div className="space-y-6">
+      <Card className="border-none shadow-none bg-transparent">
+        <CardHeader className="px-0">
+          <CardTitle className="text-xl">نظرة عامة على التكاليف</CardTitle>
+        </CardHeader>
+        <CardContent className="px-0">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+            <div className={`${getChartHeight()} shadow-sm rounded-lg overflow-hidden bg-white dark:bg-gray-800/60`}>
+              <CostBreakdownChart data={costBreakdownData} />
+            </div>
+            
+            <div className={`${getChartHeight()} shadow-sm rounded-lg overflow-hidden bg-white dark:bg-gray-800/60`}>
+              <MarketingCostsChart data={marketingCostData} />
+            </div>
+          </div>
+        </CardContent>
+      </Card>
       
-      <div className="bg-white/60 dark:bg-gray-800/60 rounded-lg shadow-sm p-3 md:p-4">
-        <CostEfficiencyMetrics 
-          businessParams={businessParams}
-          results={results}
-        />
-      </div>
+      <Card className="border-none shadow-none bg-transparent">
+        <CardHeader className="px-0">
+          <CardTitle className="text-xl">مؤشرات الكفاءة</CardTitle>
+        </CardHeader>
+        <CardContent className="px-0">
+          <div className="bg-white/60 dark:bg-gray-800/60 rounded-lg shadow-sm p-4 md:p-6">
+            <CostEfficiencyMetrics 
+              businessParams={businessParams}
+              results={results}
+            />
+          </div>
+        </CardContent>
+      </Card>
       
-      <div className={`${getChartHeight()} shadow-sm rounded-lg overflow-hidden`}>
-        <CostTrendsChart 
-          businessParams={businessParams}
-          results={results}
-        />
-      </div>
+      <Card className="border-none shadow-none bg-transparent">
+        <CardHeader className="px-0">
+          <CardTitle className="text-xl">تحليل الحساسية</CardTitle>
+        </CardHeader>
+        <CardContent className="px-0">
+          <div className="overflow-x-auto bg-white/60 dark:bg-gray-800/60 rounded-lg shadow-sm p-4">
+            <SensitivityAnalysisTable 
+              scenarios={sensitivityScenarios} 
+            />
+          </div>
+        </CardContent>
+      </Card>
       
-      <div className="bg-white/60 dark:bg-gray-800/60 rounded-lg shadow-sm p-3 md:p-4">
-        <CostOptimizationCard 
-          businessParams={businessParams}
-          results={results}
-        />
-      </div>
+      <Card className="border-none shadow-none bg-transparent">
+        <CardHeader className="px-0">
+          <CardTitle className="text-xl">اتجاهات التكاليف</CardTitle>
+        </CardHeader>
+        <CardContent className="px-0">
+          <div className={`${getChartHeight()} shadow-sm rounded-lg overflow-hidden bg-white dark:bg-gray-800/60`}>
+            <CostTrendsChart 
+              businessParams={businessParams}
+              results={results}
+            />
+          </div>
+        </CardContent>
+      </Card>
       
-      <div className="overflow-x-auto bg-white/60 dark:bg-gray-800/60 rounded-lg shadow-sm p-2 md:p-4">
-        <SensitivityAnalysisTable 
-          scenarios={sensitivityScenarios} 
-        />
-      </div>
+      <Card className="border-none shadow-none bg-transparent">
+        <CardHeader className="px-0">
+          <CardTitle className="text-xl">توصيات تحسين التكاليف</CardTitle>
+        </CardHeader>
+        <CardContent className="px-0">
+          <div className="bg-white/60 dark:bg-gray-800/60 rounded-lg shadow-sm p-4 md:p-6">
+            <CostOptimizationCard 
+              businessParams={businessParams}
+              results={results}
+            />
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }
