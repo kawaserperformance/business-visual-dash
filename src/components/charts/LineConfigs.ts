@@ -3,7 +3,7 @@
  * Types and configuration helpers for chart lines
  */
 
-import { formatCurrency } from "@/utils/calculationUtils";
+import { chartCurrencyFormatter } from "@/utils/formatting/formatters";
 
 export type LineDataConfig = {
   dataKey: string;
@@ -57,7 +57,7 @@ export const getResponsiveLineConfig = (
 };
 
 export const getDefaultProps = () => ({
-  formatter: formatCurrency,
+  formatter: chartCurrencyFormatter,
   xAxisDataKey: "name",
   colorScheme: "primary" as const,
 });
