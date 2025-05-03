@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { Eye, EyeOff } from "lucide-react";
 
 const loginSchema = z.object({
@@ -27,19 +27,23 @@ type LoginFormValues = z.infer<typeof loginSchema>;
 type SignupFormValues = z.infer<typeof signupSchema>;
 
 export default function Auth() {
-  const { signIn, signUp, user, isAuthenticated } = useAuth();
+  const { signIn, signUp, isAuthenticated } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
   const [activeTab, setActiveTab] = useState<"login" | "signup">("login");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
+  
+  // Get the intended destination from location state, or default to "/"
+  const from = location.state?.from?.pathname || "/";
 
   // Redirect if user is already logged in
   useEffect(() => {
     if (isAuthenticated) {
-      navigate("/");
+      navigate(from, { replace: true });
     }
-  }, [isAuthenticated, navigate]);
+  }, [isAuthenticated, navigate, from]);
 
   const loginForm = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -62,7 +66,7 @@ export default function Auth() {
     setIsLoading(true);
     try {
       await signIn(data.email, data.password);
-      navigate("/");
+      // Navigation will happen in the useEffect above when isAuthenticated changes
     } catch (error) {
       console.error(error);
     } finally {
@@ -85,7 +89,7 @@ export default function Auth() {
 
   // If already redirecting, don't render the form
   if (isAuthenticated) {
-    return null;
+    return <div className="min-h-screen flex items-center justify-center">جاري التوجيه...</div>;
   }
 
   return (

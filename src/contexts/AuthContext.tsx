@@ -11,7 +11,7 @@ type AuthContextType = {
   signUp: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
   loading: boolean;
-  isAuthenticated: boolean; // Add this property
+  isAuthenticated: boolean;
 };
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -52,7 +52,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) throw error;
-      // We'll use the router in the component that uses this context
+      // التنقل سيحدث في مكون Auth بناءً على حالة المصادقة
     } catch (error: any) {
       toast.error(error.message || "حدث خطأ أثناء تسجيل الدخول");
       throw error;
@@ -73,13 +73,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const signOut = async () => {
     try {
       await supabase.auth.signOut();
-      // We'll use the router in the component that uses this context
+      // التنقل سيتم في مكون UserProfileButton
     } catch (error: any) {
       toast.error(error.message || "حدث خطأ أثناء تسجيل الخروج");
     }
   };
 
-  // Add isAuthenticated computed property
+  // إضافة خاصية isAuthenticated المحسوبة
   const isAuthenticated = !!user;
 
   const value = {
