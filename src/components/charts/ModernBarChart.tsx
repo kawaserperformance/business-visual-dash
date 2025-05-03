@@ -1,3 +1,4 @@
+
 import React from "react";
 import { 
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, 
@@ -67,15 +68,20 @@ export const ModernBarChart: React.FC<ModernBarChartProps> = ({
     return data;
   }, [data, isSmallScreen]);
 
+  // RTL support using CSS instead of direct prop
+  const rtlStyles: React.CSSProperties = {
+    direction: 'rtl',
+    textAlign: 'right'
+  };
+
   return (
-    <div className={`w-full h-full ${className}`}>
+    <div className={`w-full h-full ${className}`} style={rtlStyles}>
       {title && <h3 className="text-sm md:text-lg font-semibold mb-2 md:mb-4 text-right">{title}</h3>}
       <ResponsiveContainer width="100%" height="100%">
         <BarChart
           data={optimizedData}
           margin={margin}
           className="text-xs md:text-sm"
-          dir="rtl" // Support RTL for Arabic
         >
           <defs>
             <GradientPack id={colorScheme} colors={gradientColors} />
@@ -119,7 +125,7 @@ export const ModernBarChart: React.FC<ModernBarChartProps> = ({
           />
           <Tooltip 
             content={<CustomTooltip formatter={formatter} />} 
-            wrapperStyle={{ direction: 'rtl' }} // Support RTL for tooltip
+            wrapperStyle={{ direction: 'rtl' }} // RTL support for tooltip
           />
           <Legend 
             verticalAlign="top" 
@@ -129,7 +135,7 @@ export const ModernBarChart: React.FC<ModernBarChartProps> = ({
             wrapperStyle={{ 
               paddingBottom: isSmallScreen ? "5px" : "10px", 
               fontSize: isSmallScreen ? 9 : 12,
-              direction: 'rtl' // Support RTL for legend
+              direction: 'rtl' // RTL support for legend
             }}
           />
           {referenceLine !== undefined && (

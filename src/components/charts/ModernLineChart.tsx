@@ -63,8 +63,14 @@ export const ModernLineChart: React.FC<ModernLineChartProps> = ({
     return data;
   }, [data, isSmallScreen]);
 
+  // RTL support using CSS instead of direct prop
+  const rtlStyles: React.CSSProperties = {
+    direction: 'rtl',
+    textAlign: 'right'
+  };
+
   return (
-    <div className={`w-full h-full ${className}`}>
+    <div className={`w-full h-full ${className}`} style={rtlStyles}>
       {title && <h3 className="text-sm md:text-lg font-semibold mb-2 md:mb-4 text-right">{title}</h3>}
       <ResponsiveContainer width="100%" height="100%">
         <ComposedChart
@@ -75,7 +81,6 @@ export const ModernLineChart: React.FC<ModernLineChartProps> = ({
             left: isSmallScreen ? 0 : 20, 
             bottom: isSmallScreen ? 20 : 40 
           }}
-          dir="rtl" // Support RTL for Arabic
         >
           <defs>
             {Object.entries(colors.gradients).map(([key, value], index) => (
@@ -125,7 +130,7 @@ export const ModernLineChart: React.FC<ModernLineChartProps> = ({
           />
           <Tooltip
             content={<CustomTooltip formatter={formatter} />}
-            wrapperStyle={{ direction: 'rtl' }} // Support RTL for tooltip
+            wrapperStyle={{ direction: 'rtl' }} // RTL support for tooltip
           />
           <Legend
             verticalAlign="top"
@@ -135,7 +140,7 @@ export const ModernLineChart: React.FC<ModernLineChartProps> = ({
             wrapperStyle={{ 
               paddingBottom: isSmallScreen ? "5px" : "10px",
               fontSize: isSmallScreen ? 8 : 11,
-              direction: 'rtl' // Support RTL for legend
+              direction: 'rtl' // RTL support for legend
             }}
           />
           {referenceLine !== undefined && (
