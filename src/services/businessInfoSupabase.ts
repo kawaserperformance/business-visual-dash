@@ -15,10 +15,10 @@ export const saveBusinessInfoToSupabase = async (info: BusinessInformation) => {
       throw new Error("يجب تسجيل الدخول لحفظ البيانات");
     }
     
-    // Use a raw SQL query to bypass type checking issues
+    // Use the rpc method with proper typing for parameters
     const { error } = await supabase.rpc('upsert_business_info', {
       p_user_id: userId,
-      p_data: info as any
+      p_data: info
     });
 
     if (error) throw error;
@@ -48,9 +48,9 @@ export const getBusinessInfoFromSupabase = async () => {
       throw new Error("يجب تسجيل الدخول لاسترجاع البيانات");
     }
     
-    // Use a raw SQL query to bypass type checking issues
+    // Use the rpc method with proper typing for parameters
     const { data, error } = await supabase.rpc('get_business_info', {
-      p_user_id: userId as any
+      p_user_id: userId
     });
 
     if (error) throw error;
