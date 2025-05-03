@@ -93,6 +93,10 @@ export const notification = {
     },
     options?: NotificationOptions
   ) => {
-    return toast.promise(promise, messages, options);
+    // Combine the messages object with the options for a single call to toast.promise
+    return toast.promise(promise, {
+      ...messages,
+      ...options
+    });
   },
 };
