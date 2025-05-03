@@ -54,17 +54,20 @@ export const getBusinessInfoFromSupabase = async () => {
     
     // Use a raw query to bypass type checking since the business_info table
     // isn't in the generated types yet
-    const { data, error } = await supabase
+    const response = await supabase
       .from('business_info' as any)
       .select('*')
       .eq('user_id', userId)
       .maybeSingle();
 
-    if (error) throw error;
+    if (response.error) throw response.error;
+    
+    // Safely access data with proper type handling
+    const result = response.data as { data: BusinessInformation } | null;
     
     return {
       success: true,
-      data: data ? data.data as BusinessInformation : null
+      data: result ? result.data : null
     };
   } catch (error: any) {
     console.error('Error getting business information from Supabase:', error);
