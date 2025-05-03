@@ -18,7 +18,7 @@ export const saveBusinessInfoToSupabase = async (info: BusinessInformation) => {
     // Use a raw SQL query to bypass type checking issues
     const { error } = await supabase.rpc('upsert_business_info', {
       p_user_id: userId,
-      p_data: info
+      p_data: info as any
     });
 
     if (error) throw error;
@@ -50,7 +50,7 @@ export const getBusinessInfoFromSupabase = async () => {
     
     // Use a raw SQL query to bypass type checking issues
     const { data, error } = await supabase.rpc('get_business_info', {
-      p_user_id: userId
+      p_user_id: userId as any
     });
 
     if (error) throw error;
