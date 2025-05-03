@@ -25,7 +25,7 @@ const ChartLineRenderer: React.FC<ChartLineRendererProps> = ({
           activeDotConfig
         } = getResponsiveLineConfig(line, isSmallScreen, colors, index);
         
-        // Convert Symbol to String to avoid TS error
+        // تحويل الرمز إلى سلسلة لتجنب خطأ TS
         const gradientId = `url(#${String(colorKey)}-gradient)`;
         
         return line.isArea ? (

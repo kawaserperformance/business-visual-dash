@@ -2,13 +2,13 @@
 import { useState, useEffect } from "react";
 
 /**
- * Custom hook for responsive design
- * @param query CSS media query string
- * @returns boolean indicating if the media query matches
+ * هوك مخصص للتصميم المتجاوب
+ * @param query سلسلة استعلام CSS الإعلامية
+ * @returns قيمة منطقية تشير إلى ما إذا كان الاستعلام الإعلامي يتطابق
  */
 export function useMediaQuery(query: string): boolean {
   const [matches, setMatches] = useState<boolean>(() => {
-    // Check if window is defined (client-side)
+    // التحقق مما إذا كانت النافذة موجودة (جانب العميل)
     if (typeof window !== "undefined") {
       return window.matchMedia(query).matches;
     }
@@ -16,33 +16,33 @@ export function useMediaQuery(query: string): boolean {
   });
 
   useEffect(() => {
-    // Safe guard for SSR
+    // حماية للعرض من جانب الخادم
     if (typeof window === "undefined") return undefined;
     
     const mediaQuery = window.matchMedia(query);
     
-    // Initial check
+    // التحقق الأولي
     setMatches(mediaQuery.matches);
     
-    // Create event listener function
+    // إنشاء دالة مستمع للحدث
     const handleChange = (event: MediaQueryListEvent) => {
       setMatches(event.matches);
     };
     
-    // Modern way to add listener
+    // الطريقة الحديثة لإضافة المستمع
     if (mediaQuery.addEventListener) {
       mediaQuery.addEventListener("change", handleChange);
     } else {
-      // Fallback for older browsers
+      // وسيلة احتياطية للمتصفحات القديمة
       mediaQuery.addListener(handleChange);
     }
     
-    // Cleanup
+    // التنظيف
     return () => {
       if (mediaQuery.removeEventListener) {
         mediaQuery.removeEventListener("change", handleChange);
       } else {
-        // Fallback for older browsers
+        // وسيلة احتياطية للمتصفحات القديمة
         mediaQuery.removeListener(handleChange);
       }
     };
@@ -51,14 +51,14 @@ export function useMediaQuery(query: string): boolean {
   return matches;
 }
 
-// Predefined breakpoints for consistency
+// نقاط التوقف المحددة مسبقًا للاتساق
 export const breakpoints = {
   sm: '(min-width: 640px)',
   md: '(min-width: 768px)',
   lg: '(min-width: 1024px)',
   xl: '(min-width: 1280px)',
   '2xl': '(min-width: 1536px)',
-  // Mobile-first inverted queries
+  // استعلامات عكسية أولاً للجوال
   notSm: '(max-width: 639px)',
   notMd: '(max-width: 767px)',
   notLg: '(max-width: 1023px)',

@@ -12,7 +12,7 @@ interface DashboardHeaderProps {
   children?: React.ReactNode;
   setSidebarOpen?: React.Dispatch<React.SetStateAction<boolean>>;
   sidebarOpen?: boolean;
-  icon?: React.ReactNode; // Added the icon prop
+  icon?: React.ReactNode; // إضافة خاصية الأيقونة
 }
 
 export function DashboardHeader({ heading, subheading, children, setSidebarOpen, sidebarOpen, icon }: DashboardHeaderProps) {

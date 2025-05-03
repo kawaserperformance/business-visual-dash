@@ -2,17 +2,17 @@
 @tailwind utilities;
 
 @layer utilities {
-  /* RTL support */
+  /* دعم RTL */
   [dir="rtl"] .rtl\:space-x-reverse {
     --tw-space-x-reverse: 1;
   }
   
-  /* Utility classes for RTL support */
+  /* فئات المساعدة لدعم RTL */
   .dir-rtl {
     direction: rtl;
   }
   
-  /* Hide scrollbar for cleaner UI on some elements */
+  /* إخفاء شريط التمرير لواجهة أنظف */
   .hide-scrollbar {
     scrollbar-width: none;
     -ms-overflow-style: none;
@@ -22,13 +22,13 @@
     display: none;
   }
   
-  /* Prevent overflow */
+  /* منع الفيض */
   .prevent-overflow {
     max-width: 100%;
     overflow-x: hidden;
   }
   
-  /* Aspect ratio containers */
+  /* حاويات نسبة العرض إلى الارتفاع */
   .aspect-video {
     aspect-ratio: 16 / 9;
   }
@@ -41,7 +41,7 @@
     aspect-ratio: 3 / 4;
   }
   
-  /* Text overflow handling */
+  /* معالجة فيض النص */
   .text-ellipsis {
     white-space: nowrap;
     overflow: hidden;
@@ -49,7 +49,7 @@
   }
 }
 
-/* Brand color utility classes */
+/* فئات ألوان العلامة التجارية */
 .bg-brand-green {
   background-color: #29e45c;
 }

@@ -2,18 +2,18 @@
 @tailwind components;
 
 @layer components {
-  /* Improved glass card styles */
+  /* تحسين أنماط البطاقات الزجاجية */
   .glass-card {
     @apply bg-white/80 dark:bg-gray-800/80 backdrop-blur-md border border-white/20 dark:border-gray-700/30 shadow-lg;
     box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
   }
 
-  /* Card hover effects */
+  /* تأثيرات تمرير المؤشر للبطاقات */
   .card-hover {
     @apply transition-all duration-300 hover:shadow-xl hover:bg-white/90 dark:hover:bg-gray-800/90;
   }
 
-  /* Dashboard card styles */
+  /* أنماط بطاقات لوحة المعلومات */
   .dashboard-card {
     @apply border bg-card text-card-foreground shadow-sm rounded-lg;
   }
@@ -26,28 +26,28 @@
     @apply text-sm sm:text-base md:text-lg font-bold;
   }
 
-  /* Form styles */
+  /* أنماط النموذج المتجاوبة */
   .form-input {
     @apply bg-white/90 dark:bg-gray-800/60 border border-border/50 focus:border-primary focus:ring-primary;
   }
 
-  /* Animation utilities */
+  /* تحسينات الحركة والتحولات */
   .transition-smooth {
     @apply transition-all duration-300 ease-in-out;
   }
   
-  /* Responsive containers */
+  /* حاويات متجاوبة */
   .container-fluid {
     @apply w-full px-4 sm:px-6 md:px-8;
   }
   
-  /* Responsive spacing utility */
+  /* فواصل متجاوبة */
   .responsive-p {
     @apply p-2 sm:p-4 md:p-6;
   }
   
   .responsive-m {
-    @apply m-2 sm:m-4 md:m-6;
+    @apply m-2 sm:m-4 md:p-6;
   }
   
   .responsive-py {

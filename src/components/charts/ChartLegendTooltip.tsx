@@ -13,10 +13,10 @@ const ChartLegendTooltip: React.FC<ChartLegendTooltipProps> = ({
   isSmallScreen,
   formatter
 }) => {
-  // Further refine sizing based on exact screen dimensions
+  // تحسين الحجم بناءً على أبعاد الشاشة الدقيقة
   const isMobile = useMediaQuery('(max-width: 639px)');
   
-  // Calculate optimal sizes based on screen size
+  // حساب الأحجام الأمثل بناءً على حجم الشاشة
   const iconSize = isMobile ? 5 : isSmallScreen ? 7 : 8;
   const legendHeight = isMobile ? 20 : isSmallScreen ? 26 : 36;
   const fontSize = isMobile ? 7 : isSmallScreen ? 9 : 11;
@@ -28,7 +28,7 @@ const ChartLegendTooltip: React.FC<ChartLegendTooltipProps> = ({
         content={<CustomTooltip formatter={formatter} />}
         wrapperStyle={{ 
           direction: 'rtl',
-          zIndex: 1000, // Ensure tooltip is always on top
+          zIndex: 1000, // التأكد من أن التلميح دائمًا في الأعلى
           maxWidth: isMobile ? '90vw' : '30rem'
         }}
       />
@@ -40,7 +40,7 @@ const ChartLegendTooltip: React.FC<ChartLegendTooltipProps> = ({
         wrapperStyle={{ 
           paddingBottom: paddingBottom,
           fontSize: fontSize,
-          direction: 'rtl', // RTL support for legend
+          direction: 'rtl', // دعم RTL للأسطورة
           display: 'flex',
           flexWrap: 'wrap',
           justifyContent: 'center'

@@ -2,7 +2,7 @@
 @tailwind components;
 
 @layer components {
-  /* Fluid typography */
+  /* تصميم النصوص المرنة */
   h1 {
     @apply text-2xl md:text-3xl lg:text-4xl font-bold;
   }
@@ -19,7 +19,7 @@
     @apply text-sm md:text-base;
   }
 
-  /* Text hierarchy */
+  /* هيكلية النصوص */
   .text-title {
     @apply text-base sm:text-xl md:text-2xl font-semibold tracking-tight;
   }
@@ -28,7 +28,7 @@
     @apply text-sm sm:text-base md:text-lg text-muted-foreground;
   }
 
-  /* Responsive font sizes */
+  /* أحجام خط متجاوبة للأجهزة المحمولة */
   .text-mobile-xs {
     font-size: 0.675rem;
     line-height: 1rem;
@@ -44,6 +44,7 @@
     line-height: 1.25rem;
   }
   
+  /* أحجام خط مرنة تتكيف مع الشاشة */
   .text-fluid-sm {
     font-size: clamp(0.75rem, 1vw, 0.875rem);
   }
