@@ -18,12 +18,12 @@ export function CostBreakdownChart({ data }: CostBreakdownChartProps) {
 
   return (
     <Card className="overflow-hidden h-full">
-      <CardHeader className="pb-2">
-        <CardTitle className="text-lg md:text-xl">تحليل التكاليف</CardTitle>
+      <CardHeader className="pb-1 md:pb-2">
+        <CardTitle className="text-base md:text-xl">تحليل التكاليف</CardTitle>
       </CardHeader>
-      <CardContent>
+      <CardContent className="p-1 pt-0 md:p-6 md:pt-0">
         <ChartThemeProvider>
-          <div className="h-56 sm:h-64 md:h-72">
+          <div className="h-[220px] sm:h-[250px] md:h-[290px]">
             <ModernPieChart
               data={data}
               type="donut"
@@ -32,10 +32,10 @@ export function CostBreakdownChart({ data }: CostBreakdownChartProps) {
               colorScheme="primary"
             />
           </div>
-          <div className="mt-2 md:mt-4">
+          <div className="mt-1 md:mt-4">
             <div className="text-center">
               <p className="text-xs sm:text-sm text-muted-foreground">إجمالي التكاليف</p>
-              <p className="text-lg sm:text-xl md:text-2xl font-bold">{formatCurrency(totalCost)} ريال</p>
+              <p className="text-base sm:text-lg md:text-2xl font-bold">{formatCurrency(totalCost)} ريال</p>
             </div>
           </div>
         </ChartThemeProvider>

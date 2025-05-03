@@ -24,13 +24,14 @@ export function CostsReportView({
   results
 }: CostsReportViewProps) {
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 md:space-y-6">
+      {/* Use a responsive grid for the charts */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
-        <div className="h-full">
+        <div className="h-[300px] sm:h-[350px] md:h-[400px]">
           <CostBreakdownChart data={costBreakdownData} />
         </div>
         
-        <div className="h-full">
+        <div className="h-[300px] sm:h-[350px] md:h-[400px]">
           <MarketingCostsChart data={marketingCostData} />
         </div>
       </div>
@@ -42,7 +43,7 @@ export function CostsReportView({
         />
       </div>
       
-      <div>
+      <div className="h-[300px] sm:h-[350px] md:h-[400px]">
         <CostTrendsChart 
           businessParams={businessParams}
           results={results}

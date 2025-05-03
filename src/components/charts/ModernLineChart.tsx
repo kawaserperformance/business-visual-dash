@@ -50,14 +50,32 @@ export const ModernLineChart: React.FC<ModernLineChartProps> = ({
 }) => {
   const { colors, isDarkMode } = useChartTheme();
   const colorPalette = colors[colorScheme];
+  
+  // Detect if we're on a small screen
+  const isSmallScreen = typeof window !== 'undefined' && window.innerWidth < 768;
+  
+  // Optimize data for small screens
+  const optimizedData = React.useMemo(() => {
+    if (isSmallScreen && data.length > 8) {
+      // For small screens with lots of data points, reduce by skipping elements
+      return data.filter((_, index) => index % 2 === 0);
+    }
+    return data;
+  }, [data, isSmallScreen]);
 
   return (
     <div className={`w-full h-full ${className}`}>
-      {title && <h3 className="text-lg font-semibold mb-4">{title}</h3>}
+      {title && <h3 className="text-sm md:text-lg font-semibold mb-2 md:mb-4 text-right">{title}</h3>}
       <ResponsiveContainer width="100%" height="100%">
         <ComposedChart
-          data={data}
-          margin={{ top: 20, right: 30, left: 20, bottom: 40 }}
+          data={optimizedData}
+          margin={{ 
+            top: isSmallScreen ? 10 : 20, 
+            right: isSmallScreen ? 5 : 30, 
+            left: isSmallScreen ? 0 : 20, 
+            bottom: isSmallScreen ? 20 : 40 
+          }}
+          dir="rtl" // Support RTL for Arabic
         >
           <defs>
             {Object.entries(colors.gradients).map(([key, value], index) => (
@@ -71,37 +89,54 @@ export const ModernLineChart: React.FC<ModernLineChartProps> = ({
           />
           <XAxis
             dataKey={xAxisDataKey}
-            tick={{ fill: isDarkMode ? "#d1d5db" : "#4b5563" }}
+            tick={{ 
+              fill: isDarkMode ? "#d1d5db" : "#4b5563",
+              fontSize: isSmallScreen ? 8 : 11
+            }}
             axisLine={{ stroke: isDarkMode ? "#374151" : "#d1d5db" }}
             tickLine={false}
-            padding={{ left: 10, right: 10 }}
-            label={xAxisLabel ? { 
+            padding={{ left: 5, right: 5 }}
+            label={xAxisLabel && !isSmallScreen ? { 
               value: xAxisLabel, 
               position: "bottom", 
               offset: 20,
-              fill: isDarkMode ? "#d1d5db" : "#4b5563" 
+              fill: isDarkMode ? "#d1d5db" : "#4b5563",
+              fontSize: 12
             } : undefined}
+            angle={isSmallScreen ? -45 : 0}
+            textAnchor={isSmallScreen ? "end" : "middle"}
+            height={isSmallScreen ? 50 : 30}
           />
           <YAxis
-            tick={{ fill: isDarkMode ? "#d1d5db" : "#4b5563" }}
+            tick={{ 
+              fill: isDarkMode ? "#d1d5db" : "#4b5563",
+              fontSize: isSmallScreen ? 8 : 11
+            }}
             axisLine={{ stroke: isDarkMode ? "#374151" : "#d1d5db" }}
             tickLine={false}
-            label={yAxisLabel ? { 
+            width={isSmallScreen ? 30 : 50}
+            label={yAxisLabel && !isSmallScreen ? { 
               value: yAxisLabel, 
               angle: -90, 
               position: "left",
-              fill: isDarkMode ? "#d1d5db" : "#4b5563" 
+              fill: isDarkMode ? "#d1d5db" : "#4b5563",
+              fontSize: 12
             } : undefined}
           />
           <Tooltip
             content={<CustomTooltip formatter={formatter} />}
+            wrapperStyle={{ direction: 'rtl' }} // Support RTL for tooltip
           />
           <Legend
             verticalAlign="top"
-            height={36}
+            height={isSmallScreen ? 24 : 36}
             iconType="circle"
-            iconSize={8}
-            wrapperStyle={{ paddingBottom: "10px" }}
+            iconSize={isSmallScreen ? 6 : 8}
+            wrapperStyle={{ 
+              paddingBottom: isSmallScreen ? "5px" : "10px",
+              fontSize: isSmallScreen ? 8 : 11,
+              direction: 'rtl' // Support RTL for legend
+            }}
           />
           {referenceLine !== undefined && (
             <ReferenceLine
@@ -110,11 +145,11 @@ export const ModernLineChart: React.FC<ModernLineChartProps> = ({
               strokeWidth={2}
               strokeDasharray="5 5"
               label={
-                referenceLabel ? {
+                referenceLabel && !isSmallScreen ? {
                   value: referenceLabel,
                   position: "top",
                   fill: "#ef4444",
-                  fontSize: 12,
+                  fontSize: 11,
                 } : undefined
               }
             />
@@ -124,16 +159,21 @@ export const ModernLineChart: React.FC<ModernLineChartProps> = ({
             const colorKey = Object.keys(colors.gradients)[colorIndex % Object.keys(colors.gradients).length] as keyof typeof colors.gradients;
             const lineColor = line.color || colors.gradients[colorKey][0];
             
+            // Scale down certain values for small screens
+            const strokeWidth = isSmallScreen ? (line.strokeWidth || 2) * 0.75 : (line.strokeWidth || 2);
+            const dotRadius = isSmallScreen ? 2 : 4;
+            const activeDotRadius = isSmallScreen ? 4 : 6;
+            
             // Fix the spread types errors by using proper types
             const dotConfig = line.dot === false ? false : 
               (typeof line.dot === 'object' ? 
-                { r: 4, strokeWidth: 2, fill: "#fff", ...line.dot } : 
-                { r: 4, strokeWidth: 2, fill: "#fff" });
+                { r: dotRadius, strokeWidth: 2, fill: "#fff", ...line.dot } : 
+                { r: dotRadius, strokeWidth: 2, fill: "#fff" });
                 
             const activeDotConfig = line.activeDot === false ? false : 
               (typeof line.activeDot === 'object' ? 
-                { r: 6, strokeWidth: 0, ...line.activeDot } : 
-                { r: 6, strokeWidth: 0 });
+                { r: activeDotRadius, strokeWidth: 0, ...line.activeDot } : 
+                { r: activeDotRadius, strokeWidth: 0 });
             
             return line.isArea ? (
               <Area
@@ -144,7 +184,7 @@ export const ModernLineChart: React.FC<ModernLineChartProps> = ({
                 stroke={lineColor}
                 fillOpacity={line.opacity || 0.3}
                 fill={`url(#${colorKey}-gradient)`}
-                strokeWidth={line.strokeWidth || 2}
+                strokeWidth={strokeWidth}
                 dot={dotConfig}
                 activeDot={activeDotConfig}
               />
@@ -155,7 +195,7 @@ export const ModernLineChart: React.FC<ModernLineChartProps> = ({
                 dataKey={line.dataKey}
                 name={line.name || line.dataKey}
                 stroke={lineColor}
-                strokeWidth={line.strokeWidth || 2}
+                strokeWidth={strokeWidth}
                 dot={dotConfig}
                 activeDot={activeDotConfig}
               />

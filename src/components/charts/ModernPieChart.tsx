@@ -48,6 +48,9 @@ export const ModernPieChart: React.FC<ModernPieChartProps> = ({
 
   const totalValue = validData.reduce((sum, item) => sum + item.value, 0);
 
+  // Check if we're on a small screen
+  const isSmallScreen = typeof window !== 'undefined' && window.innerWidth < 640;
+
   const renderCustomizedLabel = ({
     cx, cy, midAngle, innerRadius, outerRadius, percent, index
   }: any) => {
@@ -58,15 +61,19 @@ export const ModernPieChart: React.FC<ModernPieChartProps> = ({
     const x = cx + radius * Math.cos(-midAngle * RADIAN);
     const y = cy + radius * Math.sin(-midAngle * RADIAN);
 
-    // Only show percentage if it's significant (> 5%)
-    if (percent < 0.05) return null;
+    // Only show percentage if it's significant (> 5%), or > 10% on small screens
+    const threshold = isSmallScreen ? 0.1 : 0.05;
+    if (percent < threshold) return null;
+
+    // Adjust font size based on screen size
+    const fontSize = isSmallScreen ? 8 : 12;
 
     return (
       <text
         x={x}
         y={y}
         fill="#fff"
-        fontSize={12}
+        fontSize={fontSize}
         fontWeight="bold"
         textAnchor="middle"
         dominantBaseline="central"
@@ -83,13 +90,16 @@ export const ModernPieChart: React.FC<ModernPieChartProps> = ({
       fill, payload, percent, value 
     } = props;
     
+    // Adjust hover effect size based on screen size
+    const extraRadius = isSmallScreen ? 3 : 6;
+    
     return (
       <g>
         <Sector
           cx={cx}
           cy={cy}
           innerRadius={innerRadius}
-          outerRadius={outerRadius + 6}
+          outerRadius={outerRadius + extraRadius}
           startAngle={startAngle}
           endAngle={endAngle}
           fill={fill}
@@ -100,8 +110,8 @@ export const ModernPieChart: React.FC<ModernPieChartProps> = ({
           cy={cy}
           startAngle={startAngle}
           endAngle={endAngle}
-          innerRadius={outerRadius + 3}
-          outerRadius={outerRadius + 6}
+          innerRadius={outerRadius + (isSmallScreen ? 2 : 3)}
+          outerRadius={outerRadius + extraRadius}
           fill={fill}
         />
         {showPercentage && (
@@ -110,7 +120,7 @@ export const ModernPieChart: React.FC<ModernPieChartProps> = ({
             y={cy}
             textAnchor="middle"
             dominantBaseline="central"
-            fontSize={12}
+            fontSize={isSmallScreen ? 9 : 12}
             fontWeight="bold"
             fill={isDarkMode ? "#ffffff" : "#333333"}
             className="select-none"
@@ -128,13 +138,14 @@ export const ModernPieChart: React.FC<ModernPieChartProps> = ({
 
   // Adjust inner and outer radius based on container size
   const getRadiusPercentage = () => {
+    // For small screens, make the pie chart bigger relative to container
     return {
-      innerRadius: type === "donut" ? "50%" : 0,
-      outerRadius: "75%"
+      innerRadius: type === "donut" ? (isSmallScreen ? "45%" : "50%") : 0,
+      outerRadius: isSmallScreen ? "80%" : "75%"
     };
   };
 
-  const labelSize = showPercentage ? 14 : 0;
+  const labelSize = showPercentage ? (isSmallScreen ? 10 : 14) : 0;
   const { innerRadius, outerRadius } = getRadiusPercentage();
 
   // If we don't have valid data, render an empty chart with a message
@@ -148,7 +159,7 @@ export const ModernPieChart: React.FC<ModernPieChartProps> = ({
 
   return (
     <div className={`w-full h-full ${className}`}>
-      {title && <h3 className="text-sm md:text-lg font-semibold mb-2 md:mb-4">{title}</h3>}
+      {title && <h3 className="text-sm md:text-lg font-semibold mb-2 md:mb-4 text-right">{title}</h3>}
       <ResponsiveContainer width="100%" height="100%">
         <PieChart margin={{ top: 0, right: 0, bottom: 0, left: 0 }}>
           <Pie
@@ -191,7 +202,7 @@ export const ModernPieChart: React.FC<ModernPieChartProps> = ({
                 value={formatter(totalValue)}
                 offset={0}
                 style={{ 
-                  fontSize: '14px',
+                  fontSize: isSmallScreen ? '10px' : '14px',
                   fontWeight: 'bold',
                   fill: isDarkMode ? '#ffffff' : '#333333',
                 }}
@@ -211,9 +222,13 @@ export const ModernPieChart: React.FC<ModernPieChartProps> = ({
               layout="horizontal"
               verticalAlign="bottom"
               align="center"
-              wrapperStyle={{ paddingTop: 10, fontSize: 11 }}
+              wrapperStyle={{ 
+                paddingTop: isSmallScreen ? 5 : 10, 
+                fontSize: isSmallScreen ? 9 : 11,
+                direction: 'rtl' // Support RTL for Arabic
+              }}
               iconType="circle"
-              iconSize={8}
+              iconSize={isSmallScreen ? 6 : 8}
             />
           )}
         </PieChart>

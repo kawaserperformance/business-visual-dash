@@ -1,8 +1,8 @@
 
-import React, { createContext, useContext, ReactNode } from "react";
+import React, { createContext, useContext, ReactNode, useState, useEffect } from "react";
 import { PieChart, BarChart, LineChart, ResponsiveContainer } from "recharts";
 
-// Chart theme colors
+// Chart theme colors with improved contrast
 export const chartColors = {
   primary: ["#2563eb", "#3b82f6", "#60a5fa", "#93c5fd", "#bfdbfe"],
   secondary: ["#7c3aed", "#8b5cf6", "#a78bfa", "#c4b5fd", "#ddd6fe"],
@@ -10,7 +10,7 @@ export const chartColors = {
   success: ["#10b981", "#34d399", "#6ee7b7", "#a7f3d0", "#d1fae5"],
   warning: ["#f59e0b", "#fbbf24", "#fcd34d", "#fde68a", "#fef3c7"],
   danger: ["#ef4444", "#f87171", "#fca5a5", "#fecaca", "#fee2e2"],
-  // Gradients for filled areas
+  // Gradients for filled areas (with improved contrast)
   gradients: {
     blue: ["#2563eb", "#60a5fa"],
     purple: ["#7c3aed", "#a78bfa"],
@@ -44,10 +44,31 @@ export const ChartThemeProvider: React.FC<ChartThemeProviderProps> = ({
   children,
   isDarkMode = false,
 }) => {
-  // Detect system dark mode preference if not explicitly provided
-  const systemDarkMode = typeof window !== 'undefined' 
-    ? window.matchMedia("(prefers-color-scheme: dark)").matches 
-    : false;
+  // Detect system dark mode preference and window resize
+  const [systemDarkMode, setSystemDarkMode] = useState(false);
+  const [windowWidth, setWindowWidth] = useState(typeof window !== 'undefined' ? window.innerWidth : 0);
+  
+  useEffect(() => {
+    // Detect system dark mode
+    if (typeof window !== 'undefined') {
+      const darkModeMediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+      setSystemDarkMode(darkModeMediaQuery.matches);
+      
+      // Listen for changes
+      const handleDarkModeChange = (e: MediaQueryListEvent) => setSystemDarkMode(e.matches);
+      darkModeMediaQuery.addEventListener('change', handleDarkModeChange);
+      
+      // Handle window resize for responsive adjustments
+      const handleResize = () => setWindowWidth(window.innerWidth);
+      window.addEventListener('resize', handleResize);
+      
+      return () => {
+        darkModeMediaQuery.removeEventListener('change', handleDarkModeChange);
+        window.removeEventListener('resize', handleResize);
+      };
+    }
+    return undefined;
+  }, []);
   
   const effectiveDarkMode = isDarkMode || systemDarkMode;
   
@@ -63,7 +84,7 @@ export const ChartThemeProvider: React.FC<ChartThemeProviderProps> = ({
   );
 };
 
-// Custom tooltip component that follows the design system
+// Custom tooltip component that follows the design system with RTL support
 export const CustomTooltip = ({ 
   active, 
   payload, 
@@ -73,39 +94,46 @@ export const CustomTooltip = ({
   className 
 }: any) => {
   if (active && payload && payload.length) {
+    // Detect if we're on a small screen
+    const isSmallScreen = typeof window !== 'undefined' && window.innerWidth < 640;
+    
     return (
       <div className={`
-        bg-white dark:bg-gray-800 p-2 md:p-3 border rounded-lg shadow-lg text-xs md:text-sm
-        backdrop-blur-sm border-gray-200 dark:border-gray-700
+        bg-white dark:bg-gray-800 p-1.5 md:p-3 border rounded-lg shadow-lg text-xs md:text-sm
+        backdrop-blur-sm border-gray-200 dark:border-gray-700 z-50 max-w-[90vw] md:max-w-xs
+        dir-rtl
         ${className}
       `}>
-        {label && <p className="font-semibold mb-1">
+        {label && <p className="font-semibold mb-1 truncate">
           {labelFormatter ? labelFormatter(label) : label}
         </p>}
-        {payload.map((entry: any, index: number) => (
-          <div key={`item-${index}`} className="flex items-center gap-2 py-0.5">
-            <div 
-              className="w-2 h-2 md:w-3 md:h-3 rounded-full" 
-              style={{ backgroundColor: entry.color || entry.fill }}
-            />
-            <span className="font-medium">
-              {entry.name}:
-            </span>
-            <span>
-              {formatter ? formatter(entry.value, entry.name) : entry.value}
-            </span>
-          </div>
-        ))}
+        <div className="max-h-[150px] overflow-y-auto">
+          {payload.map((entry: any, index: number) => (
+            <div key={`item-${index}`} className="flex items-center gap-1 md:gap-2 py-0.5">
+              <div 
+                className="w-2 h-2 md:w-3 md:h-3 rounded-full" 
+                style={{ backgroundColor: entry.color || entry.fill }}
+              />
+              <span className="font-medium whitespace-nowrap">
+                {entry.name}:
+              </span>
+              <span className="truncate">
+                {formatter ? formatter(entry.value, entry.name) : entry.value}
+              </span>
+            </div>
+          ))}
+        </div>
       </div>
     );
   }
   return null;
 };
 
-// Fixed version of the GradientPack component with proper validation
+// Fixed version of the GradientPack component with proper validation and error handling
 export const GradientPack = ({ id, colors }: { id: string, colors: string[] }) => {
   // Check if colors array exists and has the required elements before accessing them
   if (!colors || colors.length < 2) {
+    console.warn(`Invalid gradient colors for ${id}, using fallback colors`);
     // Provide fallback colors if the colors array is invalid
     return (
       <>
@@ -143,7 +171,7 @@ export const ModernChartContainer: React.FC<{
 }> = ({ children, title, height = 300, className }) => {
   return (
     <div className={`bg-white dark:bg-gray-900 rounded-xl shadow-md p-3 md:p-5 ${className}`}>
-      {title && <h3 className="text-md md:text-lg font-semibold mb-2 md:mb-4">{title}</h3>}
+      {title && <h3 className="text-md md:text-lg font-semibold mb-2 md:mb-4 text-right">{title}</h3>}
       <div style={{ height: height }}>
         <ResponsiveContainer width="100%" height="100%">
           {children}

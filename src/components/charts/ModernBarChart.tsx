@@ -1,4 +1,3 @@
-
 import React from "react";
 import { 
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, 
@@ -51,20 +50,32 @@ export const ModernBarChart: React.FC<ModernBarChartProps> = ({
     return barShape === "rounded" ? [5, 5, 0, 0] as [number, number, number, number] : 0;
   };
 
-  // Adjust margin based on screen size using viewport calculation
+  // Detect screen size
   const isSmallScreen = typeof window !== 'undefined' && window.innerWidth < 768;
+  
+  // Adjust margin based on screen size
   const margin = isSmallScreen 
-    ? { top: 10, right: 10, left: 0, bottom: 20 } 
+    ? { top: 5, right: 5, left: 0, bottom: 15 } 
     : { top: 20, right: 30, left: isDarkMode ? 0 : 20, bottom: 40 };
+
+  // Reduce data points for small screens
+  const optimizedData = React.useMemo(() => {
+    if (isSmallScreen && data.length > 6) {
+      // Only keep every other data point for small screens with lots of data
+      return data.filter((_, index) => index % 2 === 0);
+    }
+    return data;
+  }, [data, isSmallScreen]);
 
   return (
     <div className={`w-full h-full ${className}`}>
-      {title && <h3 className="text-sm md:text-lg font-semibold mb-2 md:mb-4">{title}</h3>}
+      {title && <h3 className="text-sm md:text-lg font-semibold mb-2 md:mb-4 text-right">{title}</h3>}
       <ResponsiveContainer width="100%" height="100%">
         <BarChart
-          data={data}
+          data={optimizedData}
           margin={margin}
           className="text-xs md:text-sm"
+          dir="rtl" // Support RTL for Arabic
         >
           <defs>
             <GradientPack id={colorScheme} colors={gradientColors} />
@@ -76,7 +87,7 @@ export const ModernBarChart: React.FC<ModernBarChartProps> = ({
           />
           <XAxis 
             dataKey={xAxisDataKey} 
-            tick={{ fill: isDarkMode ? "#d1d5db" : "#4b5563", fontSize: isSmallScreen ? 9 : 11 }}
+            tick={{ fill: isDarkMode ? "#d1d5db" : "#4b5563", fontSize: isSmallScreen ? 8 : 11 }}
             axisLine={{ stroke: isDarkMode ? "#374151" : "#d1d5db" }}
             tickLine={false}
             padding={{ left: 5, right: 5 }}
@@ -87,12 +98,16 @@ export const ModernBarChart: React.FC<ModernBarChartProps> = ({
               fill: isDarkMode ? "#d1d5db" : "#4b5563",
               fontSize: 12
             } : undefined}
+            textAnchor="end"
+            angle={isSmallScreen ? -45 : 0}
+            tickMargin={isSmallScreen ? 10 : 5}
+            height={isSmallScreen ? 60 : 30}
           />
           <YAxis 
-            tick={{ fill: isDarkMode ? "#d1d5db" : "#4b5563", fontSize: isSmallScreen ? 9 : 11 }}
+            tick={{ fill: isDarkMode ? "#d1d5db" : "#4b5563", fontSize: isSmallScreen ? 8 : 11 }}
             axisLine={{ stroke: isDarkMode ? "#374151" : "#d1d5db" }}
             tickLine={false}
-            width={isSmallScreen ? 40 : 60}
+            width={isSmallScreen ? 35 : 60}
             label={yAxisLabel && !isSmallScreen ? { 
               value: yAxisLabel, 
               angle: -90, 
@@ -104,13 +119,18 @@ export const ModernBarChart: React.FC<ModernBarChartProps> = ({
           />
           <Tooltip 
             content={<CustomTooltip formatter={formatter} />} 
+            wrapperStyle={{ direction: 'rtl' }} // Support RTL for tooltip
           />
           <Legend 
             verticalAlign="top" 
             height={isSmallScreen ? 24 : 36}
             iconType="circle" 
             iconSize={isSmallScreen ? 6 : 8}
-            wrapperStyle={{ paddingBottom: isSmallScreen ? "5px" : "10px", fontSize: isSmallScreen ? 10 : 12 }}
+            wrapperStyle={{ 
+              paddingBottom: isSmallScreen ? "5px" : "10px", 
+              fontSize: isSmallScreen ? 9 : 12,
+              direction: 'rtl' // Support RTL for legend
+            }}
           />
           {referenceLine !== undefined && (
             <ReferenceLine
@@ -133,7 +153,7 @@ export const ModernBarChart: React.FC<ModernBarChartProps> = ({
             fill={`url(#${gradientId})`}
             stroke={colorPalette[0]}
             strokeWidth={1}
-            barSize={isSmallScreen ? barSize * 0.7 : barSize} 
+            barSize={isSmallScreen ? barSize * 0.6 : barSize} 
             radius={getBarRadius()}
             className="hover:opacity-80 transition-opacity duration-300"
             animationDuration={1500}
