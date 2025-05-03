@@ -3,7 +3,7 @@ import React, { createContext, useContext, useState, useEffect, useCallback, Rea
 import { useBusinessData } from './BusinessDataProvider';
 import { useBusinessCalculations } from './BusinessCalculationsProvider';
 import { useAuth } from '@/contexts/AuthContext';
-import { useBusinessSync } from '@/hooks/business/useBusinessSync';
+import { useBusinessSync as useBusinessSyncHook } from '@/hooks/business/useBusinessSync';
 import { useBusinessOnlineStatus } from '@/hooks/business/useBusinessOnlineStatus';
 import { useBusinessDataOperations } from '@/hooks/business/useBusinessData';
 
@@ -73,7 +73,7 @@ export const BusinessSyncProvider = ({ children }: { children: ReactNode }) => {
     lastSyncedAt,
     triggerSync, 
     getDataRelationships 
-  } = useBusinessSync({
+  } = useBusinessSyncHook({
     businessInfo,
     setBusinessInfo,
     isOnline: state.isOnline,
