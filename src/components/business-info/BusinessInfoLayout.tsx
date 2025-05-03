@@ -1,5 +1,5 @@
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, lazy, Suspense } from "react";
 import { Outlet, useNavigate, useLocation } from "react-router-dom";
 import { useBusinessContext } from "@/contexts/BusinessContext";
 import { BusinessInfoHeader } from "@/components/business-info/BusinessInfoHeader";
@@ -11,9 +11,16 @@ import { useDebouncedNotification } from "@/hooks/useDebouncedNotification";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { BusinessSidebar } from "./navigation/BusinessSidebar";
 import { BusinessAlerts } from "./alerts/BusinessAlerts";
-import { BusinessLoadingState } from "./layout/BusinessLoadingState";
+import { BusinessLoadingSkeleton } from "./layout/BusinessLoadingSkeleton";
+import { useComponentLoadTime } from "@/hooks/use-performance";
+
+// تحميل كسول للمكونات الثانوية للتحسين الأداء
+const SkeletonFallback = () => <div className="animate-pulse h-20 bg-muted rounded-md"></div>;
 
 export function BusinessInfoLayout() {
+  // قياس وقت تحميل المكون
+  useComponentLoadTime('BusinessInfoLayout');
+  
   const isMobile = useMediaQuery("(max-width: 640px)");
   const navigate = useNavigate();
   const location = useLocation();
@@ -31,16 +38,23 @@ export function BusinessInfoLayout() {
   
   const { handleSave, lastSaveTime, cleanup, scheduleAutoSave } = useBusinessSave();
   const { handleExport, handleImport } = useBusinessImportExport();
-  
-  // التحقق من وجود بيانات وإعادة تحميلها إذا كانت فارغة
+
+  // تنفيذ تحميل البيانات عند الحاجة فقط
   useEffect(() => {
+    let timeoutId: NodeJS.Timeout;
     if (!businessInfo && !isLoading) {
-      console.log("No business data found, refreshing data...");
-      refreshData();
+      timeoutId = setTimeout(() => {
+        console.log("No business data found, refreshing data...");
+        refreshData();
+      }, 100); // تأخير قصير لتجنب التحميل المتعدد
     }
+    
+    return () => {
+      if (timeoutId) clearTimeout(timeoutId);
+    };
   }, [businessInfo, isLoading, refreshData]);
   
-  // Calculate completion percentage for each section
+  // Calculate completion percentage for each section - مع تحسين الأداء
   const getCompletionData = () => {
     if (!businessInfo) return {
       totalPercentage: 0,
@@ -79,27 +93,29 @@ export function BusinessInfoLayout() {
     };
   };
   
-  // Helper to calculate completion percentage for a section
+  // Helper to calculate completion percentage for a section - بتحسينات للأداء
   const calculateSectionCompletion = (data: any, fields: string[]) => {
     if (!data) return 0;
     
     let filledFields = 0;
     
-    fields.forEach(field => {
+    for (const field of fields) {
       const nestedFields = field.split('.');
       
       if (nestedFields.length > 1) {
         // Handle nested fields
         let nested = data;
+        let isValid = true;
+        
         for (const nestedField of nestedFields) {
-          if (nested && nested[nestedField] !== undefined) {
-            nested = nested[nestedField];
-          } else {
-            nested = undefined;
+          if (!nested || nested[nestedField] === undefined) {
+            isValid = false;
             break;
           }
+          nested = nested[nestedField];
         }
-        if (nested !== undefined && 
+        
+        if (isValid && nested !== undefined && 
             (
               (typeof nested === 'string' && nested.trim() !== '') || 
               (Array.isArray(nested) && nested.length > 0) || 
@@ -122,7 +138,7 @@ export function BusinessInfoLayout() {
           filledFields++;
         }
       }
-    });
+    }
     
     return Math.round((filledFields / fields.length) * 100);
   };
@@ -139,19 +155,28 @@ export function BusinessInfoLayout() {
     }
   }, [location.pathname, navigate]);
   
-  // Show welcome notification when visiting for first time
+  // Show welcome notification when visiting for first time - مع تأخير مناسب
   useEffect(() => {
+    let welcomeTimer: NodeJS.Timeout;
+    
     if (businessInfo && !lastSaveTime) {
       // Check if welcome message has been shown before
       const welcomeShown = localStorage.getItem('welcome_message_shown');
+      
       if (!welcomeShown) {
-        debouncedNotify('info', "مرحباً بك في إدارة بيانات النشاط التجاري", 
-          NotificationIds.DATA_LOADED, 
-          { description: "يمكنك تعديل معلومات النشاط والتنقل بين الأقسام المختلفة" }
-        );
-        localStorage.setItem('welcome_message_shown', 'true');
+        welcomeTimer = setTimeout(() => {
+          debouncedNotify('info', "مرحباً بك في إدارة بيانات النشاط التجاري", 
+            NotificationIds.DATA_LOADED, 
+            { description: "يمكنك تعديل معلومات النشاط والتنقل بين الأقسام المختلفة" }
+          );
+          localStorage.setItem('welcome_message_shown', 'true');
+        }, 1000); // تأخير 1 ثانية لتحسين تجربة المستخدم
       }
     }
+    
+    return () => {
+      if (welcomeTimer) clearTimeout(welcomeTimer);
+    };
   }, [businessInfo, lastSaveTime, debouncedNotify]);
   
   // Cleanup on unmount
@@ -162,7 +187,7 @@ export function BusinessInfoLayout() {
   }, [cleanup]);
 
   if (isLoading) {
-    return <BusinessLoadingState />;
+    return <BusinessLoadingSkeleton />;
   }
 
   // Create a wrapper function that triggers file upload and passes the event to handleImport
@@ -241,7 +266,9 @@ export function BusinessInfoLayout() {
         {/* محتوى الصفحة الرئيسي */}
         <Card className={`md:col-span-9 ${isMobile ? 'p-2' : 'p-6'}`}>
           <div className="animate-content-fade">
-            <Outlet context={{ updateBusinessInfo, completionData, businessInfo, scheduleAutoSave, refreshData }} />
+            <Suspense fallback={<BusinessLoadingSkeleton />}>
+              <Outlet context={{ updateBusinessInfo, completionData, businessInfo, scheduleAutoSave, refreshData }} />
+            </Suspense>
           </div>
         </Card>
       </div>

@@ -99,6 +99,7 @@
 img {
   max-width: 100%;
   height: auto;
+  content-visibility: auto;
 }
 
 /* مساعد للتخطيط المرن */
@@ -122,5 +123,43 @@ img {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* تحسين سرعة التحميل للرسوم المتحركة */
+.animate-fade-in {
+  animation: fadeIn 0.3s ease-in-out;
+  will-change: opacity;
+}
+
+.animate-content-fade {
+  animation: fadeIn 0.2s ease-out;
+  will-change: opacity;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* تحسينات الأداء */
+.optimize-paint {
+  contain: content;
+  will-change: transform;
+}
+
+.optimize-rendering {
+  contain: layout style paint;
+}
+
+/* تعزيز العرض في الأجهزة منخفضة الأداء */
+@media (prefers-reduced-data: reduce) {
+  img, video {
+    content-visibility: auto;
+    image-rendering: optimizeSpeed;
+  }
+  
+  .bg-image {
+    background-image: none !important;
   }
 }

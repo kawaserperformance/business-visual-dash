@@ -3,7 +3,7 @@ import React from "react";
 import { useOutletContext } from "react-router-dom";
 import { BusinessInfoSummary as BusinessInfoSummaryComponent } from "@/components/business-info/BusinessInfoSummary";
 import { BusinessInformation } from "@/types/business-info";
-import { BusinessLoadingState } from "@/components/business-info/layout/BusinessLoadingState";
+import { BusinessLoadingSkeleton } from "@/components/business-info/layout/BusinessLoadingSkeleton";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { AlertCircle, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -23,7 +23,7 @@ export default function BusinessInfoSummary() {
   const { businessInfo, updateBusinessInfo, isLoading, refreshData } = useOutletContext<BusinessInfoContext>();
   
   if (isLoading) {
-    return <BusinessLoadingState />;
+    return <BusinessLoadingSkeleton type="summary" />;
   }
   
   if (!businessInfo) {
@@ -32,12 +32,12 @@ export default function BusinessInfoSummary() {
         <AlertCircle className="h-4 w-4" />
         <AlertTitle>خطأ في تحميل البيانات</AlertTitle>
         <AlertDescription className="flex flex-col gap-2">
-          لم يتم العثور على بيانات النشاط التجاري. يرجى إعادة تحميل البيانات.
+          <p>لم يتم العثور على بيانات النشاط التجاري. يرجى إعادة تحميل البيانات.</p>
           <Button 
             onClick={refreshData}
             variant="outline" 
             size="sm" 
-            className="w-fit flex gap-2 items-center"
+            className="w-fit flex gap-2 items-center mt-2"
           >
             <RefreshCw className="h-4 w-4" />
             إعادة تحميل البيانات

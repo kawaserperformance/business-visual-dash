@@ -1,5 +1,5 @@
 
-import React from "react";
+import React, { memo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Building } from "lucide-react";
 import { BasicInfo } from "@/types/business-info";
@@ -8,16 +8,14 @@ interface BusinessOverviewProps {
   basicInfo: BasicInfo;
 }
 
-export const BusinessOverview: React.FC<BusinessOverviewProps> = ({ basicInfo }) => {
+export const BusinessOverview = memo(function BusinessOverview({ basicInfo }: BusinessOverviewProps) {
   // تحسين التحقق من البيانات
   const hasBasicInfo = basicInfo && 
     (basicInfo.businessName || basicInfo.industry || basicInfo.description);
   
-  console.log("Basic Info in Overview Component:", basicInfo); // إضافة للتشخيص
-  
   return (
     <Card>
-      <CardHeader>
+      <CardHeader className="pb-2">
         <CardTitle className="flex items-center">
           <Building className="ml-2 h-5 w-5" />
           نظرة عامة على النشاط التجاري
@@ -57,4 +55,4 @@ export const BusinessOverview: React.FC<BusinessOverviewProps> = ({ basicInfo })
       </CardContent>
     </Card>
   );
-}
+});

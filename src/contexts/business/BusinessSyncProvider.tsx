@@ -1,5 +1,5 @@
 
-import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode, useRef } from 'react';
 import { useBusinessData } from './BusinessDataProvider';
 import { useBusinessCalculations } from './BusinessCalculationsProvider';
 import { useAuth } from '@/contexts/AuthContext';
@@ -34,6 +34,9 @@ export const BusinessSyncProvider = ({ children }: { children: ReactNode }) => {
   } = useBusinessData();
   
   const { updateBusinessParams } = useBusinessCalculations();
+  
+  // استخدام useRef لمتابعة حالة التحميل ومنع التحميل المتكرر
+  const isRefreshingRef = useRef(false);
   
   // State for sync status
   const [state, setState] = useState<BusinessSyncState>({
@@ -90,36 +93,60 @@ export const BusinessSyncProvider = ({ children }: { children: ReactNode }) => {
     triggerSync
   });
 
-  // Setup data sync on user change
+  // Setup data sync on user change with debouncing
   useEffect(() => {
+    // منع تحميل البيانات إذا كانت تتحمل بالفعل
+    if (isRefreshingRef.current) return;
+    
     if (user) {
       console.log("User is authenticated, setting up data sync");
+      
+      // وضع علامة على أن التحميل قيد التنفيذ
+      isRefreshingRef.current = true;
       
       // Setup online/offline listeners
       const { stopPeriodicSync, stopOnlineListener } = setupOnlineListeners();
       
-      // Initial data load
-      refreshData().then(() => {
-        console.log("Initial data loaded");
-        notification.success("تم تحميل البيانات", {
-          description: "تم تحميل بيانات النشاط التجاري بنجاح"
+      // Initial data load with delay لتقليل التحميل على المتصفح
+      const initialLoadTimer = setTimeout(() => {
+        refreshData().then(() => {
+          console.log("Initial data loaded");
+          notification.success("تم تحميل البيانات", {
+            description: "تم تحميل بيانات النشاط التجاري بنجاح"
+          });
+          // إزالة علامة التحميل
+          isRefreshingRef.current = false;
+        }).catch(err => {
+          console.error("Error loading initial data:", err);
+          // إزالة علامة التحميل حتى في حالة الخطأ
+          isRefreshingRef.current = false;
         });
-      }).catch(err => {
-        console.error("Error loading initial data:", err);
-      });
+      }, 200);
       
       return () => {
         stopPeriodicSync();
         stopOnlineListener();
+        clearTimeout(initialLoadTimer);
+        isRefreshingRef.current = false;
       };
     } else {
       console.log("No authenticated user, loading default data");
       // Initial load without user
-      refreshData().catch(err => {
-        console.error("Error loading default data:", err);
-      });
+      if (!businessInfo && !isLoading) {
+        // وضع علامة على أن التحميل قيد التنفيذ
+        isRefreshingRef.current = true;
+        
+        refreshData().then(() => {
+          // إزالة علامة التحميل
+          isRefreshingRef.current = false;
+        }).catch(err => {
+          console.error("Error loading default data:", err);
+          // إزالة علامة التحميل حتى في حالة الخطأ
+          isRefreshingRef.current = false;
+        });
+      }
     }
-  }, [user?.id, refreshData, setupOnlineListeners]);
+  }, [user?.id, refreshData, setupOnlineListeners, businessInfo, isLoading]);
 
   // Update lastSyncedAt from the hook
   useEffect(() => {
@@ -130,8 +157,15 @@ export const BusinessSyncProvider = ({ children }: { children: ReactNode }) => {
 
   // Modified wrapper for refreshData to better handle errors and provide feedback
   const enhancedRefreshData = useCallback(async (): Promise<void> => {
+    // تخطي التحميل إذا كان جاريًا بالفعل
+    if (isRefreshingRef.current) {
+      console.log("Refresh already in progress, skipping...");
+      return;
+    }
+    
     try {
       console.log("Refreshing business data...");
+      isRefreshingRef.current = true;
       setIsLoading(true);
       await refreshData();
       console.log("Data refreshed successfully");
@@ -145,6 +179,7 @@ export const BusinessSyncProvider = ({ children }: { children: ReactNode }) => {
       });
     } finally {
       setIsLoading(false);
+      isRefreshingRef.current = false;
     }
   }, [refreshData, setIsLoading]);
 

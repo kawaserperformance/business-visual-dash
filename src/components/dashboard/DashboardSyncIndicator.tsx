@@ -1,12 +1,13 @@
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback, memo } from "react";
 import { useBusinessContext } from "@/contexts/BusinessContext";
 import { Button } from "@/components/ui/button";
 import { RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { ConnectionStatusIndicator } from "@/components/ui/connection-status-indicator";
+import { useDebounce } from "@/hooks/useDebounce";
 
-export function DashboardSyncIndicator() {
+export const DashboardSyncIndicator = memo(function DashboardSyncIndicator() {
   const { 
     triggerSync, 
     isOnline, 
@@ -19,17 +20,20 @@ export function DashboardSyncIndicator() {
   const [retryCount, setRetryCount] = useState(0);
   const [syncStatus, setSyncStatus] = useState<"synced" | "pending" | "offline" | "stale" | "syncing">("synced");
   
-  // Auto-retry sync when connection is lost
+  // استخدام useDebounce لتأخير التحديثات المتكررة لحالة المزامنة
+  const debouncedHasPendingChanges = useDebounce(hasPendingChanges, 500);
+  
+  // Auto-retry sync when connection is lost - بمعدل أقل للتحسين
   useEffect(() => {
     let retryTimer: NodeJS.Timeout;
     
-    // Only retry synchronization if offline, has pending changes, and retry count is less than 5
-    if (!isOnline && hasPendingChanges && retryCount < 5) {
+    // Only retry synchronization if offline, has pending changes, and retry count is less than 3
+    if (!isOnline && debouncedHasPendingChanges && retryCount < 3) {
       retryTimer = setTimeout(() => {
         console.log("محاولة إعادة المزامنة تلقائيًا...", retryCount + 1);
         triggerSync();
         setRetryCount(retryCount + 1);
-      }, 60000); // Try every minute
+      }, 120000); // حاول كل دقيقتين بدلاً من كل دقيقة
     }
     
     // Reset retry counter when online
@@ -40,10 +44,10 @@ export function DashboardSyncIndicator() {
     return () => {
       if (retryTimer) clearTimeout(retryTimer);
     };
-  }, [isOnline, hasPendingChanges, retryCount, triggerSync]);
+  }, [isOnline, debouncedHasPendingChanges, retryCount, triggerSync]);
   
-  // Update sync status based on current state
-  useEffect(() => {
+  // تحسين الأداء من خلال استخدام useCallback لوظيفة تحديث حالة المزامنة
+  const updateSyncStatus = useCallback(() => {
     if (!isOnline) {
       setSyncStatus("offline");
       return;
@@ -54,7 +58,7 @@ export function DashboardSyncIndicator() {
       return;
     }
     
-    if (hasPendingChanges) {
+    if (debouncedHasPendingChanges) {
       setSyncStatus("pending");
       return;
     }
@@ -70,9 +74,14 @@ export function DashboardSyncIndicator() {
     }
     
     setSyncStatus("synced");
-  }, [isOnline, isRefreshing, hasPendingChanges, lastSyncedAt]);
+  }, [isOnline, isRefreshing, debouncedHasPendingChanges, lastSyncedAt]);
+  
+  // تطبيق تحديث حالة المزامنة
+  useEffect(() => {
+    updateSyncStatus();
+  }, [updateSyncStatus]);
 
-  const handleManualSync = async () => {
+  const handleManualSync = useCallback(async () => {
     if (isRefreshing) return;
     
     setIsRefreshing(true);
@@ -98,19 +107,19 @@ export function DashboardSyncIndicator() {
     } finally {
       setIsRefreshing(false);
     }
-  };
+  }, [isRefreshing, isOnline, triggerSync, refreshData]);
 
   return (
     <div className="flex items-center gap-2">
       <ConnectionStatusIndicator
         isOnline={isOnline}
-        hasPendingChanges={hasPendingChanges}
+        hasPendingChanges={debouncedHasPendingChanges}
         lastSyncedAt={lastSyncedAt}
         syncStatus={syncStatus}
         onClick={handleManualSync}
       />
       
-      {(hasPendingChanges || syncStatus === "stale") && (
+      {(debouncedHasPendingChanges || syncStatus === "stale") && (
         <Button
           size="sm"
           variant="ghost"
@@ -124,4 +133,4 @@ export function DashboardSyncIndicator() {
       )}
     </div>
   );
-}
+});
