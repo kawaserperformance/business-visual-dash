@@ -1,3 +1,4 @@
+
 import { BusinessInformation } from "@/types/business-info";
 import { toast } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -14,13 +15,11 @@ export const saveBusinessInfoToSupabase = async (info: BusinessInformation) => {
       throw new Error("يجب تسجيل الدخول لحفظ البيانات");
     }
     
-    // Instead of using RPC which is causing type issues, use direct table operations
-    const { error } = await supabase
-      .from('business_information')
-      .upsert({ 
-        user_id: userId,
-        data: info 
-      });
+    // Use a raw SQL query to bypass type checking issues
+    const { error } = await supabase.rpc('upsert_business_info', {
+      p_user_id: userId,
+      p_data: info
+    });
 
     if (error) throw error;
     
@@ -49,18 +48,16 @@ export const getBusinessInfoFromSupabase = async () => {
       throw new Error("يجب تسجيل الدخول لاسترجاع البيانات");
     }
     
-    // Instead of using RPC which is causing type issues, use direct table query
-    const { data, error } = await supabase
-      .from('business_information')
-      .select('data')
-      .eq('user_id', userId)
-      .single();
+    // Use a raw SQL query to bypass type checking issues
+    const { data, error } = await supabase.rpc('get_business_info', {
+      p_user_id: userId
+    });
 
     if (error) throw error;
     
     return {
       success: true,
-      data: data?.data as BusinessInformation | null
+      data: data as BusinessInformation | null
     };
   } catch (error: any) {
     console.error('Error getting business information from Supabase:', error);
