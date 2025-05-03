@@ -1,23 +1,27 @@
-
 import React, { useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useToast } from "@/components/ui/use-toast";
+import { useToast } from "@/hooks/use-toast";
 import { BusinessParams } from "@/utils/calculationUtils";
 import { useBusinessContext } from "@/contexts/BusinessContext";
 
-export function InputForm() {
-  const { toast } = useToast();
-  const { businessParams, updateBusinessParams, saveAllData } = useBusinessContext();
-  const [localParams, setLocalParams] = React.useState<BusinessParams>(businessParams);
+interface InputFormProps {
+  businessParams?: BusinessParams;
+  onUpdateParams?: (params: BusinessParams) => void;
+}
 
-  // Update local params when business params change from context
+export function InputForm({ businessParams: externalParams, onUpdateParams }: InputFormProps = {}) {
+  const { toast } = useToast();
+  const { businessParams: contextParams, updateBusinessParams, saveAllData } = useBusinessContext();
+  const [localParams, setLocalParams] = React.useState<BusinessParams>(externalParams || contextParams);
+
+  // Update local params when params change from props or context
   useEffect(() => {
-    setLocalParams(businessParams);
-  }, [businessParams]);
+    setLocalParams(externalParams || contextParams);
+  }, [externalParams, contextParams]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -43,14 +47,21 @@ export function InputForm() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    updateBusinessParams(localParams);
-    toast({
-      title: "تم تحديث البيانات",
-      description: "تم تحديث حسابات المشروع بنجاح وتطبيق التغييرات على جميع التقارير.",
-    });
     
-    // Save data to database
-    saveAllData();
+    // If external update handler provided, use it
+    if (onUpdateParams) {
+      onUpdateParams(localParams);
+    } else {
+      // Otherwise update via context
+      updateBusinessParams(localParams);
+      toast({
+        title: "تم تحديث البيانات",
+        description: "تم تحديث حسابات المشروع بنجاح وتطبيق التغييرات على جميع التقارير.",
+      });
+      
+      // Save data to database
+      saveAllData();
+    }
   };
 
   return (

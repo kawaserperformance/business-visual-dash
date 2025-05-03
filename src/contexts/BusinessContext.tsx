@@ -1,4 +1,3 @@
-
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { BusinessInformation } from "@/types/business-info";
 import { BusinessParams, CalculationResults, calculateBusinessMetrics } from "@/utils/calculationUtils";
@@ -127,9 +126,8 @@ export const BusinessProvider = ({ children }: { children: ReactNode }) => {
     } catch (error) {
       console.error("Error loading business data:", error);
       toast({
-        title: "خطأ في تحميل البيانات",
-        description: "لم نتمكن من تحميل البيانات المحفوظة.",
-        variant: "destructive"
+          title: "خطأ في تحميل البيانات",
+          description: "لم نتمكن من تحميل البيانات المحفوظة."
       });
       
       // Initialize with default data if an error occurs
@@ -268,9 +266,8 @@ export const BusinessProvider = ({ children }: { children: ReactNode }) => {
     } catch (error: any) {
       console.error("Error saving business data:", error);
       toast({
-        title: "خطأ في حفظ البيانات",
-        description: error.message || "لم نتمكن من حفظ البيانات، يرجى المحاولة مرة أخرى.",
-        variant: "destructive"
+          title: "خطأ في حفظ البيانات",
+          description: error.message || "لم نتمكن من حفظ البيانات، يرجى المحاولة مرة أخرى."
       });
     }
   };
