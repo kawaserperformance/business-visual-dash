@@ -90,14 +90,15 @@ export const ModernChartContainer: React.FC<{
 };
 
 // Custom tooltip component
-interface CustomTooltipProps {
+export interface CustomTooltipProps {
   active?: boolean;
   payload?: any[];
   label?: any;
   formatter?: (value: any, name?: string) => string;
+  labelFormatter?: (label: any) => string;
 }
 
-export const CustomTooltip: React.FC<CustomTooltipProps> = ({ active, payload, label, formatter = (value) => value }) => {
+export const CustomTooltip: React.FC<CustomTooltipProps> = ({ active, payload, label, formatter = (value) => value, labelFormatter = (label) => label }) => {
   if (!active || !payload || !payload.length) {
     return null;
   }
@@ -107,7 +108,7 @@ export const CustomTooltip: React.FC<CustomTooltipProps> = ({ active, payload, l
 
   return (
     <div className={`rounded-md shadow-md p-2 ${isDark ? 'bg-gray-800 text-gray-100' : 'bg-white text-gray-800'} border ${isDark ? 'border-gray-700' : 'border-gray-200'}`}>
-      <p className="text-sm font-medium mb-1">{label}</p>
+      <p className="text-sm font-medium mb-1">{labelFormatter(label)}</p>
       <div className="space-y-1">
         {payload.map((entry, index) => (
           <div key={`tooltip-item-${index}`} className="flex items-center">
