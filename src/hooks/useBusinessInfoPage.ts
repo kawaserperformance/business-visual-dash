@@ -61,20 +61,28 @@ export const useBusinessInfoPage = () => {
         
         if (value !== undefined && value !== null) {
           // التحقق من المصفوفات
-          if (Array.isArray(value) && value.length > 0) {
-            completedFields++;
+          if (Array.isArray(value)) {
+            if (value.length > 0) {
+              completedFields++;
+            }
           } 
           // التحقق من النصوص
-          else if (typeof value === 'string' && value.trim() !== '') {
-            completedFields++;
+          else if (typeof value === 'string') {
+            if (value.trim() !== '') {
+              completedFields++;
+            }
           } 
           // التحقق من الأرقام
-          else if (typeof value === 'number' && value > 0) {
-            completedFields++;
+          else if (typeof value === 'number') {
+            if (value > 0) {
+              completedFields++;
+            }
           }
           // التحقق من الكائنات
-          else if (typeof value === 'object' && Object.keys(value).length > 0) {
-            completedFields++;
+          else if (typeof value === 'object') {
+            if (Object.keys(value).length > 0) {
+              completedFields++;
+            }
           }
           // القيم البوليانية
           else if (typeof value === 'boolean') {
