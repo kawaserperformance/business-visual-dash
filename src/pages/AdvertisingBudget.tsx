@@ -1,11 +1,10 @@
-
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "@/components/ui/sonner";
-import { FunnelIcon, Lightbulb, PieChart as PieChartIcon } from "lucide-react";
+import { Funnel, Lightbulb, PieChart as PieChartIcon } from "lucide-react";
 import { BudgetPlan, Platform } from "@/features/advertising/types/budget-plan";
 import { BudgetForm } from "@/features/advertising/components/BudgetForm";
 import { ChartsView } from "@/features/advertising/components/ChartsView";
@@ -211,7 +210,7 @@ export default function AdBudgetAllocation() {
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
           <TabsList className="grid w-full max-w-lg grid-cols-3">
             <TabsTrigger value="funnel" className="flex gap-2 items-center">
-              <FunnelIcon className="h-4 w-4" />
+              <Funnel className="h-4 w-4" />
               <span>القمع التسويقي</span>
             </TabsTrigger>
             <TabsTrigger value="charts" className="flex gap-2 items-center">
