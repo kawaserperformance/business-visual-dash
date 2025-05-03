@@ -5,7 +5,7 @@ import {
   ResponsiveContainer, Label, Sector 
 } from "recharts";
 import { chartColors, CustomTooltip, useChartTheme } from "./ChartThemeProvider";
-import { formatCurrency } from "@/utils/calculationUtils";
+import { formatCurrency } from "@/utils/formatting/formatters";
 
 type ModernPieChartProps = {
   data: Array<{
@@ -41,7 +41,11 @@ export const ModernPieChart: React.FC<ModernPieChartProps> = ({
   const [localActiveIndex, setLocalActiveIndex] = React.useState<number | undefined>(undefined);
   
   // Make sure we have valid data to avoid errors
-  const validData = Array.isArray(data) ? data : [];
+  const validData = React.useMemo(() => {
+    return Array.isArray(data) && data.length > 0 ? 
+      data.filter(item => item && typeof item.value === 'number' && !isNaN(item.value) && item.value > 0) : 
+      [];
+  }, [data]);
   
   const effectiveActiveIndex = activeIndex !== undefined ? activeIndex : localActiveIndex;
   const handleSetActiveIndex = setActiveIndex || setLocalActiveIndex;
@@ -49,7 +53,10 @@ export const ModernPieChart: React.FC<ModernPieChartProps> = ({
   const totalValue = validData.reduce((sum, item) => sum + item.value, 0);
 
   // Check if we're on a small screen
-  const isSmallScreen = typeof window !== 'undefined' && window.innerWidth < 640;
+  const isSmallScreen = React.useMemo(() => {
+    if (typeof window === 'undefined') return false;
+    return window.innerWidth < 640;
+  }, []);
 
   const renderCustomizedLabel = ({
     cx, cy, midAngle, innerRadius, outerRadius, percent, index
@@ -66,7 +73,7 @@ export const ModernPieChart: React.FC<ModernPieChartProps> = ({
     if (percent < threshold) return null;
 
     // Adjust font size based on screen size
-    const fontSize = isSmallScreen ? 8 : 12;
+    const fontSize = isSmallScreen ? 9 : 12;
 
     return (
       <text
@@ -103,7 +110,7 @@ export const ModernPieChart: React.FC<ModernPieChartProps> = ({
           startAngle={startAngle}
           endAngle={endAngle}
           fill={fill}
-          opacity={0.9}
+          opacity={0.95}
         />
         <Sector
           cx={cx}
@@ -120,7 +127,7 @@ export const ModernPieChart: React.FC<ModernPieChartProps> = ({
             y={cy}
             textAnchor="middle"
             dominantBaseline="central"
-            fontSize={isSmallScreen ? 9 : 12}
+            fontSize={isSmallScreen ? 10 : 12}
             fontWeight="bold"
             fill={isDarkMode ? "#ffffff" : "#333333"}
             className="select-none"
@@ -145,20 +152,19 @@ export const ModernPieChart: React.FC<ModernPieChartProps> = ({
     };
   };
 
-  const labelSize = showPercentage ? (isSmallScreen ? 10 : 14) : 0;
   const { innerRadius, outerRadius } = getRadiusPercentage();
 
   // If we don't have valid data, render an empty chart with a message
   if (!validData.length) {
     return (
-      <div className={`w-full h-full flex items-center justify-center ${className}`}>
+      <div className={`w-full h-full flex items-center justify-center ${className}`} dir="rtl">
         <p className="text-muted-foreground text-sm">لا توجد بيانات لعرضها</p>
       </div>
     );
   }
 
   return (
-    <div className={`w-full h-full ${className}`}>
+    <div className={`w-full h-full ${className}`} dir="rtl">
       {title && <h3 className="text-sm md:text-lg font-semibold mb-2 md:mb-4 text-right">{title}</h3>}
       <ResponsiveContainer width="100%" height="100%">
         <PieChart margin={{ top: 0, right: 0, bottom: 0, left: 0 }}>
@@ -216,6 +222,7 @@ export const ModernPieChart: React.FC<ModernPieChartProps> = ({
                 labelFormatter={(name) => `${name}`} 
               />
             } 
+            wrapperStyle={{ direction: 'rtl' }}
           />
           {showLegend && validData.length > 0 && (
             <Legend

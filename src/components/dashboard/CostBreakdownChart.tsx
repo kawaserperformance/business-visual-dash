@@ -3,13 +3,13 @@ import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import ChartThemeProvider from "@/components/charts/ChartThemeProvider";
 import { ModernPieChart } from "@/components/charts/ModernPieChart";
-import { formatCurrency } from "@/utils/calculationUtils";
+import { formatCurrency } from "@/utils/formatting/formatters";
 
 interface CostBreakdownChartProps {
   data: {
     name: string;
     value: number;
-    color: string;
+    color?: string;
   }[];
 }
 
@@ -23,7 +23,7 @@ export function CostBreakdownChart({ data }: CostBreakdownChartProps) {
       </CardHeader>
       <CardContent className="p-1 pt-0 md:p-6 md:pt-0">
         <ChartThemeProvider>
-          <div className="h-[220px] sm:h-[250px] md:h-[290px]">
+          <div className="h-[220px] sm:h-[250px] md:h-[290px]" dir="rtl">
             <ModernPieChart
               data={data}
               type="donut"
@@ -35,7 +35,7 @@ export function CostBreakdownChart({ data }: CostBreakdownChartProps) {
           <div className="mt-1 md:mt-4">
             <div className="text-center">
               <p className="text-xs sm:text-sm text-muted-foreground">إجمالي التكاليف</p>
-              <p className="text-base sm:text-lg md:text-2xl font-bold">{formatCurrency(totalCost)} ريال</p>
+              <p className="text-base sm:text-lg md:text-2xl font-bold">{formatCurrency(totalCost)}</p>
             </div>
           </div>
         </ChartThemeProvider>

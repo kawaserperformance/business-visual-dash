@@ -32,7 +32,7 @@ export {
 export { generateSensitivityScenarios } from './analysis/sensitivityAnalysis';
 
 // Export formatters
-export { formatCurrency } from './formatting/formatters';
+export { formatCurrency, formatPercentage } from './formatting/formatters';
 
 // Alias for backward compatibility if needed
 import { CalculationResults } from './types/business';

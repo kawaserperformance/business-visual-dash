@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { 
   generateMarketingCostData, 
@@ -7,6 +8,7 @@ import {
 } from "@/utils/calculationUtils";
 import { useBusinessContext } from "@/contexts/BusinessContext";
 import { toast } from "sonner";
+import { formatCurrency } from "@/utils/formatting/formatters";
 
 export function useMarketingData() {
   const { 
@@ -77,7 +79,7 @@ export function useMarketingData() {
       const newOtherValues = otherStages.map(s => {
         const proportion = prev[s] / otherTotal;
         // Decrease by proportion of change
-        return Math.max(0, prev[s] - (change * proportion));
+        return Math.max(0, Math.round(prev[s] - (change * proportion)));
       });
       
       // Create new distribution
@@ -121,7 +123,7 @@ export function useMarketingData() {
       name: "التحويل (BOFU)",
       value: calculationResults.funnelBudget?.bofu || 0
     }
-  ];
+  ].filter(item => item.value > 0); // Only include items with positive values
 
   return {
     funnelDistribution,

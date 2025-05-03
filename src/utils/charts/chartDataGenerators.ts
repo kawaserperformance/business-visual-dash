@@ -54,10 +54,13 @@ export function generateCostBreakdownData(params: BusinessParams, results: Calcu
  * Generate data for marketing costs breakdown
  */
 export function generateMarketingCostData(params: BusinessParams, results: CalculationResults) {
+  // Calculate advertising cost correctly based on percentage of total monthly sales
+  const advertisingCost = params.marketingCosts.advertisingCostPercentage * results.totalMonthlySales / 100;
+  
   return [
-    { name: "الإعلانات", value: results.totalAdvertisingCost, color: "#2563eb" },
+    { name: "الإعلانات", value: advertisingCost, color: "#2563eb" },
     { name: "إنتاج المحتوى", value: params.marketingCosts.contentProductionCost, color: "#0d9488" },
     { name: "المؤثرين", value: params.marketingCosts.influencerCost, color: "#7c3aed" },
     { name: "فريق التسويق", value: params.marketingCosts.marketingTeamCost, color: "#f59e0b" }
-  ];
+  ].filter(item => item.value > 0); // Only include items with positive values
 }

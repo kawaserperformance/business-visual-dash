@@ -4,8 +4,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import ChartThemeProvider from "@/components/charts/ChartThemeProvider";
 import { ModernPieChart } from "@/components/charts/ModernPieChart";
 import { BudgetRow } from "../types";
-import { getBudgetChartData, COLORS } from "../utils";
-import { formatCurrency } from "@/utils/calculationUtils";
+import { getBudgetChartData } from "../utils";
+import { formatCurrency } from "@/utils/formatting/formatters";
 
 interface BudgetDistributionChartProps {
   budgetRows?: BudgetRow[];
@@ -57,11 +57,12 @@ export const BudgetDistributionChart: React.FC<BudgetDistributionChartProps> = (
       </CardHeader>
       <CardContent className="flex justify-center">
         <ChartThemeProvider>
-          <div className="h-80 w-full">
+          <div className="h-[240px] sm:h-[280px] md:h-80 w-full" dir="rtl">
             <ModernPieChart
               data={chartData}
               colorScheme="primary"
               formatter={formatter}
+              showLegend={true}
             />
           </div>
         </ChartThemeProvider>
