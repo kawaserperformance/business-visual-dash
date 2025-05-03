@@ -1,4 +1,3 @@
-
 import { useEffect, useState, useRef, useCallback } from 'react';
 import { toast } from "sonner";
 import { getPendingChangesState } from '@/contexts/dataSyncUtils';
@@ -13,7 +12,7 @@ export function useConnectionMonitor(
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const [wasOffline, setWasOffline] = useState(false);
   const [failedChecks, setFailedChecks] = useState(0);
-  const [connectionStability, setConnectionStability] = useState<'stable' | 'unstable' | 'offline'>('stable');
+  const [connectionStability, setConnectionStability<'stable' | 'unstable' | 'offline'>('stable');
   const connectionCheckerRef = useRef<number | null>(null);
   const reconnectAttemptRef = useRef<number | null>(null);
   const lastCheckTimeRef = useRef<Date>(new Date());
@@ -208,9 +207,9 @@ export async function checkActualConnection(): Promise<boolean> {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 5000);
     
-    // استخدام Promise.any للتحقق من أول استجابة ناجحة
+    // استخدام Promise.race بدلاً من Promise.any للتوافق
     try {
-      await Promise.any(checkEndpoints.map(async (endpoint) => {
+      const promiseResults = checkEndpoints.map(async (endpoint) => {
         const response = await fetch(endpoint, {
           method: 'HEAD',
           cache: 'no-store',
@@ -227,7 +226,10 @@ export async function checkActualConnection(): Promise<boolean> {
         }
         
         return response;
-      }));
+      });
+      
+      // استخدام Promise.race بدلاً من Promise.any
+      await Promise.race(promiseResults);
       
       clearTimeout(timeoutId);
       return true;

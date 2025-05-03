@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
+import { Badge } from '@/components/ui/badge';
 import { useBusinessContext } from '@/contexts/BusinessContext';
 import { RefreshCw, WifiOff, CheckCircle2, Clock, AlertTriangle, Loader, Database } from 'lucide-react';
 import { toast } from 'sonner';

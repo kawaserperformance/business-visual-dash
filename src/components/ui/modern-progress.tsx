@@ -10,7 +10,7 @@ export interface ModernProgressProps {
   showPercentage?: boolean;
   className?: string;
   variant?: "default" | "success" | "warning" | "danger";
-  size?: "sm" | "md" | "lg";
+  size?: "xs" | "sm" | "md" | "lg";
   animated?: boolean;
 }
 
@@ -30,6 +30,7 @@ export function ModernProgress({
   // Determine height based on size
   const getHeight = () => {
     switch (size) {
+      case "xs": return "h-1";
       case "sm": return "h-1.5";
       case "lg": return "h-4";
       default: return "h-2.5";
