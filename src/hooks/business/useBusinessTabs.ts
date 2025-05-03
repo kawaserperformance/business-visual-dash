@@ -72,6 +72,7 @@ export const useBusinessTabs = (businessInfo: BusinessInformation | null) => {
             if (value > 0) completedFields++;
           }
           else if (typeof value === 'object') {
+            // Need to add type assertion to prevent 'never' type error
             if (Object.keys(value as object).length > 0) completedFields++;
           }
           else if (typeof value === 'boolean') {
@@ -115,6 +116,7 @@ function calculateCompletionPercentage(sectionData: any, fields: string[]): numb
       }
       // For objects, check if it exists and has properties
       else if (typeof value === 'object') {
+        // Add type assertion to prevent 'never' type error
         if (value !== null && Object.keys(value as object).length > 0) completedFields++;
       }
       // For other values, consider complete
