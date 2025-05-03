@@ -1,63 +1,37 @@
-
 import React from "react";
 import { Accordion } from "@/components/ui/accordion";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Platform } from "@/features/advertising/types/budget-plan";
-import { AlertCircle } from "lucide-react";
-import { PlatformStrategy } from "./strategies/PlatformStrategy";
 import { GeneralStrategy } from "./strategies/GeneralStrategy";
-import { FunnelStrategy } from "./strategies/FunnelStrategy";
-import { formatCurrency } from "@/utils/calculationUtils";
+import { PlatformStrategy } from "./strategies/PlatformStrategy";
+import { FunnelDistribution } from "../hooks/useFunnelDistribution";
+import { Platform } from "../types/budget-plan";
 
 interface StrategiesViewProps {
   platforms: Platform[];
   generalStrategy: string[];
-  funnelDistribution?: { tofu: number; mofu: number; bofu: number };
-  totalBudget?: number;
+  funnelDistribution: FunnelDistribution;
+  totalBudget: number;
 }
 
-export const StrategiesView: React.FC<StrategiesViewProps> = ({ 
-  platforms, 
+export const StrategiesView: React.FC<StrategiesViewProps> = ({
+  platforms,
   generalStrategy,
-  funnelDistribution = { tofu: 40, mofu: 40, bofu: 20 },
-  totalBudget = 0
+  funnelDistribution,
+  totalBudget
 }) => {
   return (
     <div className="space-y-6">
-      {funnelDistribution && totalBudget && (
-        <Card>
-          <CardHeader className="pb-3">
-            <CardTitle className="flex items-center gap-2">
-              <span>استراتيجية القمع التسويقي</span>
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <FunnelStrategy
-              funnelDistribution={funnelDistribution}
-              totalBudget={totalBudget}
-            />
-          </CardContent>
-        </Card>
-      )}
+      <h3 className="text-xl font-medium mb-4">استراتيجيات تخصيص الميزانية</h3>
+      <p className="text-muted-foreground mb-6">
+        توصيات مخصصة لتوزيع ميزانيتك الإعلانية بشكل فعال لتحقيق أهدافك التسويقية
+      </p>
       
-      {platforms.length === 0 && !funnelDistribution && (
-        <Alert variant="destructive">
-          <AlertCircle className="h-4 w-4" />
-          <AlertDescription>
-            لم يتم اختيار أي منصة بعد. يرجى اختيار منصة واحدة على الأقل لعرض الاستراتيجيات.
-          </AlertDescription>
-        </Alert>
-      )}
-
-      <Card>
-        <CardHeader>
-          <CardTitle>الاستراتيجية العامة</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <GeneralStrategy generalStrategy={generalStrategy} />
-        </CardContent>
-      </Card>
+      <Accordion type="multiple" className="space-y-4">
+        <GeneralStrategy generalStrategy={generalStrategy} />
+        
+        {platforms.map((platform) => (
+          <PlatformStrategy key={platform.id} platform={platform} />
+        ))}
+      </Accordion>
     </div>
   );
-};
+}
