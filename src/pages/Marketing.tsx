@@ -28,9 +28,6 @@ export default function Marketing() {
           <Button onClick={() => navigate("/ad-budget-allocation")} variant="outline">
             تخطيط ميزانية الإعلانات
           </Button>
-          <Button onClick={() => navigate("/budget-planner")} variant="default">
-            التخطيط التفصيلي للميزانية
-          </Button>
         </div>
       </div>
       
