@@ -1,87 +1,72 @@
-
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/supabase";
 import { BusinessInformation } from "@/types/business-info";
-import { getCurrentUser } from "@/services/authService";
 
-/**
- * Save business information to Supabase for the current user
- */
-export const saveBusinessInfoToSupabase = async (data: BusinessInformation) => {
+export const getBusinessInfoFromSupabase = async (userId: string): Promise<BusinessInformation | null> => {
   try {
-    const user = await getCurrentUser();
-    if (!user) {
-      return { success: false, error: "User not authenticated" };
-    }
-
-    // Using type assertion to bypass TypeScript's type checking for RPC functions
-    const { data: result, error } = await supabase
-      .rpc('upsert_business_info', {
-        p_data: JSON.parse(JSON.stringify(data)),
-        p_user_id: user.id
-      } as any);
+    const { data, error } = await supabase.rpc(
+      'get_business_info', 
+      { p_user_id: userId } as any
+    );
 
     if (error) {
-      console.error("Error saving business information to Supabase:", error);
-      return { success: false, error: error.message };
+      console.error("Error fetching business info from Supabase:", error);
+      return null;
     }
 
-    return { success: true, data: result };
-  } catch (error: any) {
-    console.error("Error saving business data:", error);
-    return { success: false, error: error.message || "Unknown error occurred" };
+    if (data) {
+      return data as BusinessInformation;
+    } else {
+      return null;
+    }
+  } catch (error) {
+    console.error("Unexpected error fetching business info:", error);
+    return null;
   }
 };
 
-/**
- * Get business information from Supabase for the current user
- */
-export const getBusinessInfoFromSupabase = async () => {
+export const saveBusinessInfoToSupabase = async (userId: string, businessInfo: BusinessInformation): Promise<boolean> => {
   try {
-    const user = await getCurrentUser();
-    if (!user) {
-      return { success: false, error: "User not authenticated" };
-    }
+    // Prepare the data for the Supabase function
+    const businessInfoData = {
+      company_name: businessInfo.companyName,
+      industry: businessInfo.industry,
+      description: businessInfo.description,
+      owner_name: businessInfo.ownerName,
+      phone_number: businessInfo.phoneNumber,
+      email: businessInfo.email,
+      address: businessInfo.address,
+      city: businessInfo.city,
+      country: businessInfo.country,
+      website: businessInfo.website,
+      founding_date: businessInfo.foundingDate,
+      annual_revenue: businessInfo.annualRevenue,
+      employee_count: businessInfo.employeeCount,
+      mission_statement: businessInfo.missionStatement,
+      values: businessInfo.values,
+      target_market: businessInfo.targetMarket,
+      unique_selling_proposition: businessInfo.uniqueSellingProposition,
+      strengths: businessInfo.strengths,
+      weaknesses: businessInfo.weaknesses,
+      opportunities: businessInfo.opportunities,
+      threats: businessInfo.threats,
+    };
 
-    // Using type assertion to bypass TypeScript's type checking for RPC functions
-    const { data, error } = await supabase
-      .rpc('get_business_info', {
-        p_user_id: user.id
-      } as any);
+    const { data, error } = await supabase.rpc(
+      'update_business_info',
+      { 
+        p_user_id: userId, 
+        p_business_info: businessInfoData 
+      } as any
+    );
 
     if (error) {
-      console.error("Error getting business information from Supabase:", error);
-      return { success: false, error: error.message };
+      console.error("Error saving business info to Supabase:", error);
+      return false;
     }
 
-    return { success: true, data };
-  } catch (error: any) {
-    console.error("Error getting business data:", error);
-    return { success: false, error: error.message || "Unknown error occurred" };
-  }
-};
-
-/**
- * Get business information either from Supabase or local storage
- */
-export const getBusinessInfo = async () => {
-  try {
-    const result = await getBusinessInfoFromSupabase();
-    return result;
+    return true;
   } catch (error) {
-    console.error("Error retrieving business information:", error);
-    return { success: false, error: "Failed to retrieve business information" };
-  }
-};
-
-/**
- * Save business information to Supabase or local storage
- */
-export const saveBusinessInfo = async (data: BusinessInformation) => {
-  try {
-    const result = await saveBusinessInfoToSupabase(data);
-    return result;
-  } catch (error) {
-    console.error("Error saving business information:", error);
-    return { success: false, error: "Failed to save business information" };
+    console.error("Unexpected error saving business info:", error);
+    return false;
   }
 };
