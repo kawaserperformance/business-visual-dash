@@ -98,7 +98,7 @@ export function BreakEvenHeader({ onExportPDF, isUsingStoredData, businessInfo }
               {results.monthlyProfit > 0 ? "ربح" : "خسارة"}
             </p>
           </div>
-        </div>
+        </Card>
       </div>
       
       {isUsingStoredData && (
