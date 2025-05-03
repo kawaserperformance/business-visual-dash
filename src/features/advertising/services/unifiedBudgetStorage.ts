@@ -1,5 +1,6 @@
 
-import { BudgetRow, Platform } from "../types";
+import { supabase } from "@/integrations/supabase/client";
+import { BudgetRow } from "../types";
 import { ResultMetrics } from "../types";
 import { UnifiedBudgetPlan, UnifiedBudgetScenario } from "../types/unified-budget";
 
@@ -13,8 +14,8 @@ export const unifiedPlanToScenario = (plan: UnifiedBudgetPlan): UnifiedBudgetSce
   };
 };
 
-export const saveUnifiedBudgetPlan = (plan: UnifiedBudgetPlan): Promise<void> => {
-  return new Promise((resolve) => {
+export const saveUnifiedBudgetPlan = (plan: UnifiedBudgetPlan): { success: boolean; error?: string } => {
+  try {
     const existingPlans = getUnifiedBudgetPlans();
     
     // Check if plan with this ID already exists
@@ -37,8 +38,11 @@ export const saveUnifiedBudgetPlan = (plan: UnifiedBudgetPlan): Promise<void> =>
     
     // Save to localStorage
     localStorage.setItem('unifiedBudgetPlans', JSON.stringify(existingPlans));
-    setTimeout(resolve, 300);
-  });
+    return { success: true };
+  } catch (error) {
+    console.error('Error saving unified budget plan:', error);
+    return { success: false, error: 'Failed to save the budget plan' };
+  }
 };
 
 export const getUnifiedBudgetPlans = (): UnifiedBudgetPlan[] => {
@@ -51,11 +55,40 @@ export const getUnifiedBudgetPlans = (): UnifiedBudgetPlan[] => {
   }
 };
 
-export const deleteUnifiedBudgetPlan = (planId: string): Promise<void> => {
-  return new Promise((resolve) => {
+// Add the missing functions
+export const getAllUnifiedBudgetPlans = (): { success: boolean; data?: UnifiedBudgetPlan[]; error?: string } => {
+  try {
+    const plans = getUnifiedBudgetPlans();
+    return { success: true, data: plans };
+  } catch (error) {
+    return { success: false, error: 'Failed to get budget plans' };
+  }
+};
+
+export const deleteUnifiedPlan = (planId: string): { success: boolean; error?: string } => {
+  try {
     const existingPlans = getUnifiedBudgetPlans();
     const updatedPlans = existingPlans.filter(plan => plan.id !== planId);
     localStorage.setItem('unifiedBudgetPlans', JSON.stringify(updatedPlans));
-    setTimeout(resolve, 300);
-  });
+    return { success: true };
+  } catch (error) {
+    return { success: false, error: 'Failed to delete budget plan' };
+  }
 };
+
+export const getCurrentPlan = (): { success: boolean; data?: UnifiedBudgetPlan; error?: string } => {
+  try {
+    const currentPlanId = localStorage.getItem('currentUnifiedBudgetPlanId');
+    if (!currentPlanId) return { success: false, error: 'No current plan found' };
+    
+    const plans = getUnifiedBudgetPlans();
+    const currentPlan = plans.find(plan => plan.id === currentPlanId);
+    
+    if (!currentPlan) return { success: false, error: 'Current plan not found' };
+    
+    return { success: true, data: currentPlan };
+  } catch (error) {
+    return { success: false, error: 'Failed to get current plan' };
+  }
+};
+

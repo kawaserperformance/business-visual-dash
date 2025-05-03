@@ -1,14 +1,15 @@
-
 import { useState, useEffect } from "react";
 import { toast } from "@/components/ui/sonner";
 import { BudgetRow, ResultMetrics, Scenario } from "@/features/advertising/types";
 import { Platform } from "@/features/advertising/types/budget-plan";
 import { 
-  UnifiedBudgetPlan, 
+  UnifiedBudgetPlan,
+  UnifiedBudgetScenario
+} from "@/features/advertising/types/unified-budget";
+import { 
   saveUnifiedBudgetPlan, 
-  getAllUnifiedBudgetPlans, 
-  deleteUnifiedPlan, 
-  importExistingPlans,
+  getUnifiedBudgetPlans, 
+  deleteUnifiedPlan,
   unifiedPlanToScenario
 } from "@/features/advertising/services/unifiedBudgetStorage";
 import { platformObjectives, platformStrategies, generalStrategyTemplate } from "@/features/advertising/constants";
@@ -134,26 +135,21 @@ export const useAdvertisingBudget = () => {
   const [totalPercentage, setTotalPercentage] = useState<number>(0);
   const [validationError, setValidationError] = useState<string | null>(null);
   
-  // Load saved plans and import existing plans on mount
+  // Load saved plans on mount
   useEffect(() => {
     const loadPlans = async () => {
-      // Import existing plans from both storage formats
-      await importExistingPlans();
-      
       // Load all unified plans
-      const response = getAllUnifiedBudgetPlans();
-      if (response.success && response.data) {
-        setPlans(response.data);
+      const plans = getUnifiedBudgetPlans();
+      setPlans(plans);
+      
+      // If there are plans, load the most recent one
+      if (plans.length > 0) {
+        const sortedPlans = [...plans].sort((a, b) => {
+          return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+        });
         
-        // If there are plans, load the most recent one
-        if (response.data.length > 0) {
-          const sortedPlans = [...response.data].sort((a, b) => {
-            return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-          });
-          
-          const mostRecentPlan = sortedPlans[0];
-          loadPlan(mostRecentPlan);
-        }
+        const mostRecentPlan = sortedPlans[0];
+        loadPlan(mostRecentPlan);
       }
       
       setLoading(false);
@@ -403,9 +399,11 @@ export const useAdvertisingBudget = () => {
       id: currentPlanId || Date.now().toString(),
       name: planName,
       totalBudget,
-      createdAt: new Date(),
       budgetRows,
       platforms,
+      resultMetrics: totalResults,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
       isPlatformBased: currentView === "platform",
       generalStrategy: generalStrategyTemplate || []
     };
@@ -417,10 +415,8 @@ export const useAdvertisingBudget = () => {
       setCurrentPlanId(plan.id);
       
       // Update the plans list
-      const updatedPlans = getAllUnifiedBudgetPlans();
-      if (updatedPlans.success && updatedPlans.data) {
-        setPlans(updatedPlans.data);
-      }
+      const updatedPlans = getUnifiedBudgetPlans();
+      setPlans(updatedPlans);
       
       toast.success(`تم حفظ خطة "${planName}" بنجاح`);
     } else {

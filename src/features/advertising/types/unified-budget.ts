@@ -1,5 +1,6 @@
 
-import { BudgetRow, Platform } from ".";
+import { Platform } from "./budget-plan";
+import { BudgetRow } from ".";
 import { ResultMetrics } from "../types";
 
 // Define the UnifiedBudgetPlan type here to fix missing export error
@@ -12,6 +13,8 @@ export interface UnifiedBudgetPlan {
   resultMetrics: ResultMetrics;
   createdAt: string;
   updatedAt: string;
+  isPlatformBased?: boolean;
+  generalStrategy?: string[];
 }
 
 export type UnifiedBudgetScenario = {

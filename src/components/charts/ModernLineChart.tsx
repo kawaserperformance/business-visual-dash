@@ -14,8 +14,8 @@ type LineDataConfig = {
   name?: string;
   type?: "monotone" | "linear" | "step" | "basis";
   strokeWidth?: number;
-  dot?: boolean | object;
-  activeDot?: boolean | object;
+  dot?: boolean | { r?: number; strokeWidth?: number; fill?: string };
+  activeDot?: boolean | { r?: number; strokeWidth?: number };
   isArea?: boolean;
   opacity?: number;
   colorIndex?: number;
@@ -124,6 +124,17 @@ export const ModernLineChart: React.FC<ModernLineChartProps> = ({
             const colorKey = Object.keys(colors.gradients)[colorIndex % Object.keys(colors.gradients).length] as keyof typeof colors.gradients;
             const lineColor = line.color || colors.gradients[colorKey][0];
             
+            // Fix the spread types errors by using proper types
+            const dotConfig = line.dot === false ? false : 
+              (typeof line.dot === 'object' ? 
+                { r: 4, strokeWidth: 2, fill: "#fff", ...line.dot } : 
+                { r: 4, strokeWidth: 2, fill: "#fff" });
+                
+            const activeDotConfig = line.activeDot === false ? false : 
+              (typeof line.activeDot === 'object' ? 
+                { r: 6, strokeWidth: 0, ...line.activeDot } : 
+                { r: 6, strokeWidth: 0 });
+            
             return line.isArea ? (
               <Area
                 key={line.dataKey}
@@ -134,8 +145,8 @@ export const ModernLineChart: React.FC<ModernLineChartProps> = ({
                 fillOpacity={line.opacity || 0.3}
                 fill={`url(#${colorKey}-gradient)`}
                 strokeWidth={line.strokeWidth || 2}
-                dot={line.dot === false ? false : { r: 4, strokeWidth: 2, fill: "#fff", ...line.dot }}
-                activeDot={line.activeDot === false ? false : { r: 6, strokeWidth: 0, ...line.activeDot }}
+                dot={dotConfig}
+                activeDot={activeDotConfig}
               />
             ) : (
               <Line
@@ -145,8 +156,8 @@ export const ModernLineChart: React.FC<ModernLineChartProps> = ({
                 name={line.name || line.dataKey}
                 stroke={lineColor}
                 strokeWidth={line.strokeWidth || 2}
-                dot={line.dot === false ? false : { r: 4, strokeWidth: 2, fill: "#fff", ...line.dot }}
-                activeDot={line.activeDot === false ? false : { r: 6, strokeWidth: 0, ...line.activeDot }}
+                dot={dotConfig}
+                activeDot={activeDotConfig}
               />
             );
           })}

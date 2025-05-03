@@ -4,9 +4,9 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { Toaster } from "@/components/ui/sonner";
 import LandingPage from "./pages/LandingPage";
 import Auth from "./pages/Auth";
-import { ProtectedRoute } from "./components/auth/ProtectedRoute";
+import ProtectedRoute from "./components/auth/ProtectedRoute";
 import { AuthProvider } from "./contexts/AuthContext";
-import { BusinessContextProvider } from "./contexts/BusinessContext";
+import { BusinessProvider } from "./contexts/BusinessContext";
 import BusinessInfo from "./pages/BusinessInfo";
 import ChartThemeProvider from "./components/charts/ChartThemeProvider";
 import BreakEven from "./pages/BreakEven";
@@ -26,7 +26,7 @@ function App() {
   return (
     <ChartThemeProvider>
       <AuthProvider>
-        <BusinessContextProvider>
+        <BusinessProvider>
           <Toaster />
           <BrowserRouter>
             <Routes>
@@ -123,7 +123,7 @@ function App() {
               <Route path="*" element={<NotFound />} />
             </Routes>
           </BrowserRouter>
-        </BusinessContextProvider>
+        </BusinessProvider>
       </AuthProvider>
     </ChartThemeProvider>
   );

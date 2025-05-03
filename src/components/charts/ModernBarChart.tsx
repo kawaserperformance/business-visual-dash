@@ -39,8 +39,9 @@ export const ModernBarChart: React.FC<ModernBarChartProps> = ({
   const colorPalette = colors[colorScheme];
   const gradientId = `${colorScheme}-gradient`;
 
+  // Fix the bar radius type issue
   const getBarRadius = () => {
-    return barShape === "rounded" ? [8, 8, 0, 0] : [0, 0, 0, 0];
+    return barShape === "rounded" ? [8, 8, 0, 0] as [number, number, number, number] : 0;
   };
 
   return (

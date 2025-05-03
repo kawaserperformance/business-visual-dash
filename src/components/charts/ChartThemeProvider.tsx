@@ -111,7 +111,7 @@ export const GradientPack = ({ id, colors }: { id: string, colors: string[] }) =
 };
 
 export const ModernChartContainer: React.FC<{
-  children: ReactNode;
+  children: React.ReactElement;
   title?: string;
   height?: number | string;
   className?: string;

@@ -80,24 +80,25 @@ export const useBusinessData = (businessParams: BusinessParams) => {
       const infoToSave = updatedInfo || businessInfo;
       if (!infoToSave) return;
       
-      const saveResult = await saveBusinessInfo(infoToSave);
+      const saveResult = await saveBusinessInfo(infoToSave, true);
       
-      if (saveResult.success) {
+      if (saveResult) {
         toast("تم الحفظ بنجاح", {
           description: "تم حفظ بيانات النشاط التجاري والحسابات المالية بنجاح"
         });
         
         // Update local state with the saved data
         setBusinessInfo(infoToSave);
-        return;
+        return true;
       }
       
-      throw new Error(saveResult.error || "فشل في حفظ البيانات");
+      throw new Error("فشل في حفظ البيانات");
     } catch (error: any) {
       console.error("Error saving business data:", error);
       toast("خطأ في حفظ البيانات", {
           description: error.message || "لم نتمكن من حفظ البيانات، يرجى المحاولة مرة أخرى."
       });
+      return false;
     }
   };
 

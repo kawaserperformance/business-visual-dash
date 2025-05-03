@@ -138,6 +138,11 @@ export default function AdBudgetAllocation() {
   const [activeTab, setActiveTab] = useState<string>("budget");
   const navigate = useNavigate();
 
+  // Platform allocation state
+  const [totalPercentage, setTotalPercentage] = useState<number>(0);
+  const [validationError, setValidationError] = useState<string | null>(null);
+  const [isEditing, setIsEditing] = useState(true); // Add missing state for editing mode
+
   // Load saved plans on mount
   useEffect(() => {
     const response = getAllBudgetPlans();
@@ -651,6 +656,9 @@ export default function AdBudgetAllocation() {
                   totalPercentage={totalPercentage}
                   validationError={validationError}
                   autoDistribute={autoDistribute}
+                  totalBudget={totalBudget}
+                  setTotalBudget={setTotalBudget}
+                  isEditing={isEditing}
                 />
               </CardContent>
             </Card>
@@ -660,10 +668,7 @@ export default function AdBudgetAllocation() {
             <Card>
               <CardContent className="pt-6">
                 <ChartsView
-                  platformChartData={getPlatformChartData()}
-                  funnelChartData={getFunnelChartData()}
-                  platformComparisonData={getPlatformComparisonData()}
-                  insightsData={getInsightsData()}
+                  platforms={budgetPlan.platforms.filter(p => p.isSelected)}
                   totalBudget={totalBudget}
                 />
               </CardContent>
@@ -674,9 +679,7 @@ export default function AdBudgetAllocation() {
             <Card>
               <CardContent className="pt-6">
                 <StrategiesView
-                  platforms={budgetPlan.platforms}
-                  insightsData={getInsightsData()}
-                  totalBudget={totalBudget}
+                  platforms={budgetPlan.platforms.filter(p => p.isSelected)}
                   generalStrategy={budgetPlan.generalStrategy}
                 />
               </CardContent>

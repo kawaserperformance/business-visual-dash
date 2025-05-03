@@ -23,15 +23,21 @@ export const useLoadBusinessData = (
   const refreshData = async () => {
     try {
       setIsLoading(true);
-      const result = await getBusinessInfo() as BusinessInfoResponse;
       
-      if (result.success && result.data) {
-        setBusinessInfo(result.data);
+      // Convert the return type to match BusinessInfoResponse
+      const result = await getBusinessInfo();
+      const response: BusinessInfoResponse = {
+        success: !!result,
+        data: result || null
+      };
+      
+      if (response.success && response.data) {
+        setBusinessInfo(response.data);
         
         // Sync business params with loaded data
-        const financialPlan = result.data.financialPlan;
-        const marketingStrategy = result.data.marketingStrategy;
-        const productsServices = result.data.productsServices;
+        const financialPlan = response.data.financialPlan;
+        const marketingStrategy = response.data.marketingStrategy;
+        const productsServices = response.data.productsServices;
         
         updateBusinessParams({
           monthlyUnits: financialPlan.expectedMonthlyUnits || 1000,
