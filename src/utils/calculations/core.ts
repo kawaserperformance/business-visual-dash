@@ -54,6 +54,27 @@ export function calculateBusinessMetrics(params: BusinessParams): CalculationRes
   // Calculate payback period (in months)
   const paybackPeriodMonths = monthlyProfit > 0 ? investmentEstimate / monthlyProfit : 999; // Avoid division by zero
   
+  // حساب وحدات الربح المستهدف (إذا تم تحديده)
+  let targetProfitUnits, targetProfitRevenue;
+  if (params.targetProfit !== undefined) {
+    // المبلغ المطلوب تغطيته = التكاليف الثابتة + الربح المستهدف
+    const amountToCover = params.monthlyFixedCost + totalMarketingCost + params.targetProfit;
+    targetProfitUnits = amountToCover / contributionMarginPerUnit;
+    targetProfitRevenue = targetProfitUnits * sellingPrice;
+  }
+  
+  // حساب هامش الأمان
+  let marginOfSafety, marginOfSafetyPercentage, marginOfSafetyRevenue;
+  if (params.monthlyUnits > breakEvenUnits) {
+    marginOfSafety = params.monthlyUnits - breakEvenUnits;
+    marginOfSafetyPercentage = (marginOfSafety / params.monthlyUnits) * 100;
+    marginOfSafetyRevenue = marginOfSafety * sellingPrice;
+  } else {
+    marginOfSafety = 0;
+    marginOfSafetyPercentage = 0;
+    marginOfSafetyRevenue = 0;
+  }
+  
   return {
     unitCostWithVariableMargin,
     sellingPrice,
@@ -67,6 +88,41 @@ export function calculateBusinessMetrics(params: BusinessParams): CalculationRes
     advertisingTaxAmount,
     totalAdvertisingCost,
     roi,
-    paybackPeriodMonths
+    paybackPeriodMonths,
+    targetProfitUnits,
+    targetProfitRevenue,
+    marginOfSafety,
+    marginOfSafetyPercentage,
+    marginOfSafetyRevenue
   };
+}
+
+/**
+ * Calculate target profit units
+ * حساب عدد الوحدات اللازمة لتحقيق ربح مستهدف محدد
+ */
+export function calculateTargetProfitUnits(
+  fixedCosts: number, 
+  contributionMarginPerUnit: number, 
+  targetProfit: number
+): number {
+  return (fixedCosts + targetProfit) / contributionMarginPerUnit;
+}
+
+/**
+ * Calculate margin of safety
+ * حساب هامش الأمان (الفرق بين المبيعات الحالية ونقطة التعادل)
+ */
+export function calculateMarginOfSafety(
+  currentUnits: number, 
+  breakEvenUnits: number
+): { units: number, percentage: number } {
+  if (currentUnits <= breakEvenUnits) {
+    return { units: 0, percentage: 0 };
+  }
+  
+  const marginUnits = currentUnits - breakEvenUnits;
+  const percentage = (marginUnits / currentUnits) * 100;
+  
+  return { units: marginUnits, percentage };
 }

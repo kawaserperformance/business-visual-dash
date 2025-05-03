@@ -101,6 +101,15 @@ export function CostEfficiencyMetrics({ businessParams, results }: CostEfficienc
               {results.roi.toFixed(1)}%
             </p>
           </div>
+
+          {results.marginOfSafetyPercentage !== undefined && (
+            <div className="bg-green-50 dark:bg-green-900/10 p-2 md:p-3 rounded-lg border border-green-100 dark:border-green-900">
+              <p className="text-xs md:text-sm text-muted-foreground">هامش الأمان</p>
+              <p className={`font-bold text-base md:text-lg ${results.marginOfSafetyPercentage > 30 ? 'text-green-600' : results.marginOfSafetyPercentage > 15 ? 'text-yellow-600' : 'text-red-600'}`}>
+                {results.marginOfSafetyPercentage.toFixed(1)}%
+              </p>
+            </div>
+          )}
         </div>
       </CardContent>
     </Card>

@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { BreakEvenChart } from "@/components/dashboard/BreakEvenChart";
 import { InputForm } from "@/components/dashboard/InputForm";
@@ -5,6 +6,7 @@ import { RecommendationsCard } from "@/components/dashboard/RecommendationsCard"
 import { CostBreakdownChart } from "@/components/dashboard/CostBreakdownChart";
 import { ProfitabilityChart } from "@/components/dashboard/ProfitabilityChart";
 import { CostTrendsChart } from "@/components/dashboard/CostTrendsChart";
+import { TargetProfitAnalysis } from "@/components/dashboard/TargetProfitAnalysis";
 import { 
   generateBreakEvenChartData, 
   generateCostBreakdownData
@@ -26,7 +28,8 @@ export default function BreakEven() {
     calculationResults, 
     isLoading, 
     saveAllData,
-    refreshData 
+    refreshData,
+    updateBusinessParams
   } = useBusinessContext();
 
   const breakEvenChartData = generateBreakEvenChartData(businessParams, calculationResults);
@@ -119,6 +122,14 @@ export default function BreakEven() {
               <BreakEvenChart 
                 data={breakEvenChartData} 
                 breakEvenPoint={calculationResults.breakEvenUnits} 
+              />
+            </div>
+            
+            <div className="col-span-1 md:col-span-3">
+              <TargetProfitAnalysis
+                businessParams={businessParams}
+                results={calculationResults}
+                updateBusinessParams={updateBusinessParams}
               />
             </div>
             

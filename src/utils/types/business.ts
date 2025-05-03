@@ -11,6 +11,7 @@ export interface BusinessParams {
   profitMargin: number;
   variableCostMargin: number;
   marketingCosts: MarketingCosts;
+  targetProfit?: number; // إضافة حقل الربح المستهدف (اختياري)
 }
 
 // Marketing costs parameters
@@ -37,4 +38,9 @@ export interface CalculationResults {
   totalAdvertisingCost: number;
   roi: number; // Return on Investment
   paybackPeriodMonths: number; // Payback period in months
+  targetProfitUnits?: number; // وحدات الربح المستهدف
+  targetProfitRevenue?: number; // إيرادات الربح المستهدف
+  marginOfSafety?: number; // هامش الأمان بالوحدات
+  marginOfSafetyPercentage?: number; // هامش الأمان كنسبة مئوية
+  marginOfSafetyRevenue?: number; // هامش الأمان بالإيرادات
 }
