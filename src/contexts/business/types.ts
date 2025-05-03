@@ -2,28 +2,6 @@
 import { BusinessInformation } from "@/types/business-info";
 import { BusinessParams, CalculationResults } from "@/utils/calculationUtils";
 
-// Default business parameters
-export const defaultBusinessParams: BusinessParams = {
-  monthlyUnits: 1000,
-  unitDirectCost: 3500,
-  monthlyFixedCost: 60000,
-  profitMargin: 0.3,
-  variableCostMargin: 0.1,
-  marketingCosts: {
-    advertisingCostPercentage: 10,
-    advertisingTaxRate: 0.14,
-    contentProductionCost: 15000,
-    influencerCost: 30000,
-    marketingTeamCost: 25000,
-  },
-  funnelDistribution: {
-    tofu: 40,
-    mofu: 40,
-    bofu: 20
-  }
-};
-
-// Business context type definition
 export interface BusinessContextType {
   businessInfo: BusinessInformation | null;
   businessParams: BusinessParams;
@@ -33,11 +11,33 @@ export interface BusinessContextType {
   hasPendingChanges: boolean;
   lastSyncedAt: Date | null;
   updateBusinessParams: (params: Partial<BusinessParams>) => void;
-  updateBusinessInfo: (field: keyof BusinessInformation, data: any) => void;
+  updateBusinessInfo: (field: keyof BusinessInformation, data: any) => Promise<void>;
   saveAllData: () => Promise<void>;
   refreshData: () => Promise<void>;
   triggerSync: () => void;
-  getDataRelationships: () => Record<string, string[]>;
+  getDataRelationships: (businessInfo: BusinessInformation | null) => any;
   syncParamsWithBusinessInfo: (businessInfo: BusinessInformation) => BusinessInformation | null;
-  syncBusinessInfoWithParams: (businessInfo: BusinessInformation | null) => BusinessParams; // Added new function
+  syncBusinessInfoWithParams: (businessInfo: BusinessInformation) => Partial<BusinessParams>;
 }
+
+// Default business parameters
+export const defaultBusinessParams: BusinessParams = {
+  monthlyUnits: 1000,
+  unitDirectCost: 3500,
+  monthlyFixedCost: 60000,
+  profitMargin: 0.3,
+  variableCostMargin: 0.1,
+  revenuePerUnit: 0,
+  funnelDistribution: {
+    tofu: 50,
+    mofu: 30,
+    bofu: 20
+  },
+  marketingCosts: {
+    advertisingCostPercentage: 10,
+    advertisingTaxRate: 0.14,
+    contentProductionCost: 15000,
+    influencerCost: 30000,
+    marketingTeamCost: 25000,
+  }
+};

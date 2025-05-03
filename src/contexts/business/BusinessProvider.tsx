@@ -104,7 +104,7 @@ export const BusinessProvider = ({ children }: { children: ReactNode }) => {
       debouncedNotify('info', "الحفظ قيد التنفيذ", NotificationIds.MANUAL_SAVE, {
         description: "يرجى الانتظار حتى اكتمال عملية الحفظ الحالية"
       });
-      return false;
+      return;
     }
     
     try {
@@ -141,15 +141,12 @@ export const BusinessProvider = ({ children }: { children: ReactNode }) => {
           id: NotificationIds.MANUAL_SAVE
         });
       }
-      
-      return true;
     } catch (error) {
       console.error("Error saving data:", error);
       notification.notify('error', "فشل حفظ البيانات", {
         id: NotificationIds.MANUAL_SAVE,
         description: error instanceof Error ? error.message : "حدث خطأ غير متوقع"
       });
-      return false;
     } finally {
       setIsLoading(false);
       saveInProgressRef.current = false;

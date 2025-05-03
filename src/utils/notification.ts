@@ -1,3 +1,4 @@
+
 import { toast } from "sonner";
 
 // Interface for notification options
@@ -90,15 +91,15 @@ export const notification = {
         if (mergedOptions.updateExisting) {
           // Update the existing notification
           existing.timestamp = Date.now();
-          return toast.update(id, {
+          // Instead of using toast.update, we'll dismiss and create a new one
+          toast.dismiss(id);
+          return toast[type](updatedMessage, {
             id,
-            type,
             description: mergedOptions.description,
             action: mergedOptions.action,
             duration: mergedOptions.duration,
             onDismiss: mergedOptions.onDismiss,
             onAutoClose: mergedOptions.onAutoClose,
-            message: updatedMessage,
           });
         }
       }
@@ -106,9 +107,10 @@ export const notification = {
       // If we want to update the existing notification without a counter
       if (mergedOptions.updateExisting) {
         existing.timestamp = Date.now();
-        return toast.update(id, {
+        // Dismiss and recreate the toast instead of updating
+        toast.dismiss(id);
+        return toast[type](message, {
           id,
-          type,
           description: mergedOptions.description,
           action: mergedOptions.action,
           duration: mergedOptions.duration,
@@ -162,6 +164,8 @@ export const notification = {
     if (activeNotifications.has(toastId)) {
       activeNotifications.get(toastId)!.timestamp = Date.now();
     }
+    // Dismiss the old toast and create a new one with the same ID
+    toast.dismiss(toastId);
     return toast(message, { ...mergedOptions, id: toastId });
   },
   
@@ -191,11 +195,8 @@ export const notification = {
       });
     }
     
-    // Combine the messages object with the options for a single call to toast.promise
-    return toast.promise(promise, {
-      ...messages,
-      ...options
-    });
+    // Use toast.promise with the combined options
+    return toast.promise(promise, messages, options);
   },
   
   // Clear all notifications
