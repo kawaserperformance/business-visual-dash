@@ -9,14 +9,18 @@ import { Edit, Trash2, ArrowRight } from "lucide-react";
 import { toast } from "sonner";
 import { BusinessRule } from "@/types/business-info";
 
-export function BusinessRulesList() {
+interface BusinessRulesListProps {
+  rules?: BusinessRule[];
+}
+
+export function BusinessRulesList({ rules }: BusinessRulesListProps) {
   const { businessInfo, updateBusinessInfo } = useBusinessContext();
   
-  // Extract business rules from context or provide empty array if not exists
-  const businessRules = businessInfo?.businessRules?.rules || [];
+  // Extract business rules from context or use provided rules
+  const businessRules = rules || businessInfo?.businessRules?.rules || [];
   
   const handleDeleteRule = (id: string) => {
-    const updatedRules = businessRules.filter(rule => rule.id !== id);
+    const updatedRules = (businessInfo?.businessRules?.rules || []).filter(rule => rule.id !== id);
     
     updateBusinessInfo("businessRules", {
       rules: updatedRules
