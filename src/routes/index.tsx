@@ -20,7 +20,6 @@ const AdBudgetAllocation = React.lazy(() => import("@/pages/AdBudgetAllocation")
 const BusinessRules = React.lazy(() => import("@/pages/BusinessRules"));
 const Inventory = React.lazy(() => import("@/pages/Inventory"));
 const DataRelationships = React.lazy(() => import("@/pages/DataRelationships"));
-const BudgetPlanner = React.lazy(() => import("@/pages/BudgetPlanner"));
 
 export default function AppRoutes() {
   return (
@@ -93,12 +92,6 @@ export default function AppRoutes() {
         <Route path="/data-relationships" element={
           <ProtectedRoute>
             <DashboardLayout><DataRelationships /></DashboardLayout>
-          </ProtectedRoute>
-        } />
-        
-        <Route path="/budget-planner" element={
-          <ProtectedRoute>
-            <DashboardLayout><BudgetPlanner /></DashboardLayout>
           </ProtectedRoute>
         } />
         
