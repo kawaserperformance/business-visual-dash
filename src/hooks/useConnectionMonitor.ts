@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { getPendingChangesState } from '@/contexts/dataSyncUtils';
 
 /**
- * Hook لمراقبة حالة الاتصال بالإنترنت
+ * Hook لمراقبة حالة الاتصال بالإنترنت مع محاولات إعادة اتصال وتحسينات
  */
 export function useConnectionMonitor(
   onOnlineStatusChange: (isOnline: boolean) => void,
@@ -12,19 +12,73 @@ export function useConnectionMonitor(
 ) {
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const [wasOffline, setWasOffline] = useState(false);
+  const [failedChecks, setFailedChecks] = useState(0);
   const connectionCheckerRef = useRef<number | null>(null);
+  const reconnectAttemptRef = useRef<number | null>(null);
   
-  const checkConnection = useCallback(() => {
-    // التحقق من الاتصال بطريقة أكثر موثوقية
-    const recentFailures = parseInt(localStorage.getItem('recent_failed_requests') || '0', 10);
-    const effectiveOnline = navigator.onLine && recentFailures < 3;
-    
-    if (isOnline !== effectiveOnline) {
-      setIsOnline(effectiveOnline);
-      onOnlineStatusChange(effectiveOnline);
+  // التحقق من الاتصال بطريقة أكثر موثوقية
+  const checkConnection = useCallback(async () => {
+    try {
+      // التحقق من حالة الاتصال الفعلية بمحاولة الوصول إلى مورد
+      const connectionValid = await checkActualConnection();
+      
+      // تحديث عدد الفحوصات الفاشلة
+      if (!connectionValid) {
+        setFailedChecks(prev => Math.min(prev + 1, 5));
+      } else {
+        setFailedChecks(0);
+      }
+      
+      // تحديث حالة الاتصال بناءً على النتائج
+      const effectiveOnline = navigator.onLine && failedChecks < 3;
+      
+      if (isOnline !== effectiveOnline) {
+        setIsOnline(effectiveOnline);
+        onOnlineStatusChange(effectiveOnline);
+      }
+      
+      return effectiveOnline;
+    } catch (error) {
+      console.warn('فشل التحقق من الاتصال', error);
+      return false;
     }
-  }, [isOnline, onOnlineStatusChange]);
+  }, [isOnline, onOnlineStatusChange, failedChecks]);
   
+  // محاولة إعادة الاتصال تلقائيًا
+  const attemptReconnect = useCallback(() => {
+    checkConnection().then(online => {
+      if (online) {
+        // استعادة الاتصال
+        setWasOffline(true);
+        onOnlineStatusChange(true);
+        
+        const hasPendingChanges = getPendingChangesState();
+        if (hasPendingChanges) {
+          toast.info('استعادة الاتصال، جاري مزامنة التغييرات...', {
+            duration: 5000,
+            id: 'connection-restored'
+          });
+          
+          // تأخير قليل للتأكد من استقرار الاتصال
+          setTimeout(() => {
+            triggerSync();
+          }, 1500);
+        } else {
+          toast.success('تم استعادة الاتصال', {
+            id: 'connection-restored'
+          });
+        }
+        
+        // إيقاف محاولات إعادة الاتصال
+        if (reconnectAttemptRef.current !== null) {
+          clearInterval(reconnectAttemptRef.current);
+          reconnectAttemptRef.current = null;
+        }
+      }
+    });
+  }, [checkConnection, onOnlineStatusChange, triggerSync]);
+  
+  // إعداد فحص الاتصال الدوري
   useEffect(() => {
     // التحقق من الاتصال كل دقيقة
     connectionCheckerRef.current = window.setInterval(() => {
@@ -39,29 +93,11 @@ export function useConnectionMonitor(
     };
   }, [checkConnection]);
   
+  // التعامل مع حالات الاتصال وعدم الاتصال
   useEffect(() => {
     // التعامل مع استعادة الاتصال
     const handleOnline = () => {
-      setIsOnline(true);
-      setWasOffline(true);
-      onOnlineStatusChange(true);
-      
-      const hasPendingChanges = getPendingChangesState();
-      if (hasPendingChanges) {
-        toast.info('استعادة الاتصال، جاري مزامنة التغييرات...', {
-          duration: 5000,
-          id: 'connection-restored'
-        });
-        
-        // تأخير قليل للتأكد من استقرار الاتصال
-        setTimeout(() => {
-          triggerSync();
-        }, 1500);
-      } else {
-        toast.success('تم استعادة الاتصال', {
-          id: 'connection-restored'
-        });
-      }
+      attemptReconnect();
     };
     
     // التعامل مع فقدان الاتصال
@@ -73,6 +109,14 @@ export function useConnectionMonitor(
         duration: 7000,
         id: 'connection-lost'
       });
+      
+      // بدء محاولات إعادة الاتصال التلقائي كل 30 ثانية
+      if (reconnectAttemptRef.current === null) {
+        reconnectAttemptRef.current = window.setInterval(() => {
+          console.log('محاولة إعادة اتصال تلقائية...');
+          attemptReconnect();
+        }, 30000);
+      }
     };
     
     // إعداد مراقبي الأحداث
@@ -86,29 +130,57 @@ export function useConnectionMonitor(
       // إزالة مراقبي الأحداث عند تفكيك المكون
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
+      
+      // إيقاف محاولات إعادة الاتصال
+      if (reconnectAttemptRef.current !== null) {
+        clearInterval(reconnectAttemptRef.current);
+        reconnectAttemptRef.current = null;
+      }
     };
-  }, [onOnlineStatusChange, triggerSync, checkConnection]);
+  }, [onOnlineStatusChange, triggerSync, checkConnection, attemptReconnect]);
   
   return isOnline;
 }
 
-// وظيفة مساعدة للتحقق من الاتصال
+// وظيفة مساعدة محسنة للتحقق من الاتصال
 export async function checkActualConnection(): Promise<boolean> {
   try {
-    // محاولة الوصول إلى مورد صغير بدون cache
-    const response = await fetch('/favicon.ico', {
-      method: 'HEAD',
-      cache: 'no-store',
-      headers: {
-        'Cache-Control': 'no-cache',
-        'Pragma': 'no-cache',
-        'Expires': '0'
-      }
-    });
+    // محاولة الوصول إلى عدة موارد للتحقق من الاتصال
+    const checkEndpoints = [
+      '/favicon.ico', 
+      'https://www.google.com/favicon.ico'
+    ];
     
-    return response.ok;
+    // محاولة الوصول إلى أي من الموارد مع مهلة زمنية
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 5000);
+    
+    for (const endpoint of checkEndpoints) {
+      try {
+        const response = await fetch(endpoint, {
+          method: 'HEAD',
+          cache: 'no-store',
+          headers: {
+            'Cache-Control': 'no-cache',
+            'Pragma': 'no-cache',
+            'Expires': '0'
+          },
+          signal: controller.signal
+        });
+        
+        clearTimeout(timeoutId);
+        return response.ok;
+      } catch (endpointError) {
+        console.warn(`فشل الوصول إلى ${endpoint}`, endpointError);
+        // استمر للمحاولة التالية
+      }
+    }
+    
+    clearTimeout(timeoutId);
+    return false;
   } catch (error) {
     console.warn('فشل التحقق من الاتصال', error);
     return false;
   }
 }
+

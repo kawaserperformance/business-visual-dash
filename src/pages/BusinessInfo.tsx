@@ -8,8 +8,9 @@ import { LoadingState } from "@/components/business-info/LoadingState";
 import { useBusinessContext } from "@/contexts/BusinessContext";
 import { toast } from "sonner";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { InfoIcon } from "lucide-react";
+import { InfoIcon, WifiOff, Save } from "lucide-react";
 import { useMediaQuery } from "@/hooks/use-media-query";
+import { Button } from "@/components/ui/button";
 
 const BusinessInfo = () => {
   const isMobile = useMediaQuery("(max-width: 640px)");
@@ -25,10 +26,11 @@ const BusinessInfo = () => {
     updateBusinessInfo,
     lastSaveTime,
     completionPercentage,
-    dataRelationships
+    dataRelationships,
+    isOnline
   } = useBusinessInfoPage();
   
-  const { syncParamsWithBusinessInfo } = useBusinessContext();
+  const { syncParamsWithBusinessInfo, hasPendingChanges } = useBusinessContext();
   
   // استخدام useCallback لمنع إنشاء نسخ جديدة من الدالة مع كل عملية عرض
   const syncBusinessData = useCallback(() => {
@@ -47,10 +49,18 @@ const BusinessInfo = () => {
   // عرض رسالة ترحيب للمستخدم عند فتح الصفحة لأول مرة
   useEffect(() => {
     if (businessInfo && !lastSaveTime) {
-      toast.info("مرحباً بك في صفحة إدارة بيانات النشاط التجاري", {
-        description: "يمكنك تعديل معلومات النشاط والتنقل بين الأقسام المختلفة",
-        duration: 5000,
-      });
+      const toastId = "welcome-message";
+      
+      // التحقق من عدم عرض الرسالة سابقاً
+      const welcomeShown = localStorage.getItem('welcome_message_shown');
+      if (!welcomeShown) {
+        toast.info("مرحباً بك في صفحة إدارة بيانات النشاط التجاري", {
+          id: toastId,
+          description: "يمكنك تعديل معلومات النشاط والتنقل بين الأقسام المختلفة",
+          duration: 5000,
+        });
+        localStorage.setItem('welcome_message_shown', 'true');
+      }
     }
   }, [businessInfo, lastSaveTime]);
 
@@ -66,7 +76,31 @@ const BusinessInfo = () => {
         onImport={handleImport}
         completionPercentage={completionPercentage}
         lastSaveTime={lastSaveTime}
+        isOnline={isOnline}
+        hasPendingChanges={hasPendingChanges}
       />
+
+      {/* تنبيه عدم الاتصال */}
+      {!isOnline && (
+        <Alert className="border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30">
+          <WifiOff className="h-4 w-4 text-amber-500 mt-1" />
+          <AlertTitle className="text-amber-700 dark:text-amber-300 text-sm font-semibold">أنت في وضع عدم الاتصال</AlertTitle>
+          <AlertDescription className="text-amber-600 dark:text-amber-400 text-xs">
+            <p className="mb-1">يتم حفظ التغييرات محلياً وستتم مزامنتها تلقائياً عند استعادة الاتصال.</p>
+            {hasPendingChanges && (
+              <Button 
+                size="sm" 
+                variant="outline"
+                className="mt-2 bg-amber-100 dark:bg-amber-900 border-amber-300 dark:border-amber-700"
+                onClick={handleSave}
+              >
+                <Save className="h-3 w-3 mr-1" />
+                حفظ محلي
+              </Button>
+            )}
+          </AlertDescription>
+        </Alert>
+      )}
 
       {/* نصائح للمستخدمين الجدد */}
       {completionPercentage < 30 && (
@@ -118,3 +152,4 @@ const BusinessInfo = () => {
 };
 
 export default BusinessInfo;
+

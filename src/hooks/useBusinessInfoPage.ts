@@ -15,7 +15,8 @@ export const useBusinessInfoPage = () => {
     saveAllData, 
     isLoading,
     refreshData,
-    getDataRelationships
+    getDataRelationships,
+    isOnline
   } = useBusinessContext();
 
   // تنظيف المؤقت عند إلغاء تحميل المكون
@@ -62,7 +63,6 @@ export const useBusinessInfoPage = () => {
         if (value !== undefined && value !== null) {
           // التحقق من المصفوفات
           if (Array.isArray(value)) {
-            // TypeScript اسناد نوع صحيح لمصفوفات
             const arrayValue = value as unknown[];
             if (arrayValue.length > 0) {
               completedFields++;
@@ -70,7 +70,6 @@ export const useBusinessInfoPage = () => {
           } 
           // التحقق من النصوص
           else if (typeof value === 'string') {
-            // TypeScript اسناد نوع صحيح للنصوص
             const stringValue = value as string;
             if (stringValue.trim() !== '') {
               completedFields++;
@@ -84,7 +83,6 @@ export const useBusinessInfoPage = () => {
           }
           // التحقق من الكائنات
           else if (typeof value === 'object') {
-            // TypeScript اسناد نوع صحيح للكائنات
             const objectValue = value as Record<string, unknown>;
             if (Object.keys(objectValue).length > 0) {
               completedFields++;
@@ -130,29 +128,59 @@ export const useBusinessInfoPage = () => {
         duration: 2000,
       });
     } catch (error) {
-      toast.error("حدث خطأ أثناء حفظ البيانات", {
+      const errorMessage = isOnline 
+        ? "حدث خطأ أثناء حفظ البيانات على السيرفر" 
+        : "تم الحفظ محليًا فقط بسبب عدم وجود اتصال بالإنترنت";
+        
+      toast.error(errorMessage, {
         id: "saving-data",
         duration: 3000,
       });
+      
+      // سجل الخطأ في وحدة التحكم للمطورين
+      console.error("Error saving business data:", error);
     }
   };
 
+  // تحسين دالة التصدير لتوفير اسم ملف أكثر وضوحًا
   const handleExport = () => {
-    if (!businessInfo) return;
+    if (!businessInfo) {
+      toast.error("لا توجد بيانات للتصدير");
+      return;
+    }
     
-    const dataStr = JSON.stringify(businessInfo, null, 2);
-    const dataUri = `data:application/json;charset=utf-8,${encodeURIComponent(dataStr)}`;
-    
-    const exportLink = document.createElement("a");
-    exportLink.setAttribute("href", dataUri);
-    exportLink.setAttribute("download", `business-info-${new Date().toISOString().slice(0, 10)}.json`);
-    document.body.appendChild(exportLink);
-    exportLink.click();
-    document.body.removeChild(exportLink);
-    
-    toast.success("تم تصدير البيانات بنجاح");
+    try {
+      // إضافة معلومات إضافية للملف المُصدّر
+      const exportData = {
+        ...businessInfo,
+        _meta: {
+          exportDate: new Date().toISOString(),
+          version: "1.0"
+        }
+      };
+      
+      const dataStr = JSON.stringify(exportData, null, 2);
+      const dataUri = `data:application/json;charset=utf-8,${encodeURIComponent(dataStr)}`;
+      
+      // إنشاء اسم ملف أكثر توضيحًا
+      const businessName = businessInfo.basicInfo?.businessName || "business";
+      const fileName = `${businessName.replace(/\s+/g, '-')}-${new Date().toISOString().split('T')[0]}.json`;
+      
+      const exportLink = document.createElement("a");
+      exportLink.setAttribute("href", dataUri);
+      exportLink.setAttribute("download", fileName);
+      document.body.appendChild(exportLink);
+      exportLink.click();
+      document.body.removeChild(exportLink);
+      
+      toast.success("تم تصدير البيانات بنجاح");
+    } catch (error) {
+      toast.error("فشل تصدير البيانات");
+      console.error("Error exporting data:", error);
+    }
   };
 
+  // تحسين دالة الاستيراد مع التحقق من صحة البيانات
   const handleImport = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -160,9 +188,25 @@ export const useBusinessInfoPage = () => {
     const reader = new FileReader();
     reader.onload = (e) => {
       try {
-        const importedData = JSON.parse(e.target?.result as string);
+        const result = e.target?.result as string;
+        if (!result) {
+          throw new Error("فشل قراءة الملف");
+        }
+        
+        const importedData = JSON.parse(result);
+        
+        // التحقق من صحة البيانات المستوردة
+        if (!validateImportedData(importedData)) {
+          toast.error("بيانات الملف غير صالحة أو غير مكتملة");
+          return;
+        }
         
         toast.loading("جاري استيراد البيانات...", { id: "importing-data" });
+        
+        // حذف البيانات الوصفية قبل الاستيراد إذا كانت موجودة
+        if (importedData._meta) {
+          delete importedData._meta;
+        }
         
         // Update each section of the business information
         Object.keys(importedData).forEach(key => {
@@ -184,9 +228,35 @@ export const useBusinessInfoPage = () => {
           id: "importing-data",
           duration: 3000,
         });
+        console.error("Error importing data:", error);
       }
     };
     reader.readAsText(file);
+  };
+
+  // دالة جديدة للتحقق من صحة البيانات المستوردة
+  const validateImportedData = (data: any): boolean => {
+    // التحقق من وجود الأقسام الأساسية
+    const requiredSections = [
+      'basicInfo',
+      'productsServices',
+      'marketInfo',
+      'financialPlan',
+      'marketingStrategy'
+    ];
+    
+    const missingSection = requiredSections.some(section => !data[section]);
+    if (missingSection) return false;
+    
+    // التحقق من وجود حقول أساسية في قسم المعلومات الأساسية
+    const basicInfoRequired = ['businessName', 'industry'];
+    if (!basicInfoRequired.every(field => 
+      data.basicInfo[field] !== undefined && 
+      data.basicInfo[field] !== null)) {
+      return false;
+    }
+    
+    return true;
   };
 
   // الحصول على العلاقات بين البيانات
@@ -205,6 +275,8 @@ export const useBusinessInfoPage = () => {
     updateBusinessInfo,
     lastSaveTime,
     completionPercentage: calculateCompletionPercentage,
-    dataRelationships
+    dataRelationships,
+    isOnline
   };
 };
+
