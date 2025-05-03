@@ -1,6 +1,5 @@
 
 import { useRef, useCallback } from 'react';
-import { useDebounce } from '@/hooks/useDebounce';
 import { notification, NotificationIds, NotificationOptions } from '@/utils/notification';
 
 export function useDebouncedNotification(delay: number = 1000) {

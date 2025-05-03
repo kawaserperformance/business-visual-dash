@@ -2,7 +2,6 @@
 import { toast } from "sonner";
 import { NotificationOptions } from "./types";
 import { notificationTracker } from "./notificationTracker";
-import { notificationService } from "./notificationService";
 
 export const notificationUtils = {
   /**
@@ -17,18 +16,22 @@ export const notificationUtils = {
    * Update an existing notification
    */
   update: (toastId: string, message: string, options?: NotificationOptions) => {
-    const mergedOptions = { ...options };
     if (notificationTracker.exists(toastId)) {
       const existing = notificationTracker.get(toastId)!;
       existing.timestamp = Date.now();
     }
+    
     // Dismiss the old toast and create a new one with the same ID
     toast.dismiss(toastId);
-    return toast(message, { ...mergedOptions, id: toastId });
+    
+    return toast(message, { 
+      ...options, 
+      id: toastId 
+    });
   },
   
   /**
-   * Promise notification helper with debouncing capability
+   * Promise notification helper
    */
   promise: <T>(
     promise: Promise<T>,
@@ -51,9 +54,7 @@ export const notificationUtils = {
       notificationTracker.add(id, 'loading');
     }
     
-    // The sonner toast.promise function only accepts two arguments:
-    // 1. The promise
-    // 2. An object containing both messages and options
+    // Use Sonner's toast.promise function directly
     return toast.promise(promise, {
       ...messages,
       ...options

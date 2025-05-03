@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { BusinessParams } from "@/utils/calculationUtils";
-import { useToast } from "@/hooks/use-toast";
+import { notification } from "@/utils/notification";
 
 interface UseInputFormProps {
   businessParams: BusinessParams;
@@ -15,7 +15,6 @@ export function useInputForm({
   saveAllData,
   updateBusinessParams
 }: UseInputFormProps) {
-  const { toast } = useToast();
   const [localParams, setLocalParams] = useState<BusinessParams>(externalParams);
 
   // Update local params when external params change
@@ -54,9 +53,8 @@ export function useInputForm({
     } else if (updateBusinessParams) {
       // Otherwise update via context
       updateBusinessParams(localParams);
-      toast({
-        title: "تم تحديث البيانات",
-        description: "تم تحديث حسابات المشروع بنجاح وتطبيق التغييرات على جميع التقارير.",
+      notification.success("تم تحديث البيانات", {
+        description: "تم تحديث حسابات المشروع بنجاح وتطبيق التغييرات على جميع التقارير."
       });
       
       // Save data to database

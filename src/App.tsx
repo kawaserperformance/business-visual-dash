@@ -18,7 +18,7 @@ function App() {
             <BusinessProvider>
               <ChartThemeProvider>
                 <AppRoutes />
-                <Toaster position="top-center" dir="rtl" />
+                <Toaster position="top-center" />
               </ChartThemeProvider>
             </BusinessProvider>
           </DataSyncProvider>

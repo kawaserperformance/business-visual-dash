@@ -64,7 +64,7 @@ export const useBusinessAutoSave = ({
         autoSaveTimerRef.current = setTimeout(async () => {
           try {
             // Show a loading notification
-            notification.notify('info', "جارٍ الحفظ التلقائي...", {
+            notification.info("جارٍ الحفظ التلقائي...", {
               id: NotificationIds.AUTO_SAVE,
               duration: 3000,
             });

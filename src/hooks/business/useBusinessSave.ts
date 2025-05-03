@@ -1,6 +1,6 @@
 
 import { useState, useRef, useCallback } from "react";
-import { toast } from "sonner";
+import { notification, NotificationIds } from "@/utils/notification";
 import { useBusinessContext } from "@/contexts/BusinessContext";
 
 export const useBusinessSave = () => {
@@ -24,8 +24,8 @@ export const useBusinessSave = () => {
     
     try {
       // Show loading indicator
-      toast.loading("جاري حفظ البيانات...", {
-        id: "saving-data",
+      notification.notify('info', "جاري حفظ البيانات...", {
+        id: NotificationIds.MANUAL_SAVE,
         duration: 1000,
       });
       
@@ -37,8 +37,8 @@ export const useBusinessSave = () => {
       setLastSaveTime(now);
       
       // Show success message
-      toast.success("تم حفظ بيانات النشاط التجاري بنجاح", {
-        id: "saving-data",
+      notification.success("تم حفظ بيانات النشاط التجاري بنجاح", {
+        id: NotificationIds.MANUAL_SAVE,
         duration: 2000,
       });
     } catch (error) {
@@ -46,8 +46,8 @@ export const useBusinessSave = () => {
         ? "حدث خطأ أثناء حفظ البيانات على السيرفر" 
         : "تم الحفظ محليًا فقط بسبب عدم وجود اتصال بالإنترنت";
         
-      toast.error(errorMessage, {
-        id: "saving-data",
+      notification.error(errorMessage, {
+        id: NotificationIds.MANUAL_SAVE,
         duration: 3000,
       });
       

@@ -73,17 +73,15 @@ export const notificationService = {
       }
     };
     
-    // Create a new toast
-    switch (type) {
-      case 'success':
-        return toast.success(message, { ...mergedOptions, onDismiss: onDismissWrapper });
-      case 'error':
-        return toast.error(message, { ...mergedOptions, onDismiss: onDismissWrapper });
-      case 'warning':
-        return toast.warning(message, { ...mergedOptions, onDismiss: onDismissWrapper });
-      case 'info':
-        return toast.info(message, { ...mergedOptions, onDismiss: onDismissWrapper });
-    }
+    // Create a new toast using Sonner
+    return toast[type](message, {
+      id,
+      description: mergedOptions.description,
+      action: mergedOptions.action,
+      duration: mergedOptions.duration,
+      onDismiss: onDismissWrapper,
+      onAutoClose: mergedOptions.onAutoClose,
+    });
   },
   
   /**
@@ -96,6 +94,19 @@ export const notificationService = {
     // Add to tracking
     notificationTracker.add(id, 'loading');
     
-    return toast.loading(message, mergedOptions);
+    // Create a function to cleanup the notification from our tracking when dismissed
+    const onDismissWrapper = () => {
+      notificationTracker.remove(id);
+      if (mergedOptions.onDismiss) {
+        mergedOptions.onDismiss();
+      }
+    };
+    
+    return toast.loading(message, {
+      id,
+      description: mergedOptions.description,
+      duration: mergedOptions.duration,
+      onDismiss: onDismissWrapper,
+    });
   }
 };
