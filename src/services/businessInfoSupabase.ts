@@ -1,151 +1,85 @@
 
-import { BusinessInformation } from "@/types/business-info";
-import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { BusinessInformation } from "@/types/business-info";
+import { getCurrentUser } from "@/services/authService";
 
 /**
- * Save business information to Supabase
+ * Save business information to Supabase for the current user
  */
-export const saveBusinessInfoToSupabase = async (info: BusinessInformation) => {
+export const saveBusinessInfoToSupabase = async (data: BusinessInformation) => {
   try {
-    const user = await supabase.auth.getUser();
-    const userId = user.data.user?.id;
-    
-    if (!userId) {
-      throw new Error("يجب تسجيل الدخول لحفظ البيانات");
+    const user = await getCurrentUser();
+    if (!user) {
+      return { success: false, error: "User not authenticated" };
     }
-    
-    // Use type assertion to resolve type issue with RPC parameters
-    const { error } = await supabase.rpc('upsert_business_info', {
-      p_user_id: userId,
-      p_data: info
-    } as any);
 
-    if (error) throw error;
-    
-    return {
-      success: true,
-      data: info
-    };
+    const { data: result, error } = await supabase
+      .rpc("upsert_business_info", {
+        p_data: data as any,
+        p_user_id: user.id as any
+      });
+
+    if (error) {
+      console.error("Error saving business information to Supabase:", error);
+      return { success: false, error: error.message };
+    }
+
+    return { success: true, data: result };
   } catch (error: any) {
-    console.error('Error saving business information to Supabase:', error);
-    return {
-      success: false,
-      error: error.message || 'حدث خطأ أثناء حفظ البيانات'
-    };
+    console.error("Error saving business data:", error);
+    return { success: false, error: error.message || "Unknown error occurred" };
   }
 };
 
 /**
- * Get business information from Supabase
+ * Get business information from Supabase for the current user
  */
 export const getBusinessInfoFromSupabase = async () => {
   try {
-    const user = await supabase.auth.getUser();
-    const userId = user.data.user?.id;
-    
-    if (!userId) {
-      throw new Error("يجب تسجيل الدخول لاسترجاع البيانات");
+    const user = await getCurrentUser();
+    if (!user) {
+      return { success: false, error: "User not authenticated" };
     }
-    
-    // Use type assertion to resolve type issue with RPC parameter
-    const { data, error } = await supabase.rpc('get_business_info', {
-      p_user_id: userId
-    } as any);
 
-    if (error) throw error;
-    
-    return {
-      success: true,
-      data: data as BusinessInformation | null
-    };
+    const { data, error } = await supabase
+      .rpc("get_business_info", {
+        p_user_id: user.id as any
+      });
+
+    if (error) {
+      console.error("Error getting business information from Supabase:", error);
+      return { success: false, error: error.message };
+    }
+
+    return { success: true, data };
   } catch (error: any) {
-    console.error('Error getting business information from Supabase:', error);
-    return {
-      success: false,
-      error: error.message || 'حدث خطأ أثناء استرجاع البيانات',
-      data: null
-    };
+    console.error("Error getting business data:", error);
+    return { success: false, error: error.message || "Unknown error occurred" };
   }
 };
 
 /**
- * Combined service to get business info from both sources
- * Prioritizes Supabase data, falls back to localStorage if not found
+ * Get business information either from Supabase or local storage
  */
 export const getBusinessInfo = async () => {
   try {
-    // First try to get from Supabase
-    const supabaseResult = await getBusinessInfoFromSupabase();
-    
-    if (supabaseResult.success && supabaseResult.data) {
-      return {
-        success: true,
-        data: supabaseResult.data,
-        source: 'supabase'
-      };
-    }
-    
-    // Fall back to localStorage if no data in Supabase
-    const localStorageKey = 'business_info_data';
-    const infoJson = localStorage.getItem(localStorageKey);
-    
-    if (!infoJson) {
-      return { 
-        success: true, 
-        data: null,
-        source: null
-      };
-    }
-    
-    const localData = JSON.parse(infoJson);
-    
-    // If local data exists, also save it to Supabase for future use
-    if (localData) {
-      saveBusinessInfoToSupabase(localData).catch(console.error);
-    }
-    
-    return {
-      success: true,
-      data: localData,
-      source: 'localStorage'
-    };
-  } catch (error: any) {
-    console.error('Error in getBusinessInfo:', error);
-    return {
-      success: false,
-      error: error.message || 'حدث خطأ أثناء استرجاع البيانات',
-      data: null,
-      source: null
-    };
+    const result = await getBusinessInfoFromSupabase();
+    return result;
+  } catch (error) {
+    console.error("Error retrieving business information:", error);
+    return { success: false, error: "Failed to retrieve business information" };
   }
 };
 
 /**
- * Save business information to both Supabase and localStorage
+ * Save business information to Supabase or local storage
  */
-export const saveBusinessInfo = async (info: BusinessInformation) => {
+export const saveBusinessInfo = async (data: BusinessInformation) => {
   try {
-    // Save to Supabase
-    const supabaseResult = await saveBusinessInfoToSupabase(info);
-    
-    // Always save to localStorage as backup
-    localStorage.setItem('business_info_data', JSON.stringify(info));
-    
-    if (!supabaseResult.success) {
-      // If Supabase save failed but localStorage succeeded
-      toast.warning('تم حفظ البيانات محلياً فقط، سيتم مزامنتها لاحقاً');
-    }
-    
-    return {
-      success: true,
-      data: info
-    };
-  } catch (error: any) {
-    console.error('Error in saveBusinessInfo:', error);
-    return {
-      success: false,
-      error: error.message || 'حدث خطأ أثناء حفظ البيانات'
-    };
+    const result = await saveBusinessInfoToSupabase(data);
+    return result;
+  } catch (error) {
+    console.error("Error saving business information:", error);
+    return { success: false, error: "Failed to save business information" };
   }
 };

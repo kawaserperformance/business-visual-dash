@@ -11,8 +11,7 @@ interface CostsHeaderProps {
 
 export function CostsHeader({ onSaveData, saveLoading }: CostsHeaderProps) {
   const handleExportPDF = () => {
-    toast({
-      title: "قريباً",
+    toast.info("قريباً", {
       description: "سيتم إضافة ميزة تصدير التقرير كملف PDF في التحديثات القادمة."
     });
   };
