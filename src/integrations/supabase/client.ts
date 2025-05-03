@@ -1,8 +1,24 @@
 
 import { createClient } from '@supabase/supabase-js';
 
-// Create a single supabase client for the entire app
-export const supabase = createClient(
-  import.meta.env.VITE_SUPABASE_URL || '',
-  import.meta.env.VITE_SUPABASE_ANON_KEY || ''
-);
+// Get the Supabase URL and anon key from environment variables
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || '';
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
+
+// Validate that the required environment variables are set
+if (!supabaseUrl) {
+  console.error('Missing VITE_SUPABASE_URL environment variable. Please set it in your .env file.');
+}
+
+if (!supabaseAnonKey) {
+  console.error('Missing VITE_SUPABASE_ANON_KEY environment variable. Please set it in your .env file.');
+}
+
+// Create a single supabase client for the entire app with additional configuration for auth
+export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+  auth: {
+    persistSession: true,
+    autoRefreshToken: true,
+    storage: localStorage,
+  },
+});
