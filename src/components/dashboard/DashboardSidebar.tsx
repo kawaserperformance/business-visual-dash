@@ -1,38 +1,44 @@
 
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Home, Calculator, Info, Settings, RefreshCw, DollarSign, BarChart3, PieChart, LineChart, Share2, Users, ShoppingBag } from "lucide-react";
+import { 
+  Home, Calculator, Info, Settings, RefreshCw, DollarSign, 
+  BarChart3, PieChart, LineChart, Share2, Users, ShoppingBag 
+} from "lucide-react";
 import { cn } from "@/lib/utils";
-import { buttonVariants } from "@/components/ui/button";
 import { useBusinessContext } from "@/contexts/BusinessContext";
-
-export interface DashboardSidebarProps {
-  open: boolean;
-}
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarSeparator
+} from "@/components/ui/sidebar";
 
 interface SidebarLinkProps {
   to: string;
   icon: React.ElementType;
   text: string;
   active?: boolean;
-  open: boolean;
 }
 
-const SidebarLink = ({ to, icon: Icon, text, active, open }: SidebarLinkProps) => (
-  <Link
-    to={to}
-    className={cn(
-      buttonVariants({ variant: active ? "secondary" : "ghost" }),
-      "justify-start h-10 w-full",
-      !open && "px-2 justify-center"
-    )}
-  >
-    <Icon className={cn("h-5 w-5", open ? "mr-2" : "mx-auto")} />
-    {open && <span>{text}</span>}
-  </Link>
+const SidebarLink = ({ to, icon: Icon, text, active }: SidebarLinkProps) => (
+  <SidebarMenuItem>
+    <SidebarMenuButton asChild tooltip={text} isActive={active}>
+      <Link to={to} className="flex items-center">
+        <Icon className="h-5 w-5" />
+        <span>{text}</span>
+      </Link>
+    </SidebarMenuButton>
+  </SidebarMenuItem>
 );
 
-export function DashboardSidebar({ open }: DashboardSidebarProps) {
+export function DashboardSidebar() {
   const location = useLocation();
   const { isOnline } = useBusinessContext();
   
@@ -72,65 +78,49 @@ export function DashboardSidebar({ open }: DashboardSidebarProps) {
   ];
 
   return (
-    <div
-      className={cn(
-        "h-full bg-white dark:bg-gray-950 border-l transition-all duration-300 ease-in-out overflow-y-auto py-6 flex flex-col shadow-sm",
-        open ? "w-64" : "w-14"
-      )}
-    >
-      <div className="flex flex-col flex-1 px-3 space-y-1">
+    <Sidebar>
+      <SidebarContent>
         {linkGroups.map((group, index) => (
-          <div key={index} className="space-y-1">
-            {open && (
-              <div className="px-4 py-2">
-                <h2 className="text-xs text-muted-foreground font-medium">{group.title}</h2>
-              </div>
-            )}
-            {group.links.map((link) => (
-              <SidebarLink
-                key={link.to}
-                to={link.to}
-                icon={link.icon}
-                text={link.text}
-                active={isActive(link.to)}
-                open={open}
-              />
-            ))}
-            {index < linkGroups.length - 1 && <div className="my-2 border-t border-gray-200 dark:border-gray-800" />}
-          </div>
+          <React.Fragment key={index}>
+            <SidebarGroup>
+              <SidebarGroupLabel>{group.title}</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  {group.links.map((link) => (
+                    <SidebarLink
+                      key={link.to}
+                      to={link.to}
+                      icon={link.icon}
+                      text={link.text}
+                      active={isActive(link.to)}
+                    />
+                  ))}
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+            {index < linkGroups.length - 1 && <SidebarSeparator />}
+          </React.Fragment>
         ))}
-      </div>
-      
-      <div className="mt-auto px-3 py-2">
-        <div className={cn(
-          "flex items-center px-3 py-2 rounded-md mb-1",
-          isOnline ? "bg-green-50 text-green-700 dark:bg-green-900/20 dark:text-green-400" : 
+      </SidebarContent>
+      <SidebarFooter>
+        <div className="px-3 py-2">
+          <div className={cn(
+            "flex items-center justify-center px-3 py-2 rounded-md mb-1",
+            isOnline ? "bg-green-50 text-green-700 dark:bg-green-900/20 dark:text-green-400" : 
                      "bg-amber-50 text-amber-700 dark:bg-amber-900/20 dark:text-amber-400"
-        )}>
-          {open ? (
-            <div className="flex items-center text-xs">
-              <RefreshCw className="h-3 w-3 ml-1" />
-              <span>{isOnline ? "متصل بالانترنت" : "غير متصل"}</span>
-            </div>
-          ) : (
-            <div className="mx-auto">
-              <RefreshCw className={cn("h-4 w-4", isOnline ? "text-green-600" : "text-amber-600")} />
-            </div>
-          )}
+          )}>
+            <RefreshCw className="h-4 w-4 ml-2" />
+            <span className="text-xs">{isOnline ? "متصل بالانترنت" : "غير متصل"}</span>
+          </div>
+          
+          <SidebarMenuButton asChild tooltip="الإعدادات" isActive={isActive("/settings")}>
+            <Link to="/settings" className="flex items-center">
+              <Settings className="h-5 w-5" />
+              <span>الإعدادات</span>
+            </Link>
+          </SidebarMenuButton>
         </div>
-        
-        <Link
-          to="/settings"
-          className={cn(
-            buttonVariants({ variant: isActive("/settings") ? "secondary" : "ghost" }),
-            "justify-start h-10 w-full",
-            !open && "px-2 justify-center"
-          )}
-        >
-          <Settings className={cn("h-5 w-5", open ? "mr-2" : "mx-auto")} />
-          {open && <span>الإعدادات</span>}
-        </Link>
-      </div>
-    </div>
+      </SidebarFooter>
+    </Sidebar>
   );
 }
