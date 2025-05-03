@@ -1,9 +1,7 @@
 
 import React from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { FunnelBudgetDistribution } from "@/features/advertising/components/FunnelBudgetDistribution";
 import { FunnelDistribution, CalculationResults } from "@/utils/calculationUtils";
-import { formatCurrency } from "@/utils/calculationUtils";
 import { SavedPlansWidget } from "@/features/advertising/components/SavedPlansWidget";
 
 interface FunnelBudgetSectionProps {

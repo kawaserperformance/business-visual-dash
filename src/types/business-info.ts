@@ -104,7 +104,12 @@ export interface MarketingStrategy {
   contentProductionCost: number;
   influencerMarketingCost: number;
   marketingTeamCost: number;
-  advertisingTaxRate?: number; // Add this field to align with BusinessParams.marketingCosts
+  advertisingTaxRate?: number;
+  funnelDistribution?: {  // Add this field to store funnel distribution
+    tofu: number;
+    mofu: number;
+    bofu: number;
+  };
 }
 
 export interface BusinessInformation {

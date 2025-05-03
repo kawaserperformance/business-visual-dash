@@ -8,6 +8,7 @@ import { useMarketingData } from "@/features/marketing/hooks/useMarketingData";
 import { MarketingMetricsOverview } from "@/features/marketing/components/MarketingMetricsOverview";
 import { FunnelBudgetSection } from "@/features/marketing/components/FunnelBudgetSection";
 import { MarketingAnalysisCard } from "@/features/marketing/components/MarketingAnalysisCard";
+import { Save } from "lucide-react";
 
 export default function Marketing() {
   const navigate = useNavigate();
@@ -16,6 +17,7 @@ export default function Marketing() {
     results, 
     marketingCostData, 
     handleFunnelDistributionChange, 
+    handleSaveChanges,
     validationError,
     businessParams
   } = useMarketingData();
@@ -25,6 +27,10 @@ export default function Marketing() {
       <div className="flex justify-between items-center">
         <h2 className="text-3xl font-bold tracking-tight">تحليل التسويق</h2>
         <div className="space-x-2 rtl:space-x-reverse">
+          <Button onClick={handleSaveChanges} variant="default" className="ml-2">
+            <Save className="ml-2 h-4 w-4" />
+            حفظ التغييرات
+          </Button>
           <Button onClick={() => navigate("/ad-budget-allocation")} variant="outline">
             تخطيط ميزانية الإعلانات
           </Button>

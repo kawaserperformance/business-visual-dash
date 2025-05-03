@@ -1,4 +1,3 @@
-
 import { useState, useCallback, useMemo } from "react";
 import { 
   BusinessParams, 
@@ -62,6 +61,8 @@ export const useBusinessCalculations = (
       contentProductionCost: params.marketingCosts.contentProductionCost,
       influencerMarketingCost: params.marketingCosts.influencerCost,
       marketingTeamCost: params.marketingCosts.marketingTeamCost,
+      // Sync the funnel distribution
+      funnelDistribution: params.funnelDistribution,
     };
     
     return updatedInfo;
@@ -91,6 +92,11 @@ export const useBusinessCalculations = (
         influencerCost: businessInfo.marketingStrategy.influencerMarketingCost || currentParams.marketingCosts.influencerCost,
         marketingTeamCost: businessInfo.marketingStrategy.marketingTeamCost || currentParams.marketingCosts.marketingTeamCost,
       };
+      
+      // Sync funnel distribution if available
+      if (businessInfo.marketingStrategy.funnelDistribution) {
+        currentParams.funnelDistribution = businessInfo.marketingStrategy.funnelDistribution;
+      }
     }
     
     return currentParams;

@@ -1,47 +1,58 @@
-
 import React, { useState, useEffect } from "react";
 import { 
   generateMarketingCostData, 
   calculateBusinessMetrics, 
-  BusinessParams,
   FunnelDistribution,
   CalculationResults
 } from "@/utils/calculationUtils";
+import { useBusinessContext } from "@/contexts/BusinessContext";
+import { toast } from "sonner";
 
 export function useMarketingData() {
+  const { 
+    businessParams,
+    calculationResults, 
+    updateBusinessParams,
+    businessInfo,
+    updateBusinessInfo,
+    saveAllData
+  } = useBusinessContext();
+  
+  // Use funnelDistribution from businessParams but keep it in local state for UI updates
   const [funnelDistribution, setFunnelDistribution] = useState<FunnelDistribution>({
-    tofu: 40,
-    mofu: 40,
-    bofu: 20
+    tofu: businessParams.funnelDistribution.tofu,
+    mofu: businessParams.funnelDistribution.mofu,
+    bofu: businessParams.funnelDistribution.bofu
   });
   
-  const [businessParams] = React.useState<BusinessParams>({
-    monthlyUnits: 1000,
-    unitDirectCost: 3500,
-    monthlyFixedCost: 60000,
-    profitMargin: 0.3,
-    variableCostMargin: 0.1,
-    marketingCosts: {
-      advertisingCostPercentage: 10,
-      advertisingTaxRate: 0.14,
-      contentProductionCost: 15000,
-      influencerCost: 30000,
-      marketingTeamCost: 25000,
-    },
-    funnelDistribution: {
-      tofu: 40,
-      mofu: 40,
-      bofu: 20
-    }
-  });
-  
-  // Update funnel distribution in business params when it changes
+  // Sync local state with businessParams whenever they change
   useEffect(() => {
-    businessParams.funnelDistribution = funnelDistribution;
-  }, [funnelDistribution, businessParams]);
+    setFunnelDistribution(businessParams.funnelDistribution);
+  }, [businessParams.funnelDistribution]);
 
-  const results = calculateBusinessMetrics(businessParams);
-  const marketingCostData = generateMarketingCostData(businessParams, results);
+  // Update funnel distribution in business params and marketingStrategy when it changes locally
+  useEffect(() => {
+    // Only update if the values are different to avoid unnecessary updates
+    if (
+      funnelDistribution.tofu !== businessParams.funnelDistribution.tofu ||
+      funnelDistribution.mofu !== businessParams.funnelDistribution.mofu ||
+      funnelDistribution.bofu !== businessParams.funnelDistribution.bofu
+    ) {
+      updateBusinessParams({
+        funnelDistribution: funnelDistribution
+      });
+      
+      // Also update marketingStrategy in businessInfo if available
+      if (businessInfo?.marketingStrategy) {
+        const updatedMarketingStrategy = {
+          ...businessInfo.marketingStrategy,
+          // Store the funnel distribution in marketingStrategy too for consistency
+          funnelDistribution: funnelDistribution
+        };
+        updateBusinessInfo('marketingStrategy', updatedMarketingStrategy);
+      }
+    }
+  }, [funnelDistribution, updateBusinessParams, businessInfo, updateBusinessInfo]);
 
   const handleFunnelDistributionChange = (stage: "tofu" | "mofu" | "bofu", value: number) => {
     setFunnelDistribution(prev => {
@@ -62,9 +73,6 @@ export function useMarketingData() {
         return { ...prev, [stage]: value };
       }
       
-      // Calculate the proportion to distribute the change among other stages
-      const proportions = otherStages.map(s => prev[s] / otherTotal);
-      
       // Calculate new values for other stages
       const newOtherValues = otherStages.map(s => {
         const proportion = prev[s] / otherTotal;
@@ -82,31 +90,45 @@ export function useMarketingData() {
     });
   };
 
+  // Save changes to Supabase/localStorage
+  const handleSaveChanges = async () => {
+    try {
+      await saveAllData();
+      toast.success("تم حفظ تغييرات استراتيجية التسويق بنجاح");
+    } catch (error) {
+      toast.error("حدث خطأ أثناء حفظ البيانات");
+    }
+  };
+
   const validationError = funnelDistribution.tofu + funnelDistribution.mofu + funnelDistribution.bofu !== 100
     ? "مجموع نسب توزيع القمع التسويقي يجب أن تكون 100%"
     : null;
+
+  // Generate marketing cost data using the actual business parameters and calculation results
+  const marketingCostData = generateMarketingCostData(businessParams, calculationResults);
 
   // Prepare data for the funnel chart
   const funnelChartData = [
     { 
       name: "الوعي (TOFU)",
-      value: results.funnelBudget?.tofu || 0
+      value: calculationResults.funnelBudget?.tofu || 0
     },
     {
       name: "الاهتمام (MOFU)",
-      value: results.funnelBudget?.mofu || 0
+      value: calculationResults.funnelBudget?.mofu || 0
     },
     {
       name: "التحويل (BOFU)",
-      value: results.funnelBudget?.bofu || 0
+      value: calculationResults.funnelBudget?.bofu || 0
     }
   ];
 
   return {
     funnelDistribution,
-    results,
+    results: calculationResults,
     marketingCostData,
     handleFunnelDistributionChange,
+    handleSaveChanges,
     validationError,
     funnelChartData,
     businessParams

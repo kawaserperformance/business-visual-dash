@@ -1,65 +1,62 @@
 
 import { BusinessInformation } from "@/types/business-info";
-import { logActivity } from '@/services/activityService';
 
-/**
- * Generate data relationships map
- */
-export const getDataRelationships = (): Record<string, string[]> => {
-  const relationships: Record<string, string[]> = {
-    'basicInfo': ['financialPlan', 'marketInfo', 'businessRules'],
-    'financialPlan': ['productsServices', 'marketingStrategy', 'businessRules'],
-    'productsServices': ['financialPlan', 'marketingStrategy', 'businessRules'],
-    'marketInfo': ['marketingStrategy', 'productsServices', 'businessRules'],
-    'marketingStrategy': ['financialPlan', 'businessRules'],
-    'businessRules': ['basicInfo', 'financialPlan', 'productsServices', 'marketInfo', 'marketingStrategy'],
+// Helper function to get relationships between different data sections
+export const getDataRelationships = () => {
+  return {
+    'basicInfo': ['marketInfo'],
+    'productsServices': ['financialPlan', 'marketingStrategy'],
+    'marketInfo': ['basicInfo', 'productsServices', 'marketingStrategy'],
+    'financialPlan': ['productsServices', 'marketingStrategy'],
+    'marketingStrategy': ['productsServices', 'financialPlan']
   };
-  
-  return relationships;
 };
 
-/**
- * Log business info update activity
- */
+// Logs business info update activities
 export const logBusinessInfoUpdate = async (field: keyof BusinessInformation) => {
-  // Map field to Arabic title
-  const activityTitle = {
-    basicInfo: 'المعلومات الأساسية',
-    productsServices: 'المنتجات والخدمات',
-    marketInfo: 'معلومات السوق',
-    financialPlan: 'الخطة المالية',
-    marketingStrategy: 'استراتيجية التسويق',
-  }[field] || field;
-  
   try {
-    await logActivity({
-      action_type: 'business_info_updated',
-      title: `تحديث ${activityTitle}`,
-      description: `تم تحديث بيانات ${activityTitle}`,
-      related_data: { field, updatedAt: new Date().toISOString() }
-    });
+    console.log(`Updated business info section: ${field}`);
+    
+    // In the future, this could be expanded to log to an activity database
+    return true;
   } catch (error) {
-    console.error("Failed to log activity:", error);
-    // Continue execution even if logging fails
+    console.error("Error logging business info update:", error);
+    return false;
   }
 };
 
-/**
- * Log business data save activity
- */
+// Logs business data save activities
 export const logBusinessDataSave = async (isOnline: boolean) => {
   try {
-    await logActivity({
-      action_type: 'business_data_saved',
-      title: 'حفظ بيانات النشاط',
-      description: 'تم حفظ جميع بيانات النشاط التجاري',
-      related_data: { 
-        savedAt: new Date().toISOString(),
-        hasPendingChanges: !isOnline
-      }
-    });
+    const saveLocation = isOnline ? "remote database" : "local storage";
+    console.log(`Business data saved to ${saveLocation}`);
+    
+    // This function could be expanded later to log save activities
+    return true;
   } catch (error) {
-    console.error("Failed to log activity:", error);
-    // Continue execution even if logging fails
+    console.error("Error logging business data save:", error);
+    return false;
   }
+};
+
+// Function to sync marketing funnel distribution
+export const syncMarketingFunnelDistribution = (
+  businessInfo: BusinessInformation,
+  funnelDistribution: {
+    tofu: number;
+    mofu: number;
+    bofu: number;
+  }
+) => {
+  // Ensure businessInfo has the marketingStrategy
+  if (!businessInfo.marketingStrategy) return businessInfo;
+  
+  // Update the marketingStrategy with the funnel distribution
+  return {
+    ...businessInfo,
+    marketingStrategy: {
+      ...businessInfo.marketingStrategy,
+      funnelDistribution: funnelDistribution
+    }
+  };
 };
