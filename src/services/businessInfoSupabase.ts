@@ -1,3 +1,4 @@
+
 import { BusinessInformation } from "@/types/business-info";
 import { toast } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -14,10 +15,10 @@ export const saveBusinessInfoToSupabase = async (info: BusinessInformation) => {
       throw new Error("يجب تسجيل الدخول لحفظ البيانات");
     }
     
-    // Use type assertions to properly handle the RPC parameter types
+    // Fix: Use proper type assertions for RPC parameters
     const { error } = await supabase.rpc('upsert_business_info', {
-      p_user_id: userId as unknown as string,
-      p_data: info as unknown as object
+      p_user_id: userId,
+      p_data: info as any
     });
 
     if (error) throw error;
@@ -47,9 +48,9 @@ export const getBusinessInfoFromSupabase = async () => {
       throw new Error("يجب تسجيل الدخول لاسترجاع البيانات");
     }
     
-    // Use type assertion to properly handle the RPC parameter types
+    // Fix: Use proper type assertion for RPC parameter
     const { data, error } = await supabase.rpc('get_business_info', {
-      p_user_id: userId as unknown as string
+      p_user_id: userId
     });
 
     if (error) throw error;
