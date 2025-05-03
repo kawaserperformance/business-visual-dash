@@ -4,11 +4,26 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useBusinessContext } from "@/contexts/BusinessContext";
 import { Badge } from "@/components/ui/badge";
 import { ArrowRight } from "lucide-react";
+import { BusinessInformation } from "@/types/business-info";
 
-export function DataRelationshipView() {
-  const { businessInfo, getDataRelationships } = useBusinessContext();
-  const relationships = getDataRelationships();
-  
+// Map Arabic names for the sections
+const sectionNames: Record<string, string> = {
+  'basicInfo': 'المعلومات الأساسية',
+  'productsServices': 'المنتجات والخدمات',
+  'marketInfo': 'معلومات السوق',
+  'financialPlan': 'الخطة المالية',
+  'marketingStrategy': 'استراتيجية التسويق'
+};
+
+interface DataRelationshipViewProps {
+  businessInfo: BusinessInformation | null;
+  relationships: Record<string, string[]>;
+}
+
+export function DataRelationshipView({ 
+  businessInfo, 
+  relationships 
+}: DataRelationshipViewProps) {
   if (!businessInfo) {
     return (
       <Card>
@@ -23,15 +38,6 @@ export function DataRelationshipView() {
       </Card>
     );
   }
-  
-  // Mapping Arabic names for the sections
-  const sectionNames: Record<string, string> = {
-    'basicInfo': 'المعلومات الأساسية',
-    'productsServices': 'المنتجات والخدمات',
-    'marketInfo': 'معلومات السوق',
-    'financialPlan': 'الخطة المالية',
-    'marketingStrategy': 'استراتيجية التسويق'
-  };
   
   // Count how many fields are filled in each section
   const getCompletionRate = (section: keyof typeof businessInfo): number => {
@@ -91,4 +97,12 @@ export function DataRelationshipView() {
       </CardContent>
     </Card>
   );
+}
+
+// Enhanced DataRelationshipView with context integration
+export function DataRelationshipViewWithContext() {
+  const { businessInfo, getDataRelationships } = useBusinessContext();
+  const relationships = getDataRelationships();
+  
+  return <DataRelationshipView businessInfo={businessInfo} relationships={relationships} />;
 }

@@ -1,10 +1,10 @@
 
 import React from "react";
-import { DataRelationshipView } from "@/components/dashboard/DataRelationshipView";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Database, GitMerge, Link } from "lucide-react";
 import { DataConnectionStatus } from "@/components/dashboard/DataConnectionStatus";
+import { DataRelationshipViewWithContext } from "@/components/dashboard/DataRelationshipView";
 
 const DataRelationships = () => {
   return (
@@ -83,7 +83,7 @@ const DataRelationships = () => {
                 </Card>
                 
                 <div className="mt-6">
-                  <DataRelationshipView />
+                  <DataRelationshipViewWithContext />
                 </div>
               </div>
               
@@ -99,4 +99,3 @@ const DataRelationships = () => {
 };
 
 export default DataRelationships;
-
