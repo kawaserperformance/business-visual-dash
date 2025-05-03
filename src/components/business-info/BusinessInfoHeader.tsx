@@ -8,11 +8,19 @@ import {
   Save, 
   AlertCircle,
   WifiOff,
-  CheckCircle2
+  CheckCircle2,
+  Database
 } from "lucide-react";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { ModernProgress } from "@/components/ui/modern-progress";
 import { InfoTooltipEnhanced } from "@/components/ui/info-tooltip-enhanced";
+import { Badge } from "@/components/ui/badge";
+import { 
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger
+} from "@/components/ui/tooltip";
 
 interface BusinessInfoHeaderProps {
   onSave: () => void;
@@ -34,6 +42,7 @@ export function BusinessInfoHeader({
   hasPendingChanges = false
 }: BusinessInfoHeaderProps) {
   const isMobile = useMediaQuery("(max-width: 640px)");
+  const isSmallMobile = useMediaQuery("(max-width: 480px)");
 
   // تنسيق وقت آخر حفظ
   const formatLastSaveTime = () => {
@@ -59,38 +68,92 @@ export function BusinessInfoHeader({
     return "default";
   };
 
+  // وصف حالة الاتصال
+  const getConnectionDescription = () => {
+    if (!isOnline) {
+      return "أنت غير متصل بالإنترنت. سيتم حفظ التغييرات محلياً ومزامنتها عند استعادة الاتصال.";
+    }
+    
+    if (hasPendingChanges) {
+      return "هناك تغييرات لم تتم مزامنتها مع السيرفر بعد. انقر على 'حفظ' لمزامنتها.";
+    }
+    
+    return "البيانات متزامنة تماماً مع السيرفر.";
+  };
+
   // مؤشر حالة الاتصال
   const getConnectionStatus = () => {
     if (!isOnline) {
       return (
-        <div className="flex items-center gap-1 text-amber-500 dark:text-amber-400">
-          <WifiOff className="h-3 w-3" />
-          <span className="text-xs">غير متصل</span>
-        </div>
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <div className="flex items-center gap-1 text-amber-500 dark:text-amber-400 cursor-help">
+                <WifiOff className="h-3 w-3" />
+                <span className="text-xs">غير متصل</span>
+              </div>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" align="start" className="max-w-xs bg-amber-50 text-amber-900 border-amber-200">
+              {getConnectionDescription()}
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
       );
     }
     
     if (hasPendingChanges) {
       return (
-        <div className="flex items-center gap-1 text-blue-500 dark:text-blue-400">
-          <AlertCircle className="h-3 w-3" />
-          <span className="text-xs">بانتظار المزامنة</span>
-        </div>
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <div className="flex items-center gap-1 text-blue-500 dark:text-blue-400 cursor-help">
+                <AlertCircle className="h-3 w-3" />
+                <span className="text-xs">بانتظار المزامنة</span>
+              </div>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" align="start" className="max-w-xs bg-blue-50 text-blue-900 border-blue-200">
+              {getConnectionDescription()}
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
       );
     }
     
     return (
-      <div className="flex items-center gap-1 text-green-500 dark:text-green-400">
-        <CheckCircle2 className="h-3 w-3" />
-        <span className="text-xs">متزامن</span>
-      </div>
+      <TooltipProvider>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <div className="flex items-center gap-1 text-green-500 dark:text-green-400 cursor-help">
+              <CheckCircle2 className="h-3 w-3" />
+              <span className="text-xs">متزامن</span>
+            </div>
+          </TooltipTrigger>
+          <TooltipContent side="bottom" align="start" className="max-w-xs bg-green-50 text-green-900 border-green-200">
+            {getConnectionDescription()}
+          </TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
     );
+  };
+
+  // تصميم زر الحفظ حسب حالة الاتصال والتغييرات المعلقة
+  const getSaveButtonVariant = () => {
+    if (!isOnline) return "outline";
+    if (hasPendingChanges) return "default";
+    return "outline";
+  };
+
+  const getSaveButtonLabel = () => {
+    if (!isOnline) return "حفظ محلي";
+    if (hasPendingChanges) return "حفظ ومزامنة";
+    return "حفظ";
   };
 
   return (
     <DashboardHeader
       heading="بيانات النشاط التجاري"
       subheading="أدخل معلومات النشاط التجاري الخاص بك بدقة للحصول على تحليلات أفضل"
+      icon={<Database className="ml-2 h-5 w-5" />}
     >
       {/* نظام تحميل الملفات المخفي */}
       <input
@@ -119,12 +182,19 @@ export function BusinessInfoHeader({
                   {completionPercentage}%
                 </span>
               </div>
-              <ModernProgress 
-                value={completionPercentage} 
-                size="sm" 
-                variant={getCompletionVariant()} 
-                animated={completionPercentage < 100}
-              />
+              <div className="flex items-center gap-2">
+                <ModernProgress 
+                  value={completionPercentage} 
+                  size="sm" 
+                  variant={getCompletionVariant()} 
+                  animated={completionPercentage < 100}
+                />
+                {!isMobile && completionPercentage === 100 && (
+                  <Badge variant="success" className="h-5 text-[10px]">
+                    مكتمل
+                  </Badge>
+                )}
+              </div>
             </div>
           </div>
         )}
@@ -146,7 +216,7 @@ export function BusinessInfoHeader({
         </div>
       </div>
       
-      <div className={`flex ${isMobile ? 'flex-col w-full space-y-2' : 'flex-row'} gap-2`}>
+      <div className={`flex ${isSmallMobile ? 'flex-col w-full space-y-2' : isMobile ? 'grid grid-cols-3 gap-2 w-full' : 'flex-row gap-2'}`}>
         <Button
           variant="outline"
           size="sm"
@@ -154,7 +224,7 @@ export function BusinessInfoHeader({
           className="flex items-center gap-1"
         >
           <Upload className="h-4 w-4 ml-1" />
-          استيراد
+          {!isSmallMobile && "استيراد"}
         </Button>
         <Button
           variant="outline"
@@ -163,16 +233,16 @@ export function BusinessInfoHeader({
           className="flex items-center gap-1"
         >
           <Download className="h-4 w-4 ml-1" />
-          تصدير
+          {!isSmallMobile && "تصدير"}
         </Button>
         <Button
-          variant={hasPendingChanges ? "default" : "outline"}
+          variant={getSaveButtonVariant()}
           size="sm"
           onClick={onSave}
           className="flex items-center gap-1"
         >
           <Save className="h-4 w-4 ml-1" />
-          حفظ
+          {!isSmallMobile && getSaveButtonLabel()}
         </Button>
       </div>
     </DashboardHeader>
