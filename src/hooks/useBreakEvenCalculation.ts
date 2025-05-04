@@ -9,10 +9,13 @@ export const useBreakEvenCalculation = () => {
     businessInfo, 
     businessParams, 
     calculationResults: results,
-    syncBusinessInfoWithParams
+    syncBusinessInfoWithParams,
+    updateBusinessParams,
+    saveAllData
   } = useBusinessContext();
   
   const [isLoading, setIsLoading] = useState(true);
+  const [isEditMode, setIsEditMode] = useState(false);
   
   // استخدام معلومات النشاط التجاري المحفوظة لتحديد استخدام البيانات
   const isUsingStoredData = businessInfo !== null && 
@@ -24,6 +27,11 @@ export const useBreakEvenCalculation = () => {
     isUsingStoredData ? syncBusinessInfoWithParams(businessInfo) : businessParams, 
     results
   );
+  
+  // تبديل وضع التعديل
+  const toggleEditMode = useCallback(() => {
+    setIsEditMode(prev => !prev);
+  }, []);
   
   // تحديث البيانات عند تغيير معلومات النشاط التجاري
   const refreshCalculations = useCallback(() => {
@@ -48,6 +56,26 @@ export const useBreakEvenCalculation = () => {
     }, 600); // تأخير قصير لإظهار حالة التحميل
   }, [businessInfo, syncBusinessInfoWithParams]);
   
+  // حفظ التغييرات وتحديث البيانات
+  const saveChanges = useCallback(async (params) => {
+    setIsLoading(true);
+    try {
+      updateBusinessParams(params);
+      await saveAllData();
+      toast.success("تم حفظ التغييرات", {
+        description: "تم تحديث بيانات نقطة التعادل بنجاح"
+      });
+      setIsEditMode(false);
+    } catch (error) {
+      console.error("Error saving changes:", error);
+      toast.error("حدث خطأ أثناء حفظ التغييرات", {
+        description: "يرجى المحاولة مرة أخرى"
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  }, [updateBusinessParams, saveAllData]);
+  
   // تحميل البيانات عند بدء عرض الصفحة
   useEffect(() => {
     let timer = setTimeout(() => {
@@ -63,6 +91,9 @@ export const useBreakEvenCalculation = () => {
     breakEvenChartData,
     isUsingStoredData,
     refreshCalculations,
-    isLoading
+    isLoading,
+    isEditMode,
+    toggleEditMode,
+    saveChanges
   };
 };

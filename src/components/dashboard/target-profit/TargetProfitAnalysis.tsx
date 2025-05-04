@@ -80,7 +80,7 @@ function TargetProfitAnalysisComponent({
         >
           <div className={`${readOnly ? "md:col-span-5" : "md:col-span-2"}`}>
             <div className="flex flex-col space-y-4">
-              {!readOnly && (
+              {!readOnly && updateBusinessParams && (
                 <motion.div
                   initial={{ opacity: 0, x: -20 }}
                   animate={{ opacity: 1, x: 0 }}

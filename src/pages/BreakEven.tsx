@@ -5,11 +5,13 @@ import { Link } from "react-router-dom";
 import { useBusinessContext } from "@/contexts/BusinessContext";
 import { useBreakEvenCalculation } from "@/hooks/useBreakEvenCalculation";
 import { ErrorBoundary } from "@/components/error/ErrorBoundary";
-import { InfoIcon, Loader } from "lucide-react";
+import { InfoIcon, Loader, Edit, Save, X } from "lucide-react";
 import { toast } from "sonner";
 import { LazyChart } from "@/components/charts/LazyChart";
 import { BusinessLoadingSkeleton } from "@/components/business-info/layout/BusinessLoadingSkeleton";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
+import { Button } from "@/components/ui/button";
+import { CostsInputView } from "@/components/dashboard/CostsInputView";
 
 // مكون مُحسّن لعرض حالة التحميل للمخططات
 const ChartSkeleton = ({ height = "300px", title = "" }: { height?: string; title?: string }) => (
@@ -53,7 +55,10 @@ export default function BreakEven() {
     breakEvenChartData, 
     isUsingStoredData,
     refreshCalculations,
-    isLoading 
+    isLoading,
+    isEditMode,
+    toggleEditMode,
+    saveChanges
   } = useBreakEvenCalculation();
   
   // وظيفة مُحسَّنة لتصدير البيانات
@@ -67,6 +72,19 @@ export default function BreakEven() {
   const handleRefresh = () => {
     toast.info("جاري تحديث البيانات", { id: "refresh-data" });
     refreshCalculations();
+  };
+  
+  // معالج حفظ التغييرات
+  const handleSaveChanges = () => {
+    saveChanges(businessParams);
+  };
+  
+  // معالج إلغاء التعديل
+  const handleCancelEdit = () => {
+    toggleEditMode();
+    toast.info("تم إلغاء التعديل", { 
+      description: "تم إلغاء التغييرات ولم يتم حفظها" 
+    });
   };
   
   // إظهار حالة التحميل الكاملة للصفحة عند تحميل البيانات لأول مرة
@@ -86,132 +104,174 @@ export default function BreakEven() {
         onExportPDF={handleExportPDF} 
         isUsingStoredData={isUsingStoredData}
         businessInfo={businessInfo}
+        isEditMode={isEditMode}
+        onToggleEditMode={toggleEditMode}
+        onSaveChanges={handleSaveChanges}
+        onCancelEdit={handleCancelEdit}
       />
       
-      <div className="bg-blue-50/80 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-lg p-4 mb-4 shadow-sm hover:shadow-md transition-all duration-300">
-        <div className="flex gap-3 items-start">
-          <InfoIcon className="text-primary shrink-0 mt-1" />
-          <div>
-            <h3 className="font-bold text-custom-navy dark:text-blue-300">صفحة تقارير فقط</h3>
-            <p className="text-muted-foreground text-sm">
-              هذه الصفحة تعرض تقارير وتحليلات نقطة التعادل فقط. لتعديل البيانات، يرجى الانتقال إلى{" "}
-              <Link to="/business-info" className="font-semibold underline underline-offset-2 text-primary hover:text-primary/80 transition-colors">
-                صفحة بيانات النشاط
-              </Link>.
-            </p>
+      {!isEditMode && (
+        <div className="bg-blue-50/80 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-lg p-4 mb-4 shadow-sm hover:shadow-md transition-all duration-300">
+          <div className="flex gap-3 items-start">
+            <InfoIcon className="text-primary shrink-0 mt-1" />
+            <div>
+              <h3 className="font-bold text-custom-navy dark:text-blue-300">صفحة تقارير وتحليل</h3>
+              <p className="text-muted-foreground text-sm">
+                هذه الصفحة تعرض تقارير وتحليلات نقطة التعادل. يمكنك الضغط على زر "تعديل" لتغيير البيانات مباشرة، أو الانتقال إلى{" "}
+                <Link to="/business-info" className="font-semibold underline underline-offset-2 text-primary hover:text-primary/80 transition-colors">
+                  صفحة بيانات النشاط
+                </Link> لتعديل تفاصيل أكثر.
+              </p>
+            </div>
           </div>
         </div>
-      </div>
+      )}
       
-      <ErrorBoundary onReset={handleRefresh}>
-        <motion.div 
-          className="grid grid-cols-1 gap-4 sm:gap-6"
-          variants={container}
-          initial="hidden"
-          animate="show"
-        >
-          {/* مخطط نقطة التعادل الرئيسي - يحتل عرض الشاشة كاملاً */}
-          <motion.div variants={item}>
-            <LazyChart
-              componentPath="BreakEvenChart"
-              props={{
-                data: breakEvenChartData,
-                breakEvenPoint: results.breakEvenUnits,
-                results: results,
-                isUsingStoredData: isUsingStoredData
-              }}
-              height="400px"
-              fallback={<ChartSkeleton height="400px" title="تحليل نقطة التعادل" />}
-              className="glass-card hover:shadow-brand transition-all duration-300"
+      <AnimatePresence mode="wait">
+        {isEditMode ? (
+          <motion.div
+            key="edit-mode"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.3 }}
+            className="glass-card p-5 rounded-lg border border-primary/20 shadow-sm"
+          >
+            <h2 className="text-xl font-semibold text-custom-navy dark:text-white mb-4">تعديل بيانات نقطة التعادل</h2>
+            <CostsInputView 
+              businessParams={businessParams} 
+              onUpdateParams={saveChanges} 
             />
-          </motion.div>
-          
-          {/* تحليل الربح المستهدف - يحتل عرض الشاشة كاملاً */}
-          <motion.div variants={item}>
-            <LazyChart
-              componentPath="target-profit/TargetProfitAnalysis"
-              props={{
-                businessParams: businessParams,
-                results: results,
-                updateBusinessParams: null,
-                readOnly: true,
-                isUsingStoredData: isUsingStoredData
-              }}
-              height="auto"
-              fallback={<ChartSkeleton height="300px" title="تحليل الربح المستهدف" />}
-              className="glass-card hover:shadow-brand transition-all duration-300"
-            />
-          </motion.div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
-            {/* التوصيات - يأخذ 2/3 من العرض في الشاشات المتوسطة والكبيرة */}
-            <motion.div variants={item} className="md:col-span-2">
-              <LazyChart
-                componentPath="RecommendationsCard"
-                props={{
-                  businessParams: businessParams,
-                  results: results,
-                  businessInfo: businessInfo,
-                  isUsingStoredData: isUsingStoredData
-                }}
-                height="250px"
-                fallback={<ChartSkeleton height="250px" title="التوصيات" />}
-                className="glass-card hover:shadow-brand transition-all duration-300"
-              />
-            </motion.div>
             
-            {/* مخطط الربحية - يأخذ 1/3 من العرض في الشاشات المتوسطة والكبيرة */}
-            <motion.div variants={item}>
-              <LazyChart
-                componentPath="ProfitabilityChart"
-                props={{
-                  revenue: results.totalMonthlySales,
-                  costs: results.totalMonthlyCost,
-                  profit: results.monthlyProfit,
-                  isUsingStoredData: isUsingStoredData
-                }}
-                height="250px"
-                fallback={<ChartSkeleton height="250px" title="الربحية" />}
-                className="glass-card hover:shadow-brand transition-all duration-300"
-              />
+            <div className="flex justify-end gap-2 mt-6">
+              <Button 
+                variant="outline" 
+                onClick={handleCancelEdit} 
+                className="gap-1"
+              >
+                <X size={18} /> إلغاء
+              </Button>
+              <Button 
+                onClick={handleSaveChanges} 
+                className="gap-1 bg-primary hover:bg-primary/90"
+              >
+                <Save size={18} /> حفظ التغييرات
+              </Button>
+            </div>
+          </motion.div>
+        ) : (
+          <ErrorBoundary onReset={handleRefresh}>
+            <motion.div 
+              key="view-mode"
+              className="grid grid-cols-1 gap-4 sm:gap-6"
+              variants={container}
+              initial="hidden"
+              animate="show"
+            >
+              {/* مخطط نقطة التعادل الرئيسي - يحتل عرض الشاشة كاملاً */}
+              <motion.div variants={item}>
+                <LazyChart
+                  componentPath="BreakEvenChart"
+                  props={{
+                    data: breakEvenChartData,
+                    breakEvenPoint: results.breakEvenUnits,
+                    results: results,
+                    isUsingStoredData: isUsingStoredData
+                  }}
+                  height="400px"
+                  fallback={<ChartSkeleton height="400px" title="تحليل نقطة التعادل" />}
+                  className="glass-card hover:shadow-brand transition-all duration-300"
+                />
+              </motion.div>
+              
+              {/* تحليل الربح المستهدف - يحتل عرض الشاشة كاملاً */}
+              <motion.div variants={item}>
+                <LazyChart
+                  componentPath="target-profit/TargetProfitAnalysis"
+                  props={{
+                    businessParams: businessParams,
+                    results: results,
+                    updateBusinessParams: isEditMode ? saveChanges : null,
+                    readOnly: !isEditMode,
+                    isUsingStoredData: isUsingStoredData
+                  }}
+                  height="auto"
+                  fallback={<ChartSkeleton height="300px" title="تحليل الربح المستهدف" />}
+                  className="glass-card hover:shadow-brand transition-all duration-300"
+                />
+              </motion.div>
+              
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+                {/* التوصيات - يأخذ 2/3 من العرض في الشاشات المتوسطة والكبيرة */}
+                <motion.div variants={item} className="md:col-span-2">
+                  <LazyChart
+                    componentPath="RecommendationsCard"
+                    props={{
+                      businessParams: businessParams,
+                      results: results,
+                      businessInfo: businessInfo,
+                      isUsingStoredData: isUsingStoredData
+                    }}
+                    height="250px"
+                    fallback={<ChartSkeleton height="250px" title="التوصيات" />}
+                    className="glass-card hover:shadow-brand transition-all duration-300"
+                  />
+                </motion.div>
+                
+                {/* مخطط الربحية - يأخذ 1/3 من العرض في الشاشات المتوسطة والكبيرة */}
+                <motion.div variants={item}>
+                  <LazyChart
+                    componentPath="ProfitabilityChart"
+                    props={{
+                      revenue: results.totalMonthlySales,
+                      costs: results.totalMonthlyCost,
+                      profit: results.monthlyProfit,
+                      isUsingStoredData: isUsingStoredData
+                    }}
+                    height="250px"
+                    fallback={<ChartSkeleton height="250px" title="الربحية" />}
+                    className="glass-card hover:shadow-brand transition-all duration-300"
+                  />
+                </motion.div>
+              </div>
+              
+              {/* مخطط توزيع التكاليف - يحتل عرض الشاشة كاملاً */}
+              <motion.div variants={item}>
+                <LazyChart
+                  componentPath="CostBreakdownChart"
+                  props={{
+                    data: [
+                      { name: "تكاليف ثابتة", value: businessParams.monthlyFixedCost, color: "#3b82f6" },
+                      { name: "تكاليف متغيرة", value: results.monthlyVariableCost, color: "#10b981" },
+                      { name: "تكاليف التسويق", value: results.totalMarketingCost, color: "#8b5cf6" }
+                    ],
+                    isUsingStoredData: isUsingStoredData
+                  }}
+                  height="300px"
+                  fallback={<ChartSkeleton height="300px" title="تحليل التكاليف" />}
+                  className="glass-card hover:shadow-brand transition-all duration-300"
+                />
+              </motion.div>
+              
+              {/* مخططات اتجاهات التكاليف - يحتل عرض الشاشة كاملاً */}
+              <motion.div variants={item}>
+                <LazyChart
+                  componentPath="CostTrendsChart"
+                  props={{
+                    businessParams: businessParams,
+                    results: results,
+                    businessInfo: businessInfo,
+                    isUsingStoredData: isUsingStoredData
+                  }}
+                  height="300px"
+                  fallback={<ChartSkeleton height="300px" title="اتجاهات التكاليف" />}
+                  className="glass-card hover:shadow-brand transition-all duration-300"
+                />
+              </motion.div>
             </motion.div>
-          </div>
-          
-          {/* مخطط توزيع التكاليف - يحتل عرض الشاشة كاملاً */}
-          <motion.div variants={item}>
-            <LazyChart
-              componentPath="CostBreakdownChart"
-              props={{
-                data: [
-                  { name: "تكاليف ثابتة", value: businessParams.monthlyFixedCost, color: "#3b82f6" },
-                  { name: "تكاليف متغيرة", value: results.monthlyVariableCost, color: "#10b981" },
-                  { name: "تكاليف التسويق", value: results.totalMarketingCost, color: "#8b5cf6" }
-                ],
-                isUsingStoredData: isUsingStoredData
-              }}
-              height="300px"
-              fallback={<ChartSkeleton height="300px" title="تحليل التكاليف" />}
-              className="glass-card hover:shadow-brand transition-all duration-300"
-            />
-          </motion.div>
-          
-          {/* مخططات اتجاهات التكاليف - يحتل عرض الشاشة كاملاً */}
-          <motion.div variants={item}>
-            <LazyChart
-              componentPath="CostTrendsChart"
-              props={{
-                businessParams: businessParams,
-                results: results,
-                businessInfo: businessInfo,
-                isUsingStoredData: isUsingStoredData
-              }}
-              height="300px"
-              fallback={<ChartSkeleton height="300px" title="اتجاهات التكاليف" />}
-              className="glass-card hover:shadow-brand transition-all duration-300"
-            />
-          </motion.div>
-        </motion.div>
-      </ErrorBoundary>
+          </ErrorBoundary>
+        )}
+      </AnimatePresence>
     </motion.div>
   );
 }
