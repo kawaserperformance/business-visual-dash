@@ -1,43 +1,81 @@
 
 import { FinancialPlan } from "@/types/business-info";
 
-export const calculateFinancialPlanCompletion = (data: FinancialPlan): number => {
-  let completedFields = 0;
+/**
+ * Calculate the completion percentage of financial plan data
+ * @param financialPlan The financial plan data
+ * @returns Completion percentage from 0 to 100
+ */
+export const calculateFinancialPlanCompletion = (
+  financialPlan: FinancialPlan | null
+): number => {
+  if (!financialPlan) return 0;
+
   let totalFields = 0;
-  
-  // Required fields with higher weight
-  const requiredFields = [
-    'monthlyFixedCost', 
-    'monthlyVariableCostMargin', 
-    'expectedMonthlyUnits', 
-    'initialInvestment'
-  ];
-  
-  // Optional fields with lower weight
-  const optionalFields = [
-    'expectedRevenueGrowth',
-    'breakEvenTimeframe'
-  ];
-  
-  // Check required fields (2 points each)
-  for (const field of requiredFields) {
-    totalFields += 2;
-    if (data[field as keyof FinancialPlan] !== undefined && 
-        data[field as keyof FinancialPlan] !== null && 
-        data[field as keyof FinancialPlan] > 0) {
-      completedFields += 2;
+  let completedFields = 0;
+
+  // Check initial investment
+  if (financialPlan.initialInvestment !== undefined && financialPlan.initialInvestment !== null) {
+    totalFields++;
+    if (typeof financialPlan.initialInvestment === 'number' && financialPlan.initialInvestment > 0) {
+      completedFields++;
     }
   }
-  
-  // Check optional fields (1 point each)
-  for (const field of optionalFields) {
-    totalFields += 1;
-    if (data[field as keyof FinancialPlan] !== undefined && 
-        data[field as keyof FinancialPlan] !== null && 
-        data[field as keyof FinancialPlan] > 0) {
-      completedFields += 1;
+
+  // Check monthly fixed cost
+  if (financialPlan.monthlyFixedCost !== undefined) {
+    totalFields++;
+    if (typeof financialPlan.monthlyFixedCost === 'number' && financialPlan.monthlyFixedCost > 0) {
+      completedFields++;
     }
   }
-  
+
+  // Check variable costs
+  if (financialPlan.variableCosts !== undefined) {
+    totalFields++;
+    if (Array.isArray(financialPlan.variableCosts) && financialPlan.variableCosts.length > 0) {
+      completedFields++;
+    }
+  }
+
+  // Check revenue streams
+  if (financialPlan.revenueStreams !== undefined) {
+    totalFields++;
+    if (Array.isArray(financialPlan.revenueStreams) && financialPlan.revenueStreams.length > 0) {
+      completedFields++;
+    }
+  }
+
+  // Check startup costs
+  if (financialPlan.startupCosts !== undefined) {
+    totalFields++;
+    if (Array.isArray(financialPlan.startupCosts) && financialPlan.startupCosts.length > 0) {
+      completedFields++;
+    }
+  }
+
+  // Check financial goals
+  if (financialPlan.financialGoals && financialPlan.financialGoals.length > 0) {
+    totalFields++;
+    completedFields++;
+  }
+
+  // Check ROI calculation
+  if (financialPlan.estimatedROI !== undefined) {
+    totalFields++;
+    if (financialPlan.estimatedROI > 0) {
+      completedFields++;
+    }
+  }
+
+  // Check break-even point
+  if (financialPlan.breakEvenPoint !== undefined) {
+    totalFields++;
+    if (financialPlan.breakEvenPoint > 0) {
+      completedFields++;
+    }
+  }
+
+  if (totalFields === 0) return 0;
   return Math.round((completedFields / totalFields) * 100);
 };

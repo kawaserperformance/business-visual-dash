@@ -1,42 +1,74 @@
 
-// Define all the core types used throughout the application
-
-// Business Base Types
-export interface ContactInfo {
-  email: string;
-  phone: string;
-  website: string;
-  address: string;
+// Business Information Types
+export interface BusinessInformation {
+  id: string;
+  basicInfo: BasicInfo;
+  productsServices: ProductsServices;
+  marketInfo: MarketInfo;
+  financialPlan: FinancialPlan;
+  marketingStrategy: MarketingStrategy;
+  businessRules: BusinessRule[];
+  inventory: {
+    items: InventoryItem[];
+  };
+  lastUpdated?: string;
+  version?: number;
 }
 
+// Basic Info
 export interface BasicInfo {
   businessName: string;
   industry: string;
-  description: string;
-  foundedDate: string;
-  employeesCount: number;
-  location: string;
-  contactInfo: ContactInfo;
   businessType: string;
-  foundedYear: string;
+  location: string;
+  description: string;
+  foundedYear: string | number;
+  contactInfo?: {
+    email: string;
+    phone: string;
+    website: string;
+  };
+  legalInfo?: {
+    legalStructure: string;
+    registrationNumber: string;
+    taxId: string;
+  };
+}
+
+// Products & Services
+export interface ProductsServices {
+  products: ProductService[];
+  services: ProductService[];
+  summary?: string;
 }
 
 export interface ProductService {
   id: string;
   name: string;
   description: string;
-  unitCost: number;
-  sellingPrice: number;
-  profitMargin: number;
-  category?: string;
-  price?: number; // Alias for sellingPrice for backward compatibility
+  type: "product" | "service";
+  price: number;
+  cost: number;
+  category: string;
+  imageUrl?: string;
+  features?: string[];
+  status?: "active" | "draft" | "archived";
 }
 
-export interface ProductsServices {
-  items: ProductService[];
-  averageUnitCost: number;
-  averageSellingPrice: number;
-  averageProfitMargin: number;
+// Market Info
+export interface MarketInfo {
+  targetMarket: string;
+  marketSize: string;
+  competitors: Competitor[];
+  marketTrend: string;
+  customerProfile?: string;
+  researchFindings?: string;
+  swotAnalysis?: {
+    strengths: string;
+    weaknesses: string;
+    opportunities: string;
+    threats: string;
+  };
 }
 
 export interface Competitor {
@@ -44,27 +76,42 @@ export interface Competitor {
   name: string;
   strengths: string;
   weaknesses: string;
-  marketShare: number;
+  marketShare?: string;
 }
 
-export interface MarketInfo {
-  targetMarket: string;
-  marketSize: number;
-  competitors: Competitor[];
-  marketShare: number;
-  marketGrowthRate: number;
-  targetAudience: string;
-  marketTrend: string;
-}
-
+// Financial Plan
 export interface FinancialPlan {
-  monthlyFixedCost: number;
-  monthlyVariableCostMargin: number;
-  expectedMonthlyUnits: number;
-  expectedRevenueGrowth: number;
   initialInvestment: number;
-  breakEvenTimeframe: number;
+  monthlyFixedCost: number;
+  variableCosts: { id: string; name: string; amount: number }[];
   revenueStreams: { id: string; name: string; amount: number }[];
+  startupCosts: { id: string; name: string; amount: number }[];
+  financialGoals: string[];
+  estimatedROI: number;
+  breakEvenPoint: number;
+  fundingSources?: { source: string; amount: number }[];
+  projections?: {
+    months: number[];
+    revenue: number[];
+    expenses: number[];
+    profit: number[];
+  };
+}
+
+// Marketing Strategy
+export interface MarketingStrategy {
+  budget: number;
+  primaryChannels: string[];
+  channels: MarketingChannel[];
+  targetAudience?: string;
+  valueProposition?: string;
+  messagingStrategy?: string;
+  funnelDistribution?: {
+    awareness: number;
+    consideration: number;
+    conversion: number;
+    retention: number;
+  };
 }
 
 export interface MarketingChannel {
@@ -72,106 +119,37 @@ export interface MarketingChannel {
   name: string;
   budget: number;
   description: string;
+  expectedROI: number;
+  priority: "high" | "medium" | "low";
+  status: "active" | "planned" | "paused";
+  kpis?: string[];
 }
 
-export interface MarketingStrategy {
-  channels: MarketingChannel[];
-  marketingBudget: number;
-  advertisingCostPercentage: number;
-  contentProductionCost: number;
-  influencerMarketingCost: number;
-  marketingTeamCost: number;
-  advertisingTaxRate: number;
-}
-
+// Business Rules
 export interface BusinessRule {
   id: string;
-  name: string;
+  title: string;
   description: string;
-  condition: string;
-  action: string;
-  isActive: boolean;
+  category: string;
   priority: number;
+  status: string;
+  affects: string[];
+  dateCreated: string;
+  dateUpdated?: string;
 }
 
+// Inventory
 export interface InventoryItem {
   id: string;
   name: string;
-  quantity: number;
-  unitCost: number;
-  reorderPoint: number;
+  description: string;
   category: string;
+  sku: string;
+  currentQuantity: number;
+  minQuantity: number;
+  optimalQuantity: number;
+  unitCost: number;
+  supplier: string;
+  lastRestockDate: string;
+  notes?: string;
 }
-
-export interface BusinessInformation {
-  basicInfo: BasicInfo;
-  productsServices: ProductsServices;
-  marketInfo: MarketInfo;
-  financialPlan: FinancialPlan;
-  marketingStrategy: MarketingStrategy;
-  businessRules: {
-    rules: BusinessRule[];
-  };
-  inventory: {
-    items: InventoryItem[];
-  };
-}
-
-// Type for default business information
-export const DEFAULT_BUSINESS_INFO: BusinessInformation = {
-  basicInfo: {
-    businessName: "",
-    industry: "",
-    description: "",
-    foundedDate: "",
-    employeesCount: 0,
-    location: "",
-    contactInfo: {
-      email: "",
-      phone: "",
-      website: "",
-      address: ""
-    },
-    businessType: "",
-    foundedYear: ""
-  },
-  productsServices: {
-    items: [],
-    averageUnitCost: 0,
-    averageSellingPrice: 0,
-    averageProfitMargin: 0
-  },
-  marketInfo: {
-    targetMarket: "",
-    marketSize: 0,
-    competitors: [],
-    marketShare: 0,
-    marketGrowthRate: 0,
-    targetAudience: "",
-    marketTrend: ""
-  },
-  financialPlan: {
-    monthlyFixedCost: 0,
-    monthlyVariableCostMargin: 0,
-    expectedMonthlyUnits: 0,
-    expectedRevenueGrowth: 0,
-    initialInvestment: 0,
-    breakEvenTimeframe: 0,
-    revenueStreams: []
-  },
-  marketingStrategy: {
-    channels: [],
-    marketingBudget: 0,
-    advertisingCostPercentage: 0,
-    contentProductionCost: 0,
-    influencerMarketingCost: 0,
-    marketingTeamCost: 0,
-    advertisingTaxRate: 0.14
-  },
-  businessRules: {
-    rules: []
-  },
-  inventory: {
-    items: []
-  }
-};
