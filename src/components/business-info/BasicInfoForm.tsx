@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Separator } from "@/components/ui/separator";
-import { InfoCircle } from "lucide-react";
+import { Info } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 interface BasicInfoFormProps {
@@ -76,7 +76,7 @@ export const BasicInfoForm: React.FC<BasicInfoFormProps> = ({ data, onUpdate, on
             <Tooltip>
               <TooltipTrigger asChild>
                 <div className="flex items-center gap-1 text-sm text-muted-foreground cursor-help">
-                  <InfoCircle className="h-4 w-4" />
+                  <Info className="h-4 w-4" />
                   <span>اكتمال البيانات: {completionPercentage}%</span>
                 </div>
               </TooltipTrigger>
