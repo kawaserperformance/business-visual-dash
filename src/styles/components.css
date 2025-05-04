@@ -4,13 +4,17 @@
 @layer components {
   /* تحسين أنماط البطاقات الزجاجية */
   .glass-card {
-    @apply bg-white/80 dark:bg-gray-800/80 backdrop-blur-md border border-white/20 dark:border-gray-700/30 shadow-lg;
+    @apply bg-white/80 dark:bg-gray-800/80 backdrop-blur-md 
+           border border-white/20 dark:border-gray-700/30 
+           rounded-xl shadow-lg transition-all;
     box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
   }
 
   /* تأثيرات تمرير المؤشر للبطاقات */
   .card-hover {
-    @apply transition-all duration-300 hover:shadow-xl hover:bg-white/90 dark:hover:bg-gray-800/90;
+    @apply transition-all duration-300 hover:shadow-xl 
+           hover:bg-white/90 dark:hover:bg-gray-800/90 
+           hover:border-primary/30;
   }
 
   /* أنماط بطاقات لوحة المعلومات */
@@ -28,7 +32,8 @@
 
   /* أنماط النموذج المتجاوبة */
   .form-input {
-    @apply bg-white/90 dark:bg-gray-800/60 border border-border/50 focus:border-primary focus:ring-primary;
+    @apply bg-white/90 dark:bg-gray-800/60 border border-border/50 
+           focus:border-primary focus:ring-primary rounded-md;
   }
 
   /* تحسينات الحركة والتحولات */
@@ -56,5 +61,32 @@
   
   .responsive-px {
     @apply px-2 sm:px-4 md:px-6;
+  }
+
+  /* أنماط العناوين المتسقة */
+  .heading-primary {
+    @apply text-xl md:text-2xl lg:text-3xl font-bold text-foreground;
+  }
+  
+  .heading-secondary {
+    @apply text-lg md:text-xl lg:text-2xl font-semibold text-foreground;
+  }
+  
+  .heading-tertiary {
+    @apply text-base md:text-lg font-medium text-foreground;
+  }
+
+  /* أنماط النصوص الوصفية */
+  .text-description {
+    @apply text-sm text-muted-foreground leading-relaxed;
+  }
+  
+  /* شريط التقدم المحسن */
+  .progress-enhanced {
+    @apply h-2 rounded-full overflow-hidden bg-muted/30;
+  }
+  
+  .progress-enhanced-bar {
+    @apply h-full bg-gradient-to-r from-primary to-primary/70 rounded-full;
   }
 }

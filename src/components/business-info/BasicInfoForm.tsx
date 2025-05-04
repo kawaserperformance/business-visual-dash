@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Separator } from "@/components/ui/separator";
 import { Info } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Progress } from "@/components/ui/progress";
 
 interface BasicInfoFormProps {
   data: BasicInfo;
@@ -68,14 +69,14 @@ export const BasicInfoForm: React.FC<BasicInfoFormProps> = ({ data, onUpdate, on
   const completionPercentage = calculateCompletionPercentage();
 
   return (
-    <Card>
-      <CardHeader className="pb-3">
+    <Card className="animate-fade-in">
+      <CardHeader className="pb-3 border-b">
         <div className="flex items-center justify-between">
-          <CardTitle>المعلومات الأساسية للنشاط التجاري</CardTitle>
+          <CardTitle className="text-xl font-bold">المعلومات الأساسية للنشاط التجاري</CardTitle>
           <TooltipProvider>
             <Tooltip>
               <TooltipTrigger asChild>
-                <div className="flex items-center gap-1 text-sm text-muted-foreground cursor-help">
+                <div className="flex items-center gap-1 text-sm text-muted-foreground cursor-help bg-muted/30 px-2 py-1 rounded-full">
                   <Info className="h-4 w-4" />
                   <span>اكتمال البيانات: {completionPercentage}%</span>
                 </div>
@@ -86,8 +87,9 @@ export const BasicInfoForm: React.FC<BasicInfoFormProps> = ({ data, onUpdate, on
             </Tooltip>
           </TooltipProvider>
         </div>
+        <Progress className="mt-2 progress-enhanced" value={completionPercentage} />
       </CardHeader>
-      <CardContent className="space-y-6">
+      <CardContent className="space-y-6 pt-4">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="space-y-2">
             <Label htmlFor="businessName">اسم النشاط التجاري</Label>
@@ -97,6 +99,7 @@ export const BasicInfoForm: React.FC<BasicInfoFormProps> = ({ data, onUpdate, on
               value={data.businessName}
               onChange={handleChange}
               placeholder="أدخل اسم النشاط التجاري"
+              className="focus:border-primary"
             />
           </div>
 
@@ -108,6 +111,7 @@ export const BasicInfoForm: React.FC<BasicInfoFormProps> = ({ data, onUpdate, on
               value={data.industry}
               onChange={handleChange}
               placeholder="مثال: تقنية، تجارة إلكترونية، خدمات..."
+              className="focus:border-primary"
             />
           </div>
         </div>
@@ -121,6 +125,7 @@ export const BasicInfoForm: React.FC<BasicInfoFormProps> = ({ data, onUpdate, on
             onChange={handleChange}
             placeholder="اكتب وصفاً مختصراً عن النشاط التجاري ومنتجاته/خدماته"
             rows={4}
+            className="form-input resize-none focus:border-primary"
           />
         </div>
 
@@ -133,6 +138,7 @@ export const BasicInfoForm: React.FC<BasicInfoFormProps> = ({ data, onUpdate, on
               type="date"
               value={data.foundedDate}
               onChange={handleChange}
+              className="focus:border-primary"
             />
           </div>
 
@@ -145,6 +151,7 @@ export const BasicInfoForm: React.FC<BasicInfoFormProps> = ({ data, onUpdate, on
               value={data.employeesCount}
               onChange={(e) => onUpdate({ employeesCount: Number(e.target.value) })}
               min={0}
+              className="focus:border-primary"
             />
           </div>
 
@@ -156,13 +163,14 @@ export const BasicInfoForm: React.FC<BasicInfoFormProps> = ({ data, onUpdate, on
               value={data.location}
               onChange={handleChange}
               placeholder="المدينة، البلد"
+              className="focus:border-primary"
             />
           </div>
         </div>
 
         <Separator className="my-4" />
         
-        <h3 className="text-lg font-medium">معلومات الاتصال</h3>
+        <h3 className="heading-tertiary mb-3">معلومات الاتصال</h3>
         
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="space-y-2">
@@ -174,6 +182,7 @@ export const BasicInfoForm: React.FC<BasicInfoFormProps> = ({ data, onUpdate, on
               value={data.contactInfo.email}
               onChange={handleChange}
               placeholder="example@domain.com"
+              className="focus:border-primary"
             />
           </div>
 
@@ -185,6 +194,7 @@ export const BasicInfoForm: React.FC<BasicInfoFormProps> = ({ data, onUpdate, on
               value={data.contactInfo.phone}
               onChange={handleChange}
               placeholder="+966 5xxxxxxxx"
+              className="focus:border-primary"
             />
           </div>
         </div>
@@ -198,6 +208,7 @@ export const BasicInfoForm: React.FC<BasicInfoFormProps> = ({ data, onUpdate, on
               value={data.contactInfo.website}
               onChange={handleChange}
               placeholder="https://www.example.com"
+              className="focus:border-primary"
             />
           </div>
 
@@ -209,6 +220,7 @@ export const BasicInfoForm: React.FC<BasicInfoFormProps> = ({ data, onUpdate, on
               value={data.contactInfo.address}
               onChange={handleChange}
               placeholder="العنوان التفصيلي"
+              className="focus:border-primary"
             />
           </div>
         </div>
