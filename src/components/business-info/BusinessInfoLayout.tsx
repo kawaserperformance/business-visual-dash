@@ -33,7 +33,7 @@ export function BusinessInfoLayout() {
   
   // استدعاء هوكس متخصصة للبيانات
   const { handleSave, lastSaveTime, cleanup, scheduleAutoSave } = useBusinessSave();
-  const { handleExport, handleImport } = useBusinessImportExport();
+  const { handleExport, handleImport, fileInputRef } = useBusinessImportExport();
 
   // تنفيذ تحميل البيانات عند الحاجة
   useEffect(() => {
@@ -81,6 +81,11 @@ export function BusinessInfoLayout() {
     };
   }, [cleanup]);
   
+  // Handler for file input change
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    handleImport(event);
+  };
+  
   // حالة تحميل البيانات
   if (isLoading && !businessInfo) {
     return <BusinessLoadingSkeleton />;
@@ -88,7 +93,7 @@ export function BusinessInfoLayout() {
   
   // عرض حالة عدم وجود بيانات
   if (!businessInfo) {
-    return <BusinessInfoEmptyState onRefresh={refreshData} />;
+    return <BusinessInfoEmptyState refreshData={refreshData} isLoading={isLoading} />;
   }
 
   return (
@@ -117,7 +122,7 @@ export function BusinessInfoLayout() {
       />
       
       {/* File upload dialog for import functionality */}
-      <BusinessInfoFileUpload />
+      <BusinessInfoFileUpload onFileChange={handleFileChange} />
     </>
   );
 }

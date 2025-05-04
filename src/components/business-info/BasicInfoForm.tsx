@@ -81,7 +81,7 @@ export const BasicInfoForm: React.FC<BasicInfoFormProps> = ({
       />
       
       {!isOnline && (
-        <Alert variant="warning" className="mx-6 mt-2">
+        <Alert variant="destructive" className="mx-6 mt-2">
           <AlertCircle className="h-4 w-4" />
           <AlertDescription>
             أنت حالياً غير متصل بالإنترنت. سيتم حفظ التغييرات محلياً فقط حتى استعادة الاتصال.

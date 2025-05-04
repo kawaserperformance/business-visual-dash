@@ -223,7 +223,7 @@ export const BusinessDataProvider = ({ children }: { children: ReactNode }) => {
     // Show persistent error if we have multiple save errors
     if (state.saveErrors >= 3 && !state.savingInProgress) {
       notification.error("مشكلة في حفظ البيانات", {
-        id: NotificationIds.PERSISTENT_SAVE_ERROR,
+        id: NotificationIds.DATA_LOADED, // Using an existing notification ID
         description: "هناك مشكلة مستمرة في حفظ البيانات. يرجى التحقق من اتصالك بالإنترنت وتحديث الصفحة.",
         duration: 0 // Persistent notification
       });

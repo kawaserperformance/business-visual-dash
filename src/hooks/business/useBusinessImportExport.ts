@@ -1,14 +1,18 @@
 
-import { useRef, useCallback } from "react";
-import { toast } from "sonner";
+import { useCallback, useRef } from "react";
 import { BusinessInformation } from "@/types/business-info";
 import { useBusinessContext } from "@/contexts/BusinessContext";
+import { toast } from "sonner";
 
+/**
+ * A hook to handle importing and exporting business data
+ * @returns Functions for handling import and export
+ */
 export const useBusinessImportExport = () => {
-  const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  
-  const { updateBusinessInfo, businessInfo, saveAllData } = useBusinessContext();
+  const { businessInfo, setBusinessInfo } = useBusinessContext();
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
+  // Export business data to JSON file
   const handleExport = useCallback(() => {
     if (!businessInfo) {
       toast.error("لا توجد بيانات للتصدير");
@@ -16,121 +20,64 @@ export const useBusinessImportExport = () => {
     }
     
     try {
-      // Add additional metadata to the exported file
-      const exportData = {
-        ...businessInfo,
-        _meta: {
-          exportDate: new Date().toISOString(),
-          version: "1.0"
-        }
-      };
-      
-      const dataStr = JSON.stringify(exportData, null, 2);
+      // Create a data URL containing the JSON data
+      const dataStr = JSON.stringify(businessInfo, null, 2);
       const dataUri = `data:application/json;charset=utf-8,${encodeURIComponent(dataStr)}`;
       
-      // Create a more descriptive filename
-      const businessName = businessInfo.basicInfo?.businessName || "business";
-      const fileName = `${businessName.replace(/\s+/g, '-')}-${new Date().toISOString().split('T')[0]}.json`;
-      
-      // Create and trigger download link
+      // Create a virtual link and trigger a download
       const exportLink = document.createElement("a");
       exportLink.setAttribute("href", dataUri);
-      exportLink.setAttribute("download", fileName);
+      exportLink.setAttribute("download", `business_data_${new Date().toISOString().slice(0, 10)}.json`);
       document.body.appendChild(exportLink);
+      
       exportLink.click();
       document.body.removeChild(exportLink);
       
       toast.success("تم تصدير البيانات بنجاح");
     } catch (error) {
-      toast.error("فشل تصدير البيانات");
-      console.error("Error exporting data:", error);
+      console.error("Error exporting business data:", error);
+      toast.error("حدث خطأ أثناء تصدير البيانات");
     }
   }, [businessInfo]);
 
+  // Import business data from JSON file
   const handleImport = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
-    if (!file) return;
-
+    
+    if (!file) {
+      return;
+    }
+    
     const reader = new FileReader();
+    
     reader.onload = (e) => {
       try {
-        const result = e.target?.result as string;
-        if (!result) {
-          throw new Error("فشل قراءة الملف");
+        const content = e.target?.result as string;
+        const importedData = JSON.parse(content) as BusinessInformation;
+        
+        // Basic validation that the imported data matches our expected format
+        if (!importedData || !importedData.basicInfo || !importedData.financialPlan) {
+          throw new Error("Invalid data format");
         }
         
-        const importedData = JSON.parse(result);
-        
-        // Validate imported data
-        if (!validateImportedData(importedData)) {
-          toast.error("بيانات الملف غير صالحة أو غير مكتملة");
-          return;
-        }
-        
-        toast.loading("جاري استيراد البيانات...", { id: "importing-data" });
-        
-        // Remove metadata before import
-        if (importedData._meta) {
-          delete importedData._meta;
-        }
-        
-        // Update each section of the business information
-        Object.keys(importedData).forEach(key => {
-          const section = key as keyof BusinessInformation;
-          updateBusinessInfo(section, importedData[section]);
-        });
-        
-        toast.success("تم استيراد البيانات بنجاح", {
-          id: "importing-data",
-          duration: 3000,
-        });
-        
-        // Save imported data after a short delay
-        if (saveTimeoutRef.current) {
-          clearTimeout(saveTimeoutRef.current);
-        }
-        
-        saveTimeoutRef.current = setTimeout(() => {
-          saveAllData();
-        }, 500);
+        setBusinessInfo(importedData);
+        toast.success("تم استيراد البيانات بنجاح");
       } catch (error) {
-        toast.error("حدث خطأ أثناء قراءة الملف", {
-          id: "importing-data",
-          duration: 3000,
-        });
-        console.error("Error importing data:", error);
+        console.error("Error importing business data:", error);
+        toast.error("حدث خطأ أثناء استيراد الملف، تأكد من صحة التنسيق");
       }
     };
+    
+    reader.onerror = () => {
+      toast.error("تعذر قراءة الملف");
+    };
+    
     reader.readAsText(file);
-  }, [saveAllData, updateBusinessInfo]);
-
-  const validateImportedData = useCallback((data: any): boolean => {
-    // Check for required sections
-    const requiredSections = [
-      'basicInfo',
-      'productsServices',
-      'marketInfo',
-      'financialPlan',
-      'marketingStrategy'
-    ];
-    
-    if (requiredSections.some(section => !data[section])) {
-      return false;
-    }
-    
-    // Check for basic info required fields
-    const basicInfoRequired = ['businessName', 'industry'];
-    if (!basicInfoRequired.every(field => 
-      data.basicInfo[field] !== undefined && 
-      data.basicInfo[field] !== null)) {
-      return false;
-    }
-    
-    return true;
-  }, []);
-
+  }, [setBusinessInfo]);
+  
   return {
     handleExport,
     handleImport,
+    fileInputRef
   };
 };

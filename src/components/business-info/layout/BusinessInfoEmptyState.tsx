@@ -6,12 +6,12 @@ import { RefreshCw } from "lucide-react";
 
 interface BusinessInfoEmptyStateProps {
   refreshData: () => Promise<void>;
-  isLoading: boolean;
+  isLoading?: boolean;
 }
 
 export const BusinessInfoEmptyState: React.FC<BusinessInfoEmptyStateProps> = ({ 
   refreshData, 
-  isLoading 
+  isLoading = false
 }) => {
   return (
     <div className="p-6">
