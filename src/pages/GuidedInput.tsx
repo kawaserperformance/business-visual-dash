@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -44,10 +45,14 @@ export default function GuidedInput() {
     // Handle nested properties
     if (name.includes('.')) {
       const [parent, child] = name.split('.');
+      
+      // Ensure we have an object to spread
+      const parentObj = (localParams as any)[parent] || {};
+      
       setLocalParams({
         ...localParams,
         [parent]: {
-          ...(localParams[parent as keyof typeof localParams] || {}),
+          ...parentObj,
           [child]: Number(value)
         }
       });
