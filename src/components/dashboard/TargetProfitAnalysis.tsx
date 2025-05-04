@@ -1,5 +1,5 @@
 
-import React, { useState } from "react";
+import React, { useState, useMemo, memo, useCallback } from "react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -15,34 +15,102 @@ interface TargetProfitAnalysisProps {
   isUsingStoredData?: boolean;
 }
 
-export function TargetProfitAnalysis({ 
+function TargetProfitAnalysisComponent({ 
   businessParams, 
   results, 
   updateBusinessParams, 
   readOnly = false,
   isUsingStoredData = false
 }: TargetProfitAnalysisProps) {
-  // حالة محلية لتخزين الربح المستهدف
-  const [targetProfit, setTargetProfit] = useState<number>(
-    businessParams.targetProfit || results.monthlyProfit * 1.2
-  );
+  // 1. 초기 상태값 최적화 - 불필요한 계산 없이 초기값 설정
+  const defaultTargetProfit = useMemo(() => 
+    businessParams.targetProfit || Math.round(results.monthlyProfit * 1.2)
+  , [businessParams.targetProfit, results.monthlyProfit]);
   
-  // حساب عدد الوحدات اللازمة لتحقيق الربح المستهدف
-  const fixedCosts = businessParams.monthlyFixedCost + results.fixedMarketingCost;
-  const targetProfitUnits = (fixedCosts + targetProfit) / results.contributionMarginPerUnit;
-  const targetProfitRevenue = targetProfitUnits * results.sellingPrice;
+  const [targetProfit, setTargetProfit] = useState<number>(defaultTargetProfit);
   
-  // الزيادة المطلوبة عن المبيعات الحالية
-  const currentUnits = businessParams.monthlyUnits;
-  const unitsIncrease = targetProfitUnits - currentUnits;
-  const percentageIncrease = (unitsIncrease / currentUnits) * 100;
+  // 2. 계산 로직 메모이제이션 - 의존성 배열을 명확하게 정의
+  const {
+    targetProfitUnits,
+    targetProfitRevenue,
+    unitsIncrease,
+    percentageIncrease,
+    fixedCosts
+  } = useMemo(() => {
+    const fixedCosts = businessParams.monthlyFixedCost + results.fixedMarketingCost;
+    const contributionMargin = results.contributionMarginPerUnit || 1; // 0으로 나누기 방지
+    
+    const targetProfitUnits = (fixedCosts + targetProfit) / contributionMargin;
+    const targetProfitRevenue = targetProfitUnits * results.sellingPrice;
+    
+    const currentUnits = businessParams.monthlyUnits || 1; // 0으로 나누기 방지
+    const unitsIncrease = targetProfitUnits - currentUnits;
+    const percentageIncrease = (unitsIncrease / currentUnits) * 100;
+    
+    return {
+      targetProfitUnits,
+      targetProfitRevenue,
+      unitsIncrease,
+      percentageIncrease,
+      fixedCosts
+    };
+  }, [businessParams.monthlyFixedCost, businessParams.monthlyUnits, results.fixedMarketingCost, 
+      results.contributionMarginPerUnit, results.sellingPrice, targetProfit]);
   
-  // تطبيق الربح المستهدف عند النقر على الزر
-  const handleApplyTargetProfit = () => {
+  // 3. 이벤트 핸들러 최적화 - useCallback 사용
+  const handleTargetProfitChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = Number(e.target.value);
+    setTargetProfit(isNaN(value) ? 0 : value);
+  }, []);
+  
+  const handleApplyTargetProfit = useCallback(() => {
     if (updateBusinessParams) {
       updateBusinessParams({ targetProfit });
     }
-  };
+  }, [updateBusinessParams, targetProfit]);
+
+  // 4. 카드 데이터 메모이제이션
+  const targetAnalysisData = useMemo(() => [
+    {
+      label: "الربح الشهري المستهدف:",
+      value: formatCurrency(targetProfit)
+    },
+    {
+      label: "عدد الوحدات المطلوبة:",
+      value: `${Math.ceil(targetProfitUnits).toLocaleString()} وحدة`
+    },
+    {
+      label: "الإيرادات المطلوبة:",
+      value: formatCurrency(targetProfitRevenue)
+    }
+  ], [targetProfit, targetProfitUnits, targetProfitRevenue]);
+
+  // 5. 결과 카드 데이터 메모이제이션
+  const growthCards = useMemo(() => [
+    {
+      title: "زيادة المبيعات الشهرية",
+      value: `${unitsIncrease > 0 ? "+" : ""}${Math.round(unitsIncrease).toLocaleString()} وحدة`,
+      subtitle: percentageIncrease > 0 
+        ? `زيادة بنسبة ${percentageIncrease.toFixed(1)}%`
+        : `انخفاض بنسبة ${Math.abs(percentageIncrease).toFixed(1)}%`
+    },
+    {
+      title: "إجمالي المبيعات المطلوبة",
+      value: `${Math.ceil(targetProfitUnits).toLocaleString()} وحدة`,
+      subtitle: `${formatCurrency(targetProfitRevenue)} إيرادات شهرية`
+    },
+    {
+      title: "هامش المساهمة للوحدة",
+      value: formatCurrency(results.contributionMarginPerUnit),
+      subtitle: `${((results.contributionMarginPerUnit / results.sellingPrice) * 100).toFixed(1)}% من سعر البيع`
+    },
+    {
+      title: "التكاليف الثابتة الشهرية",
+      value: formatCurrency(fixedCosts),
+      subtitle: `يشمل ${formatCurrency(results.fixedMarketingCost)} تكاليف تسويق ثابتة`
+    }
+  ], [unitsIncrease, percentageIncrease, targetProfitUnits, targetProfitRevenue, results.contributionMarginPerUnit, 
+      results.sellingPrice, fixedCosts, results.fixedMarketingCost]);
 
   return (
     <Card>
@@ -62,7 +130,7 @@ export function TargetProfitAnalysis({
                         id="targetProfit"
                         type="number"
                         value={targetProfit}
-                        onChange={(e) => setTargetProfit(Number(e.target.value))}
+                        onChange={handleTargetProfitChange}
                         className="flex-1"
                       />
                       <Button
@@ -79,18 +147,12 @@ export function TargetProfitAnalysis({
               <div className="bg-primary/5 rounded-lg p-4">
                 <h3 className="font-medium mb-2">تحليل الربح المستهدف</h3>
                 <div className="space-y-2 text-sm">
-                  <div className="flex justify-between">
-                    <span>الربح الشهري المستهدف:</span>
-                    <span className="font-semibold">{formatCurrency(targetProfit)}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>عدد الوحدات المطلوبة:</span>
-                    <span className="font-semibold">{Math.ceil(targetProfitUnits).toLocaleString()} وحدة</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>الإيرادات المطلوبة:</span>
-                    <span className="font-semibold">{formatCurrency(targetProfitRevenue)}</span>
-                  </div>
+                  {targetAnalysisData.map((item, index) => (
+                    <div key={`analysis-${index}`} className="flex justify-between">
+                      <span>{item.label}</span>
+                      <span className="font-semibold">{item.value}</span>
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>
@@ -109,46 +171,23 @@ export function TargetProfitAnalysis({
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="bg-white dark:bg-gray-800 p-3 rounded-lg border">
-                  <p className="text-sm text-muted-foreground">زيادة المبيعات الشهرية</p>
-                  <p className="text-lg font-bold">
-                    {unitsIncrease > 0 ? "+" : ""}
-                    {Math.round(unitsIncrease).toLocaleString()} وحدة
-                  </p>
-                  <p className="text-sm text-muted-foreground">
-                    {percentageIncrease > 0 
-                      ? `زيادة بنسبة ${percentageIncrease.toFixed(1)}%`
-                      : `انخفاض بنسبة ${Math.abs(percentageIncrease).toFixed(1)}%`}
-                  </p>
-                </div>
-                
-                <div className="bg-white dark:bg-gray-800 p-3 rounded-lg border">
-                  <p className="text-sm text-muted-foreground">إجمالي المبيعات المطلوبة</p>
-                  <p className="text-lg font-bold">{Math.ceil(targetProfitUnits).toLocaleString()} وحدة</p>
-                  <p className="text-sm text-muted-foreground">
-                    {formatCurrency(targetProfitRevenue)} إيرادات شهرية
-                  </p>
-                </div>
+                {growthCards.slice(0, 2).map((card, index) => (
+                  <div key={`card-1-${index}`} className="bg-white dark:bg-gray-800 p-3 rounded-lg border">
+                    <p className="text-sm text-muted-foreground">{card.title}</p>
+                    <p className="text-lg font-bold">{card.value}</p>
+                    <p className="text-sm text-muted-foreground">{card.subtitle}</p>
+                  </div>
+                ))}
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="bg-white dark:bg-gray-800 p-3 rounded-lg border">
-                  <p className="text-sm text-muted-foreground">هامش المساهمة للوحدة</p>
-                  <p className="text-lg font-bold">
-                    {formatCurrency(results.contributionMarginPerUnit)}
-                  </p>
-                  <p className="text-sm text-muted-foreground">
-                    {((results.contributionMarginPerUnit / results.sellingPrice) * 100).toFixed(1)}% من سعر البيع
-                  </p>
-                </div>
-                
-                <div className="bg-white dark:bg-gray-800 p-3 rounded-lg border">
-                  <p className="text-sm text-muted-foreground">التكاليف الثابتة الشهرية</p>
-                  <p className="text-lg font-bold">{formatCurrency(fixedCosts)}</p>
-                  <p className="text-sm text-muted-foreground">
-                    يشمل {formatCurrency(results.fixedMarketingCost)} تكاليف تسويق ثابتة
-                  </p>
-                </div>
+                {growthCards.slice(2, 4).map((card, index) => (
+                  <div key={`card-2-${index}`} className="bg-white dark:bg-gray-800 p-3 rounded-lg border">
+                    <p className="text-sm text-muted-foreground">{card.title}</p>
+                    <p className="text-lg font-bold">{card.value}</p>
+                    <p className="text-sm text-muted-foreground">{card.subtitle}</p>
+                  </div>
+                ))}
               </div>
               
               {isUsingStoredData && (
@@ -163,3 +202,6 @@ export function TargetProfitAnalysis({
     </Card>
   );
 }
+
+// 6. 메모화를 통한 불필요한 리렌더링 방지
+export const TargetProfitAnalysis = memo(TargetProfitAnalysisComponent);

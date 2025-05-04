@@ -1,9 +1,8 @@
 
-import React, { useMemo, Suspense, lazy } from "react";
+import React, { useMemo, Suspense } from "react";
 import { BreakEvenHeader } from "@/components/dashboard/BreakEvenHeader";
 import { Link } from "react-router-dom";
 import { useBusinessContext } from "@/contexts/BusinessContext";
-import { generateCostBreakdownData } from "@/utils/calculationUtils";
 import { useBreakEvenCalculation } from "@/hooks/useBreakEvenCalculation";
 import { ErrorBoundary } from "@/components/error/ErrorBoundary";
 import { InfoIcon, Loader } from "lucide-react";
@@ -11,7 +10,7 @@ import { toast } from "sonner";
 import { Skeleton } from "@/components/ui/skeleton";
 import { LazyChart } from "@/components/charts/LazyChart";
 
-// تحميل المكونات بشكل كسول بطريقة صحيحة مع استخدام مكون LazyChart
+// استخدام مكون LazyChart لتحميل المكونات بشكل كسول مع تحسين الأداء
 const ChartLoader = ({ height = "300px" }: { height?: string }) => (
   <div 
     className="w-full flex items-center justify-center bg-muted/30 rounded-lg animate-pulse" 
@@ -34,22 +33,15 @@ export default function BreakEven() {
     refreshCalculations 
   } = useBreakEvenCalculation();
   
+  // وظيفة مُحسَّنة لتصدير البيانات
   const handleExportPDF = () => {
     toast.info("قريباً", {
       description: "سيتم إضافة ميزة تصدير التقرير كملف PDF في التحديثات القادمة."
     });
   };
   
-  // تحسين الأداء باستخدام useMemo للبيانات المحسوبة مع فحص القيم الصفرية
-  const costBreakdownData = useMemo(() => {
-    if (!businessParams || businessParams.monthlyFixedCost <= 0) {
-      return [];
-    }
-    return generateCostBreakdownData(businessParams, results);
-  }, [businessParams, results]);
-
-  // معالج تحديث البيانات مع تأخير لتجنب التحديثات المتكررة
-  const handleRefresh = async () => {
+  // معالج تحديث البيانات
+  const handleRefresh = () => {
     toast.info("جاري تحديث البيانات", { id: "refresh-data" });
     refreshCalculations();
   };
@@ -140,7 +132,16 @@ export default function BreakEven() {
             <LazyChart
               componentPath="dashboard/CostBreakdownChart"
               props={{
-                data: costBreakdownData,
+                data: useMemo(() => {
+                  if (!businessParams || businessParams.monthlyFixedCost <= 0) {
+                    return [];
+                  }
+                  return [
+                    { name: "تكاليف ثابتة", value: businessParams.monthlyFixedCost, color: "#2563eb" },
+                    { name: "تكاليف متغيرة", value: results.monthlyVariableCost, color: "#0d9488" },
+                    { name: "تكاليف التسويق", value: results.totalMarketingCost, color: "#7c3aed" }
+                  ];
+                }, [businessParams, results]),
                 isUsingStoredData: isUsingStoredData
               }}
               height="300px"
