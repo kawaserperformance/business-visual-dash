@@ -12,6 +12,7 @@ import { BusinessLoadingSkeleton } from "./layout/BusinessLoadingSkeleton";
 import { BusinessInfoEmptyState } from "./layout/BusinessInfoEmptyState";
 import { BusinessInfoContent } from "./layout/BusinessInfoContent";
 import { BusinessInfoFileUpload } from "./layout/BusinessInfoFileUpload";
+import { FormChangeMonitor } from "./FormChangeMonitor";
 
 export function BusinessInfoLayout() {
   // قياس وقت تحميل المكون
@@ -79,26 +80,19 @@ export function BusinessInfoLayout() {
       cleanup();
     };
   }, [cleanup]);
-
-  // إظهار حالة التحميل
-  if (isLoading) {
+  
+  // حالة تحميل البيانات
+  if (isLoading && !businessInfo) {
     return <BusinessLoadingSkeleton />;
   }
-
-  // معالجة تغيير الملف
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    handleImport(event);
-  };
-
+  
   // عرض حالة عدم وجود بيانات
   if (!businessInfo) {
-    return <BusinessInfoEmptyState refreshData={refreshData} isLoading={isLoading} />;
+    return <BusinessInfoEmptyState onRefresh={refreshData} />;
   }
 
   return (
     <>
-      <BusinessInfoFileUpload onFileChange={handleFileChange} />
-      
       <BusinessInfoContent
         businessInfo={businessInfo}
         isLoading={isLoading}
@@ -107,17 +101,23 @@ export function BusinessInfoLayout() {
         lastSaveTime={lastSaveTime}
         handleSave={handleSave}
         handleExport={handleExport}
-        handleImport={() => {
-          const fileInput = document.querySelector('input[type="file"]');
-          if (fileInput instanceof HTMLInputElement) {
-            fileInput.click();
-          }
-        }}
+        handleImport={handleImport}
         updateBusinessInfo={updateBusinessInfo}
         scheduleAutoSave={scheduleAutoSave}
         refreshData={refreshData}
         isMobile={isMobile}
       />
+      
+      {/* Add the form change monitor to provide visual feedback */}
+      <FormChangeMonitor 
+        pendingChanges={hasPendingChanges}
+        isOnline={isOnline}
+        lastSaveTime={lastSaveTime}
+        autoSaveEnabled={true}
+      />
+      
+      {/* File upload dialog for import functionality */}
+      <BusinessInfoFileUpload />
     </>
   );
 }
