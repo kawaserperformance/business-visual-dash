@@ -39,7 +39,9 @@ const BusinessProviderCore = ({ children }: { children: ReactNode }) => {
     isLoading,
     updateBusinessInfo: originalUpdateBusinessInfo,
     saveAllData: originalSaveAllData,
-    setIsLoading
+    setIsLoading,
+    setBusinessInfo,
+    initializeDefaultBusinessInfo
   } = useBusinessData();
   
   const {
@@ -126,11 +128,19 @@ export const BusinessProvider = ({ children }: { children: ReactNode }) => {
   return (
     <BusinessDataProvider>
       <BusinessCalculationsProvider>
-        <BusinessSyncProvider>
-          <BusinessProviderCore>
-            {children}
-          </BusinessProviderCore>
-        </BusinessSyncProvider>
+        {(dataProps) => (
+          <BusinessSyncProvider
+            businessInfo={dataProps.businessInfo}
+            setBusinessInfo={dataProps.setBusinessInfo}
+            isLoading={dataProps.isLoading}
+            setIsLoading={dataProps.setIsLoading}
+            initializeDefaultBusinessInfo={dataProps.initializeDefaultBusinessInfo}
+          >
+            <BusinessProviderCore>
+              {children}
+            </BusinessProviderCore>
+          </BusinessSyncProvider>
+        )}
       </BusinessCalculationsProvider>
     </BusinessDataProvider>
   );

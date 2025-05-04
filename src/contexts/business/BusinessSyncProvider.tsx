@@ -1,12 +1,12 @@
 
 import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode, useRef } from 'react';
-import { useBusinessData } from './BusinessDataProvider';
 import { useBusinessCalculations } from './BusinessCalculationsProvider';
 import { useAuth } from '@/contexts/AuthContext';
 import { useBusinessSync as useBusinessSyncHook } from '@/hooks/business/useBusinessSync';
 import { useBusinessOnlineStatus } from '@/hooks/business/useBusinessOnlineStatus';
 import { useBusinessDataOperations } from '@/hooks/business/useBusinessData';
 import { notification } from '@/utils/notification';
+import { BusinessInformation } from "@/types/business-info";
 
 interface BusinessSyncState {
   isOnline: boolean;
@@ -23,16 +23,25 @@ interface BusinessSyncContextType extends BusinessSyncState {
 
 const BusinessSyncContext = createContext<BusinessSyncContextType | undefined>(undefined);
 
-export const BusinessSyncProvider = ({ children }: { children: ReactNode }) => {
+// Props to receive from parent provider
+interface BusinessSyncProviderProps {
+  children: ReactNode;
+  businessInfo: BusinessInformation | null;
+  setBusinessInfo: (info: BusinessInformation) => void;
+  isLoading: boolean;
+  setIsLoading: (loading: boolean) => void;
+  initializeDefaultBusinessInfo: () => BusinessInformation;
+}
+
+export const BusinessSyncProvider = ({ 
+  children, 
+  businessInfo, 
+  setBusinessInfo, 
+  isLoading, 
+  setIsLoading, 
+  initializeDefaultBusinessInfo 
+}: BusinessSyncProviderProps) => {
   const { user } = useAuth();
-  const { 
-    businessInfo, 
-    setBusinessInfo, 
-    setIsLoading, 
-    isLoading, 
-    initializeDefaultBusinessInfo
-  } = useBusinessData();
-  
   const { updateBusinessParams } = useBusinessCalculations();
   
   // استخدام useRef لمتابعة حالة التحميل ومنع التحميل المتكرر

@@ -1,7 +1,8 @@
 
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
 import { BusinessParams, calculateBusinessMetrics, CalculationResults } from '@/utils/calculationUtils';
 import { BusinessInformation, DEFAULT_BUSINESS_INFO } from "@/types/business-info";
+import { useBusinessData } from './BusinessDataProvider';
 
 // تعريف القيم الافتراضية
 const DEFAULT_PARAMS: BusinessParams = {
@@ -37,7 +38,13 @@ interface BusinessCalculationsContextType {
 
 const BusinessCalculationsContext = createContext<BusinessCalculationsContextType | undefined>(undefined);
 
-export const BusinessCalculationsProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+interface BusinessCalculationsProviderProps {
+  children: ReactNode | ((props: any) => ReactNode);
+}
+
+export const BusinessCalculationsProvider: React.FC<BusinessCalculationsProviderProps> = ({ children }) => {
+  const { businessInfo, setBusinessInfo, isLoading, setIsLoading, initializeDefaultBusinessInfo } = useBusinessData();
+  
   const [businessParams, setBusinessParams] = useState<BusinessParams>(DEFAULT_PARAMS);
   const [calculationResults, setCalculationResults] = useState<CalculationResults>(() => calculateBusinessMetrics(DEFAULT_PARAMS));
   const [lastUpdated, setLastUpdated] = useState<number>(Date.now());
@@ -133,6 +140,14 @@ export const BusinessCalculationsProvider: React.FC<{ children: React.ReactNode 
     return syncedParams;
   }, [businessParams]);
 
+  const dataProps = {
+    businessInfo,
+    setBusinessInfo,
+    isLoading,
+    setIsLoading,
+    initializeDefaultBusinessInfo
+  };
+
   return (
     <BusinessCalculationsContext.Provider value={{
       businessParams,
@@ -141,7 +156,7 @@ export const BusinessCalculationsProvider: React.FC<{ children: React.ReactNode 
       syncParamsWithBusinessInfo,
       syncBusinessInfoWithParams
     }}>
-      {children}
+      {typeof children === 'function' ? children(dataProps) : children}
     </BusinessCalculationsContext.Provider>
   );
 };

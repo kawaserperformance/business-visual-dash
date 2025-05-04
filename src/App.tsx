@@ -14,14 +14,14 @@ function App() {
     <Router>
       <ThemeProvider defaultTheme="light" storageKey="theme">
         <AuthProvider>
-          <DataSyncProvider>
-            <BusinessProvider>
+          <BusinessProvider>
+            <DataSyncProvider>
               <ChartThemeProvider>
                 <AppRoutes />
                 <Toaster position="top-center" />
               </ChartThemeProvider>
-            </BusinessProvider>
-          </DataSyncProvider>
+            </DataSyncProvider>
+          </BusinessProvider>
         </AuthProvider>
       </ThemeProvider>
     </Router>
