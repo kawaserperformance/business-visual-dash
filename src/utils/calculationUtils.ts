@@ -16,7 +16,7 @@ export type {
 export { 
   calculateBusinessMetrics,
   calculateTargetProfitUnits,
-  // Note: Using 'calculateMarginOfSafety' is not exported from core module
+  calculateMarginOfSafety, // Added the missing export
   calculateFunnelBudget
 } from './calculations/core';
 

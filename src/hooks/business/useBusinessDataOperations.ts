@@ -71,7 +71,10 @@ export const useBusinessDataOperations = ({
       }
     } catch (error) {
       console.error("Error fetching business info:", error);
-      notification.error("خطأ في جلب البيانات", "تعذر جلب بيانات النشاط التجاري من الخادم.");
+      notification.error({
+        title: "خطأ في جلب البيانات", 
+        description: "تعذر جلب بيانات النشاط التجاري من الخادم."
+      });
       
       // Initialize with default business info
       const defaultInfo = initializeDefaultBusinessInfo();
@@ -88,7 +91,7 @@ export const useBusinessDataOperations = ({
     
     try {
       setIsLoading(true);
-      const result = await syncBusinessInfo(userId, businessInfo);
+      const result = await syncBusinessInfo(userId);
       
       if (result) {
         // Update local state with synced data
@@ -108,7 +111,10 @@ export const useBusinessDataOperations = ({
       }
     } catch (error) {
       console.error("Error syncing business info:", error);
-      notification.error("خطأ في المزامنة", "تعذر مزامنة البيانات مع الخادم. سيتم حفظ التغييرات محلياً.");
+      notification.error({
+        title: "خطأ في المزامنة", 
+        description: "تعذر مزامنة البيانات مع الخادم. سيتم حفظ التغييرات محلياً."
+      });
     } finally {
       setIsLoading(false);
     }

@@ -21,12 +21,12 @@ export default function GuidedInput() {
     variableCostPercent: businessParams.variableCostPercent || 10,
     initialInvestment: businessParams.initialInvestment || 500000,
     marketingCosts: {
-      marketingBudget: 120000,
-      advertisingCostPercent: 10, // Fixed property name
-      advertisingTaxRate: 0.14,
-      contentProductionCost: 15000,
-      influencerCost: 30000,
-      marketingTeamCost: 25000,
+      marketingBudget: businessParams.marketingCosts?.marketingBudget || 120000,
+      advertisingCostPercent: businessParams.marketingCosts?.advertisingCostPercent || 10,
+      advertisingTaxRate: businessParams.marketingCosts?.advertisingTaxRate || 0.14,
+      contentProductionCost: businessParams.marketingCosts?.contentProductionCost || 15000,
+      influencerCost: businessParams.marketingCosts?.influencerCost || 30000,
+      marketingTeamCost: businessParams.marketingCosts?.marketingTeamCost || 25000,
     },
     funnelDistribution: {
       tofu: businessParams.funnelDistribution?.tofu || 40,
@@ -67,7 +67,7 @@ export default function GuidedInput() {
       // Show success notification
       notification.success({
         title: "تم حفظ البيانات",
-        message: "تم تحديث معلمات النشاط التجاري بنجاح"
+        description: "تم تحديث معلمات النشاط التجاري بنجاح"
       });
       
       // Navigate to dashboard
@@ -75,7 +75,7 @@ export default function GuidedInput() {
     } catch (error) {
       notification.error({
         title: "خطأ في حفظ البيانات",
-        message: "حدث خطأ أثناء تحديث معلمات النشاط التجاري"
+        description: "حدث خطأ أثناء تحديث معلمات النشاط التجاري"
       });
     }
   };
