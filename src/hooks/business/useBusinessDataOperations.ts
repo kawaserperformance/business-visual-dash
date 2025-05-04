@@ -71,8 +71,7 @@ export const useBusinessDataOperations = ({
       }
     } catch (error) {
       console.error("Error fetching business info:", error);
-      notification.error({
-        title: "خطأ في جلب البيانات", 
+      notification.error("خطأ في جلب البيانات", { 
         description: "تعذر جلب بيانات النشاط التجاري من الخادم."
       });
       
@@ -111,8 +110,7 @@ export const useBusinessDataOperations = ({
       }
     } catch (error) {
       console.error("Error syncing business info:", error);
-      notification.error({
-        title: "خطأ في المزامنة", 
+      notification.error("خطأ في المزامنة", {
         description: "تعذر مزامنة البيانات مع الخادم. سيتم حفظ التغييرات محلياً."
       });
     } finally {

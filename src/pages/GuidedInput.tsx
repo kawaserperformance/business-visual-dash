@@ -65,16 +65,14 @@ export default function GuidedInput() {
       updateBusinessParams(localParams);
       
       // Show success notification
-      notification.success({
-        title: "تم حفظ البيانات",
+      notification.success("تم حفظ البيانات", {
         description: "تم تحديث معلمات النشاط التجاري بنجاح"
       });
       
       // Navigate to dashboard
       navigate('/dashboard');
     } catch (error) {
-      notification.error({
-        title: "خطأ في حفظ البيانات",
+      notification.error("خطأ في حفظ البيانات", {
         description: "حدث خطأ أثناء تحديث معلمات النشاط التجاري"
       });
     }
