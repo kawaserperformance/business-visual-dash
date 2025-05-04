@@ -54,6 +54,12 @@ export const BusinessSidebar = memo(function BusinessSidebar({
           completion={sectionsCompletion['marketing-strategy'] || 0} 
           isActive={currentSection === 'marketing-strategy'} 
         />
+        <NavItem 
+          to="/business-info/key-performance-indicators" 
+          label="مؤشرات الأداء الرئيسية" 
+          completion={100} 
+          isActive={currentSection === 'key-performance-indicators'} 
+        />
       </nav>
       
       <div className="mt-6 p-3 bg-background rounded-md text-xs text-muted-foreground">
