@@ -48,14 +48,8 @@ export const ProductItemDialog: React.FC<ProductItemDialogProps> = ({
     }
   }, [isOpen, currentItem, setFormData]);
 
-  // Use our extracted form handler hook
-  const { handleInputChange } = useProductItemForm({ 
-    initialData: formData,
-    currentItem 
-  });
-
-  // Create a combined input handler that updates both the local and parent state
-  const handleCombinedInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  // Handle input changes
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     
     setFormData(prev => {
@@ -90,7 +84,7 @@ export const ProductItemDialog: React.FC<ProductItemDialogProps> = ({
         <form className="space-y-4">
           <ProductItemForm 
             formData={formData}
-            onInputChange={handleCombinedInputChange}
+            onInputChange={handleInputChange}
             getFieldError={getFieldError}
           />
         </form>
