@@ -3,6 +3,7 @@ import React from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ModernPieChart } from "@/components/charts/ModernPieChart";
 import { ModernBarChart } from "@/components/charts/ModernBarChart";
+import { ModernLineChart } from "@/components/charts/ModernLineChart";
 import { formatCurrency } from "@/utils/formatting/formatters";
 
 interface CostsTabContentProps {
@@ -38,9 +39,9 @@ export const CostsTabContent: React.FC<CostsTabContentProps> = ({ kpiData }) => 
               data={kpiData.monthlyCostData}
               xAxisDataKey="name"
               bars={[
-                { dataKey: "التكاليف الثابتة", fill: "#1E40AF" },
-                { dataKey: "التكاليف المتغيرة", fill: "#3B82F6" },
-                { dataKey: "تكاليف التسويق", fill: "#60A5FA" }
+                { dataKey: "التكاليف الثابتة", colorKey: "primary" },
+                { dataKey: "التكاليف المتغيرة", colorKey: "secondary" },
+                { dataKey: "تكاليف التسويق", colorKey: "accent" }
               ]}
             />
           </CardContent>
