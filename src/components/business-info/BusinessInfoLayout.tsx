@@ -106,7 +106,7 @@ export function BusinessInfoLayout() {
         lastSaveTime={lastSaveTime}
         handleSave={handleSave}
         handleExport={handleExport}
-        handleImport={handleImport}
+        handleImport={() => fileInputRef.current?.click()}
         updateBusinessInfo={updateBusinessInfo}
         scheduleAutoSave={scheduleAutoSave}
         refreshData={refreshData}

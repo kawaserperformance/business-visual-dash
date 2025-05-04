@@ -50,10 +50,12 @@ export const FormChangeMonitor: React.FC<FormChangeMonitorProps> = ({
       setToastId(null);
     }
     
+    let newToastId: string | null = null;
+    
     if (pendingChanges) {
       if (!isOnline) {
         // Offline with pending changes
-        const id = toast.warning(
+        newToastId = toast.warning(
           <div className="flex items-center gap-2">
             <AlertCircle className="h-4 w-4" />
             <span>التغييرات محفوظة محلياً فقط</span>
@@ -63,11 +65,11 @@ export const FormChangeMonitor: React.FC<FormChangeMonitorProps> = ({
             description: "سيتم مزامنة التغييرات عند استعادة الاتصال",
             duration: 0 // Persistent
           }
-        );
-        setToastId(id || null);
+        ) as string;
+        setToastId(newToastId);
       } else if (autoSaveEnabled) {
         // Online with pending changes and autosave
-        const id = toast.info(
+        newToastId = toast.info(
           <div className="flex items-center gap-2">
             <Clock className="h-4 w-4" />
             <span>هناك تغييرات لم يتم حفظها بعد</span>
@@ -76,12 +78,12 @@ export const FormChangeMonitor: React.FC<FormChangeMonitorProps> = ({
             id: 'form-changes',
             description: "سيتم الحفظ تلقائياً بعد قليل"
           }
-        );
-        setToastId(id || null);
+        ) as string;
+        setToastId(newToastId);
       }
     } else if (lastSaveTime && timeSinceLastSave) {
       // Successfully saved
-      const id = toast.success(
+      newToastId = toast.success(
         <div className="flex items-center gap-2">
           <CheckCircle2 className="h-4 w-4" />
           <span>تم حفظ جميع التغييرات</span>
@@ -91,8 +93,8 @@ export const FormChangeMonitor: React.FC<FormChangeMonitorProps> = ({
           description: `آخر حفظ منذ ${timeSinceLastSave}`,
           duration: 3000
         }
-      );
-      setToastId(id || null);
+      ) as string;
+      setToastId(newToastId);
     }
     
     // Clean up toast when component unmounts
