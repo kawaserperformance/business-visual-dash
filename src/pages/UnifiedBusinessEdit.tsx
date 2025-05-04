@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState, Suspense, lazy } from "react";
 import { useNavigate } from "react-router-dom";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -35,8 +36,9 @@ export default function UnifiedBusinessEdit() {
   const [activeTab, setActiveTab] = useState("basic-info");
   const [searchTerm, setSearchTerm] = useState("");
   const [isSaving, setIsSaving] = useState(false);
-  // Fix: Properly handle searchResults to ensure it's always an object
-  const searchResults = useBusinessSearch(businessInfo, searchTerm);
+  
+  // Fix: Pass only the single argument to useBusinessSearch
+  const searchResults = useBusinessSearch(searchTerm);
   const [autoSaveEnabled] = useState(true);
 
   useEffect(() => {
@@ -170,6 +172,11 @@ export default function UnifiedBusinessEdit() {
     );
   }
 
+  // Fix: Safely check if searchResults is an object with keys for proper type handling
+  const hasSearchResults = searchResults && 
+    typeof searchResults === 'object' && 
+    Object.keys(searchResults).length > 0;
+
   return (
     <div dir="rtl" className="container mx-auto py-6 space-y-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
@@ -229,10 +236,10 @@ export default function UnifiedBusinessEdit() {
         </div>
       </div>
 
-      {searchTerm.length > 0 && searchResults && (
+      {searchTerm.length > 0 && hasSearchResults && (
         <div className="mb-4 p-4 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-md">
           <h3 className="font-medium mb-2">نتائج البحث:</h3>
-          {/* Fix: Type-safe check for object keys and array length */}
+          {/* Fix: Type-safe check for object keys and rendering search results */}
           {searchResults && typeof searchResults === 'object' && 
             Object.keys(searchResults).map(section => {
               const sectionResults = searchResults[section];
