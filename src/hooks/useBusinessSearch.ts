@@ -1,12 +1,9 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import { useBusinessContext } from '@/contexts/BusinessContext';
-import { BusinessInformation } from '@/types/business-info';
 
 // Type for search results by section
-type SearchResults = {
-  [key: string]: string[];
-};
+export type SearchResults = Record<string, string[]>;
 
 /**
  * Custom hook for searching through business information
@@ -56,7 +53,11 @@ export const useBusinessSearch = (searchTerm: string): SearchResults => {
               item.description.toLowerCase().includes(term)
       ).map(item => item.name);
       
-      const allMatches = [...(productsMatches || []), ...(servicesMatches || []), ...(itemsMatches || [])];
+      const allMatches = [
+        ...(productsMatches || []), 
+        ...(servicesMatches || []), 
+        ...(itemsMatches || [])
+      ];
       
       if (allMatches.length > 0) {
         newResults.productsServices = allMatches;
