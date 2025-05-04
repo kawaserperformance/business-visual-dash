@@ -9,7 +9,7 @@ import { toast } from "sonner";
  * @returns Functions for handling import and export
  */
 export const useBusinessImportExport = () => {
-  const { businessInfo, setBusinessInfo } = useBusinessContext();
+  const { businessInfo, updateBusinessInfo } = useBusinessContext();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   // Export business data to JSON file
@@ -60,7 +60,12 @@ export const useBusinessImportExport = () => {
           throw new Error("Invalid data format");
         }
         
-        setBusinessInfo(importedData);
+        // Instead of directly using setBusinessInfo, we'll update the entire businessInfo object
+        // through our context's updateBusinessInfo method
+        Object.keys(importedData).forEach((key) => {
+          updateBusinessInfo(key as keyof BusinessInformation, importedData[key as keyof BusinessInformation]);
+        });
+        
         toast.success("تم استيراد البيانات بنجاح");
       } catch (error) {
         console.error("Error importing business data:", error);
@@ -73,7 +78,7 @@ export const useBusinessImportExport = () => {
     };
     
     reader.readAsText(file);
-  }, [setBusinessInfo]);
+  }, [updateBusinessInfo]);
   
   return {
     handleExport,

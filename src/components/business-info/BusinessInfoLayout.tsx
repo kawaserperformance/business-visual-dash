@@ -81,7 +81,7 @@ export function BusinessInfoLayout() {
     };
   }, [cleanup]);
   
-  // Handler for file input change
+  // Handler for file input change - explicitly typed wrapper function to fix the type error
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     handleImport(event);
   };
