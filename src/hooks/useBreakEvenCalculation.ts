@@ -11,13 +11,15 @@ export const useBreakEvenCalculation = () => {
     businessInfo, 
     businessParams: contextParams, 
     calculationResults: contextResults,
-    syncBusinessInfoWithParams 
+    syncBusinessInfoWithParams,
+    isLoading: contextIsLoading 
   } = useBusinessContext();
   
   const [lastUpdateTimestamp, setLastUpdateTimestamp] = useState<number>(Date.now());
   // استخدام useRef لتتبع حالات الحساب السابقة ومنع العمليات المتكررة
   const prevParamsRef = useRef<BusinessParams | null>(null);
   const calculationsInProgress = useRef<boolean>(false);
+  const [isLoading, setIsLoading] = useState<boolean>(contextIsLoading || false);
   
   // تحقق من وجود بيانات النشاط المحفوظة واستخدامها مع تخزين مؤقت للنتيجة
   const isUsingStoredData = useMemo(() => {
@@ -74,13 +76,15 @@ export const useBreakEvenCalculation = () => {
       return;
     }
     
+    setIsLoading(true);
     calculationsInProgress.current = true;
     console.log('جاري إعادة الحسابات...');
     
     setTimeout(() => {
       setLastUpdateTimestamp(Date.now());
       calculationsInProgress.current = false;
-    }, 50); // تأخير بسيط لدمج طلبات متعددة
+      setIsLoading(false);
+    }, 300); // تأخير بسيط لدمج طلبات متعددة وإظهار حالة التحميل
   }, []);
 
   // تحسين إعادة الحساب عند تغيير البيانات مع تقليل عمليات إعادة الرندر
@@ -89,6 +93,11 @@ export const useBreakEvenCalculation = () => {
       refreshCalculations();
     }
   }, [isUsingStoredData, businessInfo, refreshCalculations]);
+
+  // تزامن حالة التحميل مع السياق
+  useEffect(() => {
+    setIsLoading(contextIsLoading || calculationsInProgress.current);
+  }, [contextIsLoading]);
 
   // تنظيف عند إلغاء تحميل المكون
   useEffect(() => {
@@ -103,6 +112,7 @@ export const useBreakEvenCalculation = () => {
     results,
     breakEvenChartData,
     isUsingStoredData,
-    refreshCalculations
+    refreshCalculations,
+    isLoading
   };
 };
