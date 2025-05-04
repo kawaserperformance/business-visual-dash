@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import { BasicInfoForm } from "@/components/business-info/BasicInfoForm";
