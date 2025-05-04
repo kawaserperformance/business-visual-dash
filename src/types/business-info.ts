@@ -41,11 +41,11 @@ export interface BasicInfo {
 export interface ProductsServices {
   products: ProductService[];
   services: ProductService[];
+  items?: ProductService[];
   summary?: string;
   averageUnitCost?: number;
   averageSellingPrice?: number;
   averageProfitMargin?: number;
-  items?: ProductService[];
 }
 
 export interface ProductService {
@@ -129,13 +129,13 @@ export interface MarketingStrategy {
   influencerMarketingCost?: number;
   marketingTeamCost?: number;
   funnelDistribution?: {
-    awareness: number;
-    consideration: number;
-    conversion: number;
-    retention: number;
     tofu?: number;
     mofu?: number;
     bofu?: number;
+    awareness?: number;
+    consideration?: number;
+    conversion?: number;
+    retention?: number;
   };
 }
 
@@ -260,13 +260,13 @@ export const DEFAULT_BUSINESS_INFO: BusinessInformation = {
     influencerMarketingCost: 30000,
     marketingTeamCost: 25000,
     funnelDistribution: {
+      tofu: 40,
+      mofu: 30,
+      bofu: 30,
       awareness: 40,
       consideration: 30,
       conversion: 20,
-      retention: 10,
-      tofu: 40,
-      mofu: 30,
-      bofu: 30
+      retention: 10
     }
   },
   businessRules: [],

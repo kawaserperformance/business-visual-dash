@@ -1,102 +1,99 @@
 
-import { BusinessParams, CalculationResults } from '../types/business';
+/**
+ * Core business calculation functions
+ */
+import {
+  BusinessParams,
+  CalculationResults,
+  FunnelDistribution,
+  FunnelBudget
+} from '../types/business';
 
 /**
- * Calculate business metrics based on input parameters
+ * Calculate business metrics based on provided parameters
  */
-export function calculateBusinessMetrics(params: BusinessParams): CalculationResults {
+export const calculateBusinessMetrics = (params: BusinessParams): CalculationResults => {
+  const {
+    monthlyUnits,
+    unitDirectCost,
+    monthlyFixedCost,
+    profitMargin,
+    variableCostMargin,
+    marketingCosts,
+    initialInvestment
+  } = params;
+
   // Calculate unit cost with variable margin
-  const unitCostWithVariableMargin = params.unitDirectCost * (1 + params.variableCostMargin);
-  
-  // Calculate selling price with profit margin
-  const sellingPrice = unitCostWithVariableMargin * (1 + params.profitMargin);
-  
-  // Calculate contribution margin per unit (excluding advertising cost)
+  const unitCostWithVariableMargin = unitDirectCost * (1 + variableCostMargin);
+
+  // Calculate selling price
+  const sellingPrice = unitDirectCost / (1 - profitMargin);
+
+  // Calculate contribution margin per unit
   const contributionMarginPerUnit = sellingPrice - unitCostWithVariableMargin;
-  
-  // Calculate advertising cost as percentage of selling price
-  const advertisingPerUnitCost = sellingPrice * (params.marketingCosts.advertisingCostPercentage / 100);
-  
-  // Calculate real contribution margin per unit (including advertising cost)
-  const realContributionMarginPerUnit = contributionMarginPerUnit - advertisingPerUnitCost;
-  
-  // Calculate monthly sales revenue
-  const totalMonthlySales = sellingPrice * params.monthlyUnits;
-  
-  // Calculate advertising cost based on sales percentage
-  const advertisingCost = totalMonthlySales * (params.marketingCosts.advertisingCostPercentage / 100);
-  
-  // Calculate advertising tax amount
-  const advertisingTaxAmount = advertisingCost * params.marketingCosts.advertisingTaxRate;
-  
-  // Calculate total advertising cost including tax
-  const totalAdvertisingCost = advertisingCost + advertisingTaxAmount;
-  
-  // Calculate total fixed marketing costs
-  const fixedMarketingCost = 
-    params.marketingCosts.contentProductionCost + 
-    params.marketingCosts.influencerCost + 
-    params.marketingCosts.marketingTeamCost;
-  
-  // Calculate monthly variable cost (excluding advertising which scales with sales)
-  const monthlyVariableCost = unitCostWithVariableMargin * params.monthlyUnits;
-  
+
+  // Calculate monthly variable cost
+  const monthlyVariableCost = unitCostWithVariableMargin * monthlyUnits;
+
+  // Calculate total monthly sales
+  const totalMonthlySales = sellingPrice * monthlyUnits;
+
   // Calculate total monthly cost
-  const totalMonthlyCost = params.monthlyFixedCost + monthlyVariableCost + totalAdvertisingCost + fixedMarketingCost;
-  
+  const totalMonthlyCost = monthlyFixedCost + monthlyVariableCost;
+
   // Calculate monthly profit
   const monthlyProfit = totalMonthlySales - totalMonthlyCost;
-  
-  // Calculate break-even point in units (fixed costs divided by real contribution margin)
-  // Fixed costs include: monthly fixed costs + fixed marketing costs
-  const fixedCosts = params.monthlyFixedCost + fixedMarketingCost;
-  const breakEvenUnits = fixedCosts / realContributionMarginPerUnit;
-  
-  // Calculate break-even revenue
+
+  // Calculate break even units
+  const breakEvenUnits = monthlyFixedCost / contributionMarginPerUnit;
+
+  // Calculate break even revenue
   const breakEvenRevenue = breakEvenUnits * sellingPrice;
+
+  // Calculate marketing costs
+  const advertisingCost = (marketingCosts.advertisingCostPercentage / 100) * totalMonthlySales;
+  const advertisingTaxAmount = advertisingCost * marketingCosts.advertisingTaxRate;
+  const totalAdvertisingCost = advertisingCost + advertisingTaxAmount;
   
-  // Calculate total marketing cost (fixed + variable)
+  const fixedMarketingCost = 
+    marketingCosts.contentProductionCost +
+    marketingCosts.influencerCost +
+    marketingCosts.marketingTeamCost;
+  
   const totalMarketingCost = totalAdvertisingCost + fixedMarketingCost;
+
+  // Calculate ROI and payback period if initialInvestment exists
+  let roi = 0;
+  let paybackPeriodMonths = 0;
   
-  // Calculate ROI based on real investment data if available, otherwise use estimation
-  const initialInvestment = params.initialInvestment || (params.monthlyFixedCost * 3); // Use actual investment if available
-  const annualProfit = monthlyProfit * 12;
-  const roi = annualProfit / initialInvestment * 100;
-  
-  // Calculate payback period (in months)
-  const paybackPeriodMonths = monthlyProfit > 0 ? initialInvestment / monthlyProfit : 999; // Avoid division by zero
-  
-  // Calculate target profit units
+  if (initialInvestment && initialInvestment > 0) {
+    // ROI = Annual profit / Initial investment
+    roi = (monthlyProfit * 12) / initialInvestment;
+    
+    // Payback period in months = Initial investment / Monthly profit
+    paybackPeriodMonths = monthlyProfit > 0 ? initialInvestment / monthlyProfit : 0;
+  }
+
+  // Calculate target profit metrics if target profit is provided
   let targetProfitUnits, targetProfitRevenue;
-  if (params.targetProfit !== undefined) {
-    // Amount to cover = fixed costs + target profit
-    targetProfitUnits = (fixedCosts + params.targetProfit) / realContributionMarginPerUnit;
+  
+  if (params.targetProfit) {
+    targetProfitUnits = calculateTargetProfitUnits(params.targetProfit, monthlyFixedCost, contributionMarginPerUnit);
     targetProfitRevenue = targetProfitUnits * sellingPrice;
   }
-  
+
   // Calculate margin of safety
-  let marginOfSafety, marginOfSafetyPercentage, marginOfSafetyRevenue;
-  if (params.monthlyUnits > breakEvenUnits) {
-    marginOfSafety = params.monthlyUnits - breakEvenUnits;
-    marginOfSafetyPercentage = (marginOfSafety / params.monthlyUnits) * 100;
-    marginOfSafetyRevenue = marginOfSafety * sellingPrice;
-  } else {
-    marginOfSafety = 0;
-    marginOfSafetyPercentage = 0;
-    marginOfSafetyRevenue = 0;
-  }
-  
-  // Calculate marketing budget distribution across funnel levels with proper percentage handling
-  const funnelBudget = {
-    tofu: totalMarketingCost * (params.funnelDistribution.tofu / 100),
-    mofu: totalMarketingCost * (params.funnelDistribution.mofu / 100),
-    bofu: totalMarketingCost * (params.funnelDistribution.bofu / 100)
-  };
-  
+  const marginOfSafety = monthlyUnits - breakEvenUnits;
+  const marginOfSafetyPercentage = (marginOfSafety / monthlyUnits) * 100;
+  const marginOfSafetyRevenue = marginOfSafety * sellingPrice;
+
+  // Calculate funnel budget distribution if funnel distribution exists
+  const funnelBudget = calculateFunnelBudget(params.funnelDistribution, totalMarketingCost);
+
   return {
     unitCostWithVariableMargin,
     sellingPrice,
-    contributionMarginPerUnit: realContributionMarginPerUnit, // Use real contribution margin
+    contributionMarginPerUnit,
     monthlyVariableCost,
     totalMonthlySales,
     totalMonthlyCost,
@@ -104,7 +101,7 @@ export function calculateBusinessMetrics(params: BusinessParams): CalculationRes
     breakEvenUnits,
     breakEvenRevenue,
     totalMarketingCost,
-    fixedMarketingCost, // Add fixed marketing cost
+    fixedMarketingCost,
     advertisingTaxAmount,
     totalAdvertisingCost,
     roi,
@@ -115,51 +112,54 @@ export function calculateBusinessMetrics(params: BusinessParams): CalculationRes
     marginOfSafetyPercentage,
     marginOfSafetyRevenue,
     funnelBudget,
-    initialInvestment // Return the investment value used
+    initialInvestment
   };
-}
+};
 
 /**
- * Calculate target profit units
- * حساب عدد الوحدات اللازمة لتحقيق ربح مستهدف محدد
+ * Calculate the number of units needed to reach a target profit
  */
-export function calculateTargetProfitUnits(
-  fixedCosts: number, 
-  contributionMarginPerUnit: number, 
-  targetProfit: number
-): number {
-  return (fixedCosts + targetProfit) / contributionMarginPerUnit;
-}
+export const calculateTargetProfitUnits = (
+  targetProfit: number,
+  monthlyFixedCost: number,
+  contributionMarginPerUnit: number
+): number => {
+  // Target profit units = (Fixed cost + Target profit) / Contribution margin per unit
+  return (monthlyFixedCost + targetProfit) / contributionMarginPerUnit;
+};
 
 /**
- * Calculate margin of safety
- * حساب هامش الأمان (الفرق بين المبيعات الحالية ونقطة التعادل)
+ * Calculate the margin of safety
  */
-export function calculateMarginOfSafety(
-  currentUnits: number, 
+export const calculateMarginOfSafety = (
+  currentUnits: number,
   breakEvenUnits: number
-): { units: number, percentage: number } {
-  if (currentUnits <= breakEvenUnits) {
-    return { units: 0, percentage: 0 };
-  }
+): { units: number; percentage: number } => {
+  const units = currentUnits - breakEvenUnits;
+  const percentage = (units / currentUnits) * 100;
   
-  const marginUnits = currentUnits - breakEvenUnits;
-  const percentage = (marginUnits / currentUnits) * 100;
-  
-  return { units: marginUnits, percentage };
-}
+  return { units, percentage };
+};
 
 /**
- * حساب توزيع ميزانية التسويق على مستويات القمع التسويقي
- * Calculate the marketing budget distribution across funnel levels
+ * Calculate funnel budget distribution
  */
-export function calculateFunnelBudget(
-  totalMarketingBudget: number,
-  funnelDistribution: { tofu: number; mofu: number; bofu: number }
-): { tofu: number; mofu: number; bofu: number } {
+export const calculateFunnelBudget = (
+  funnelDistribution: FunnelDistribution,
+  totalBudget: number
+): FunnelBudget => {
+  // Ensure percentages total to 100%
+  const { tofu, mofu, bofu } = funnelDistribution;
+  const total = tofu + mofu + bofu;
+  
+  // Normalize if not 100%
+  const normalizedTofu = total !== 100 ? (tofu / total) * 100 : tofu;
+  const normalizedMofu = total !== 100 ? (mofu / total) * 100 : mofu;
+  const normalizedBofu = total !== 100 ? (bofu / total) * 100 : bofu;
+  
   return {
-    tofu: totalMarketingBudget * (funnelDistribution.tofu / 100),
-    mofu: totalMarketingBudget * (funnelDistribution.mofu / 100),
-    bofu: totalMarketingBudget * (funnelDistribution.bofu / 100)
+    tofu: (normalizedTofu / 100) * totalBudget,
+    mofu: (normalizedMofu / 100) * totalBudget,
+    bofu: (normalizedBofu / 100) * totalBudget
   };
-}
+};

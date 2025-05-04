@@ -63,12 +63,16 @@ export function BusinessRulesForm({ onSuccess }: BusinessRulesFormProps) {
     };
     
     // Get existing rules or initialize empty array
-    const existingRules = businessInfo?.businessRules?.rules || [];
+    // Fix: Handle businessRules as an array directly
+    const existingRules = Array.isArray(businessInfo?.businessRules) 
+      ? businessInfo.businessRules 
+      : [];
     
     // Update business info with new rule
-    updateBusinessInfo("businessRules", {
-      rules: [...existingRules, newRule],
-    });
+    updateBusinessInfo("businessRules", [
+      ...existingRules,
+      newRule
+    ]);
     
     toast.success("تم إضافة قاعدة العمل بنجاح");
     form.reset();

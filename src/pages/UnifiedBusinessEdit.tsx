@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState, Suspense, lazy } from "react";
 import { useNavigate } from "react-router-dom";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -36,6 +35,7 @@ export default function UnifiedBusinessEdit() {
   const [activeTab, setActiveTab] = useState("basic-info");
   const [searchTerm, setSearchTerm] = useState("");
   const [isSaving, setIsSaving] = useState(false);
+  // Fix: Properly handle searchResults to ensure it's always an object
   const searchResults = useBusinessSearch(businessInfo, searchTerm);
   const [autoSaveEnabled] = useState(true);
 
@@ -232,19 +232,21 @@ export default function UnifiedBusinessEdit() {
       {searchTerm.length > 0 && searchResults && (
         <div className="mb-4 p-4 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-md">
           <h3 className="font-medium mb-2">نتائج البحث:</h3>
-          {/* Display search results */}
-          {(Object.keys(searchResults) as Array<keyof typeof searchResults>).map(section => (
-            searchResults[section].length > 0 && (
-              <div key={section} className="mb-2">
-                <p className="text-sm font-medium">{getArabicSectionName(section)}:</p>
-                <ul className="text-sm list-disc list-inside">
-                  {searchResults[section].map((item) => (
-                    <li key={item} className="text-muted-foreground">{getArabicItemName(item)}</li>
-                  ))}
-                </ul>
-              </div>
-            )
-          ))}
+          {/* Fix: Type-safe check for object keys and array length */}
+          {searchResults && typeof searchResults === 'object' && 
+            Object.keys(searchResults).map(section => {
+              const sectionResults = searchResults[section];
+              return Array.isArray(sectionResults) && sectionResults.length > 0 ? (
+                <div key={section} className="mb-2">
+                  <p className="text-sm font-medium">{getArabicSectionName(section)}:</p>
+                  <ul className="text-sm list-disc list-inside">
+                    {sectionResults.map((item: string) => (
+                      <li key={item} className="text-muted-foreground">{getArabicItemName(item)}</li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null;
+            })}
         </div>
       )}
 

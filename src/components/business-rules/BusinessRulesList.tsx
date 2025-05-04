@@ -24,7 +24,10 @@ export const BusinessRulesList: React.FC<BusinessRulesListProps> = ({
   onEdit,
   onDelete
 }) => {
-  if (!businessRules || businessRules.length === 0) {
+  // Handle businessRules directly as array
+  const rules = Array.isArray(businessRules) ? businessRules : [];
+  
+  if (rules.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-12 text-center">
         <p className="text-muted-foreground mb-2">لم تتم إضافة أي قواعد عمل بعد.</p>
@@ -46,7 +49,7 @@ export const BusinessRulesList: React.FC<BusinessRulesListProps> = ({
         </TableRow>
       </TableHeader>
       <TableBody>
-        {businessRules.map((rule) => (
+        {rules.map((rule) => (
           <TableRow key={rule.id}>
             <TableCell className="font-medium">{rule.title}</TableCell>
             <TableCell>{rule.description}</TableCell>

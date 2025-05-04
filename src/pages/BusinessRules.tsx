@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -23,7 +22,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { BusinessRule, BusinessInformation } from '@/types/business-info';
+import { BusinessRule } from '@/types/business-info';
 import { BusinessRulesList } from '@/components/business-rules/BusinessRulesList';
 import { useBusinessContext } from '@/contexts/BusinessContext';
 import { toast } from '@/components/ui/use-toast';
@@ -47,7 +46,10 @@ export default function BusinessRules() {
   // Initialize rules from business info
   useEffect(() => {
     if (businessInfo && businessInfo.businessRules) {
-      setRules(businessInfo.businessRules);
+      // Handle businessRules correctly as an array
+      setRules(Array.isArray(businessInfo.businessRules) 
+        ? businessInfo.businessRules 
+        : []);
     }
   }, [businessInfo]);
 
@@ -126,7 +128,7 @@ export default function BusinessRules() {
       updatedRules = [...rules, newRule];
     }
 
-    // Update business info
+    // Update business info with array of rules
     updateBusinessInfo('businessRules', updatedRules);
     setRules(updatedRules);
     setIsDialogOpen(false);

@@ -3,21 +3,16 @@ import { useState, useEffect } from 'react';
 import { useBusinessContext } from '@/contexts/BusinessContext';
 import { 
   BusinessParams, 
-  CalculationResults, 
-  calculateBusinessMetrics,
-  FunnelDistribution
+  CalculationResults
 } from '@/utils/types/business';
 import { BusinessInformation } from '@/types/business-info';
+import { calculateBusinessMetrics } from '@/utils/calculations/core';
 
 // Define default funnel distribution
-const DEFAULT_FUNNEL_DISTRIBUTION: FunnelDistribution = {
+const DEFAULT_FUNNEL_DISTRIBUTION = {
   tofu: 40,
   mofu: 30,
-  bofu: 30,
-  awareness: 40,
-  consideration: 30,
-  conversion: 20,
-  retention: 10
+  bofu: 30
 };
 
 // Define default business parameters
@@ -78,21 +73,11 @@ export const useBusinessCalculations = () => {
         influencerCost: marketingStrategy?.influencerMarketingCost || 30000,
         marketingTeamCost: marketingStrategy?.marketingTeamCost || 25000
       },
-      // Map both old and new funnel distribution formats
+      // Map funnel distribution correctly - only use the properties that match our type
       funnelDistribution: {
-        tofu: marketingStrategy?.funnelDistribution?.tofu || 
-              marketingStrategy?.funnelDistribution?.awareness || 40,
-        mofu: marketingStrategy?.funnelDistribution?.mofu || 
-              marketingStrategy?.funnelDistribution?.consideration || 30,
-        bofu: marketingStrategy?.funnelDistribution?.bofu || 
-              marketingStrategy?.funnelDistribution?.conversion || 20,
-        awareness: marketingStrategy?.funnelDistribution?.awareness || 
-                 marketingStrategy?.funnelDistribution?.tofu || 40,
-        consideration: marketingStrategy?.funnelDistribution?.consideration || 
-                     marketingStrategy?.funnelDistribution?.mofu || 30,
-        conversion: marketingStrategy?.funnelDistribution?.conversion || 
-                  marketingStrategy?.funnelDistribution?.bofu || 20,
-        retention: marketingStrategy?.funnelDistribution?.retention || 10
+        tofu: marketingStrategy?.funnelDistribution?.tofu || 40,
+        mofu: marketingStrategy?.funnelDistribution?.mofu || 30,
+        bofu: marketingStrategy?.funnelDistribution?.bofu || 30
       }
     };
 
