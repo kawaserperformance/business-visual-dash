@@ -1,7 +1,6 @@
 
 import React, { useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { BarChart3, LineChart } from "lucide-react";
 import { BusinessParams, CalculationResults } from "@/utils/calculationUtils";
 import { SalesTabContent } from "./tabs/SalesTabContent";
 import { CostsTabContent } from "./tabs/CostsTabContent";
@@ -13,49 +12,33 @@ interface KPITabsProps {
   calculationResults: CalculationResults;
 }
 
-export const KPITabs: React.FC<KPITabsProps> = ({ businessParams, calculationResults }) => {
-  const {
-    salesTrendData,
-    costBreakdownData,
-    breakEvenProgress,
-    breakEvenUnits,
-    profitMargin,
-  } = useKPIData(businessParams, calculationResults);
-
+export const KPITabs: React.FC<KPITabsProps> = ({ 
+  businessParams, 
+  calculationResults 
+}) => {
+  const [activeTab, setActiveTab] = useState("sales");
+  const kpiData = useKPIData(businessParams, calculationResults);
+  
   return (
-    <Tabs defaultValue="sales" className="w-full">
-      <TabsList className="w-full bg-card mb-6">
-        <TabsTrigger value="sales" className="flex-1">المبيعات</TabsTrigger>
-        <TabsTrigger value="costs" className="flex-1">التكاليف</TabsTrigger>
-        <TabsTrigger value="profitability" className="flex-1">الربحية</TabsTrigger>
-      </TabsList>
+    <Tabs defaultValue="sales" className="w-full" onValueChange={setActiveTab}>
+      <div className="bg-muted p-1 rounded-lg mb-6">
+        <TabsList className="grid grid-cols-3 w-full">
+          <TabsTrigger value="sales" className="text-center">المبيعات والإيرادات</TabsTrigger>
+          <TabsTrigger value="costs" className="text-center">التكاليف</TabsTrigger>
+          <TabsTrigger value="profitability" className="text-center">الربحية</TabsTrigger>
+        </TabsList>
+      </div>
       
-      {/* Sales Tab Content */}
-      <TabsContent value="sales" className="mt-0">
-        <SalesTabContent 
-          salesTrendData={salesTrendData}
-          businessParams={businessParams}
-          breakEvenProgress={breakEvenProgress}
-          breakEvenUnits={breakEvenUnits}
-        />
+      <TabsContent value="sales" className="space-y-6">
+        <SalesTabContent kpiData={kpiData} />
       </TabsContent>
       
-      {/* Costs Tab Content */}
-      <TabsContent value="costs" className="mt-0">
-        <CostsTabContent 
-          costBreakdownData={costBreakdownData}
-          businessParams={businessParams}
-          calculationResults={calculationResults}
-        />
+      <TabsContent value="costs" className="space-y-6">
+        <CostsTabContent kpiData={kpiData} />
       </TabsContent>
       
-      {/* Profitability Tab Content */}
-      <TabsContent value="profitability" className="mt-0">
-        <ProfitabilityTabContent 
-          salesTrendData={salesTrendData}
-          profitMargin={profitMargin}
-          calculationResults={calculationResults}
-        />
+      <TabsContent value="profitability" className="space-y-6">
+        <ProfitabilityTabContent kpiData={kpiData} calculationResults={calculationResults} />
       </TabsContent>
     </Tabs>
   );

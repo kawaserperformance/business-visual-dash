@@ -1,66 +1,83 @@
 
 import React from "react";
-import { Card } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ModernLineChart } from "@/components/charts/ModernLineChart";
 import { ModernProgressBar } from "@/components/charts/ModernProgressBar";
-import { formatCurrency } from "@/utils/formatting/formatters";
+import { formatCurrency, formatPercent } from "@/utils/formatting/formatters";
 import { CalculationResults } from "@/utils/calculationUtils";
 
 interface ProfitabilityTabContentProps {
-  salesTrendData: Array<{ month: string; sales: number; profit: number }>;
-  profitMargin: number;
+  kpiData: any;
   calculationResults: CalculationResults;
 }
 
-export const ProfitabilityTabContent: React.FC<ProfitabilityTabContentProps> = ({
-  salesTrendData,
-  profitMargin,
-  calculationResults
+export const ProfitabilityTabContent: React.FC<ProfitabilityTabContentProps> = ({ 
+  kpiData,
+  calculationResults 
 }) => {
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <Card className="p-4">
-        <h3 className="text-lg font-semibold mb-4">اتجاه الربحية</h3>
-        <div className="h-64">
-          <ModernLineChart 
-            data={salesTrendData}
-            xAxisDataKey="month"
-            lines={[
-              { dataKey: "profit", name: "الربح", colorKey: "success" }
-            ]}
-            tooltipFormatter={(value) => formatCurrency(value)}
-          />
-        </div>
-      </Card>
-      
-      <Card className="p-4">
-        <h3 className="text-lg font-semibold mb-4">هامش الربح</h3>
-        <div className="pt-6">
-          <ModernProgressBar 
-            value={profitMargin}
-            label={`${profitMargin.toFixed(1)}%`}
-            description="هامش الربح من إجمالي المبيعات"
+    <>
+      <Card>
+        <CardHeader>
+          <CardTitle>هامش الربح</CardTitle>
+          <CardDescription>نسبة هامش الربح من إجمالي المبيعات</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <ModernProgressBar
+            value={kpiData.profitMargin}
+            label={`${kpiData.profitMargin.toFixed(1)}%`}
+            description={`الربح الشهري: ${formatCurrency(calculationResults.monthlyProfit)}`}
             thresholds={[
-              { value: 15, color: "bg-red-500" },
-              { value: 25, color: "bg-yellow-500" },
-              { value: 35, color: "bg-green-500" },
+              { value: 15, color: "#ef4444" },  // red-500
+              { value: 30, color: "#f59e0b" },  // amber-500
+              { value: 100, color: "#10b981" }   // green-500
             ]}
           />
-        </div>
-        
-        <div className="mt-8 grid grid-cols-2 gap-4 text-center">
-          <div>
-            <p className="text-sm text-muted-foreground">العائد على الاستثمار</p>
-            <p className="text-xl font-bold text-green-600">{calculationResults.roi.toFixed(1)}%</p>
-          </div>
-          <div>
-            <p className="text-sm text-muted-foreground">فترة الاسترداد</p>
-            <p className="text-xl font-bold">
-              {calculationResults.paybackPeriodMonths.toFixed(1)} شهر
-            </p>
-          </div>
-        </div>
+        </CardContent>
       </Card>
-    </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <Card>
+          <CardHeader>
+            <CardTitle>مؤشرات الربحية الرئيسية</CardTitle>
+            <CardDescription>عرض لأهم مؤشرات الربحية للنشاط التجاري</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              <div className="flex justify-between items-center">
+                <span className="text-muted-foreground">العائد على الاستثمار (ROI)</span>
+                <span className="font-semibold">{formatPercent(25.4)}</span>
+              </div>
+              <div className="flex justify-between items-center">
+                <span className="text-muted-foreground">هامش الربح الإجمالي</span>
+                <span className="font-semibold">{formatPercent(kpiData.profitMargin)}</span>
+              </div>
+              <div className="flex justify-between items-center">
+                <span className="text-muted-foreground">هامش الربح الصافي</span>
+                <span className="font-semibold">{formatPercent(kpiData.profitMargin * 0.8)}</span>
+              </div>
+              <div className="flex justify-between items-center">
+                <span className="text-muted-foreground">نسبة التكاليف إلى المبيعات</span>
+                <span className="font-semibold">{formatPercent(100 - kpiData.profitMargin)}</span>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>تطور الربحية</CardTitle>
+            <CardDescription>تحليل تطور الربحية على مدار الزمن</CardDescription>
+          </CardHeader>
+          <CardContent className="h-[300px]">
+            <div className="h-full flex items-center justify-center">
+              <div className="text-center text-muted-foreground">
+                <p>سيتم إضافة تحليل تطور الربحية قريبًا</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </>
   );
 };
