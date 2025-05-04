@@ -85,7 +85,7 @@ export default function BreakEven() {
           {/* مخطط نقطة التعادل الرئيسي - يحتل عرض الشاشة كاملاً */}
           <div>
             <LazyChart
-              componentPath="dashboard/BreakEvenChart"
+              componentPath="BreakEvenChart"
               props={{
                 data: breakEvenChartData,
                 breakEvenPoint: results.breakEvenUnits,
@@ -101,7 +101,7 @@ export default function BreakEven() {
           {/* تحليل الربح المستهدف - يحتل عرض الشاشة كاملاً */}
           <div>
             <LazyChart
-              componentPath="dashboard/target-profit/TargetProfitAnalysis"
+              componentPath="target-profit/TargetProfitAnalysis"
               props={{
                 businessParams: businessParams,
                 results: results,
@@ -119,7 +119,7 @@ export default function BreakEven() {
             {/* التوصيات - يأخذ 2/3 من العرض في الشاشات المتوسطة والكبيرة */}
             <div className="md:col-span-2">
               <LazyChart
-                componentPath="dashboard/RecommendationsCard"
+                componentPath="RecommendationsCard"
                 props={{
                   businessParams: businessParams,
                   results: results,
@@ -135,7 +135,7 @@ export default function BreakEven() {
             {/* مخطط الربحية - يأخذ 1/3 من العرض في الشاشات المتوسطة والكبيرة */}
             <div>
               <LazyChart
-                componentPath="dashboard/ProfitabilityChart"
+                componentPath="ProfitabilityChart"
                 props={{
                   revenue: results.totalMonthlySales,
                   costs: results.totalMonthlyCost,
@@ -152,7 +152,7 @@ export default function BreakEven() {
           {/* مخطط توزيع التكاليف - يحتل عرض الشاشة كاملاً */}
           <div>
             <LazyChart
-              componentPath="dashboard/CostBreakdownChart"
+              componentPath="CostBreakdownChart"
               props={{
                 data: useMemo(() => {
                   if (!businessParams || businessParams.monthlyFixedCost <= 0) {
@@ -175,7 +175,7 @@ export default function BreakEven() {
           {/* مخططات اتجاهات التكاليف - يحتل عرض الشاشة كاملاً */}
           <div>
             <LazyChart
-              componentPath="dashboard/CostTrendsChart"
+              componentPath="CostTrendsChart"
               props={{
                 businessParams: businessParams,
                 results: results,
