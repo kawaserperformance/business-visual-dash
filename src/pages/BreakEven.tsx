@@ -101,7 +101,7 @@ export default function BreakEven() {
           {/* تحليل الربح المستهدف - يحتل عرض الشاشة كاملاً */}
           <div>
             <LazyChart
-              componentPath="dashboard/TargetProfitAnalysis"
+              componentPath="dashboard/target-profit/TargetProfitAnalysis"
               props={{
                 businessParams: businessParams,
                 results: results,

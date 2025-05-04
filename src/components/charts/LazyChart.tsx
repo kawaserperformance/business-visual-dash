@@ -27,11 +27,31 @@ export const LazyChart = ({
 
   // استخدام lazy لتحميل المكون ديناميكيًا عند الحاجة فقط
   const DynamicChart = lazy(() => {
-    // لاحظ أن هذا التنسيق يحل مشكلة 'default' is missing
-    return import(`../dashboard/${componentPath.split('/').pop()}`)
+    // تحديد المسار الصحيح للمكون استنادًا إلى componentPath
+    // سيدعم هذا كلاً من المسارات المباشرة والمسارات ذات المكونات الفرعية
+    let importPath;
+    
+    // التعامل مع المسارات التي تحتوي على مجلدات فرعية
+    if (componentPath.includes('/')) {
+      importPath = `../dashboard/${componentPath}`;
+    } else {
+      // المسار التقليدي (المكون مباشرة في مجلد dashboard)
+      importPath = `../dashboard/${componentPath}`;
+    }
+    
+    return import(importPath)
       .then(module => {
         setIsLoaded(true);
-        return { default: module[componentPath.split('/').pop() || ''] };
+        // استخدم آخر جزء من المسار كاسم للمكون
+        const componentName = componentPath.split('/').pop() || '';
+        
+        if (!module[componentName]) {
+          console.error(`المكون ${componentName} غير موجود في ${importPath}`);
+          setHasError(true);
+          return { default: (props: any) => <ChartError /> };
+        }
+        
+        return { default: module[componentName] };
       })
       .catch(error => {
         console.error(`فشل في تحميل المكون: ${componentPath}`, error);
