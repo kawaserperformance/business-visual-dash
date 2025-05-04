@@ -62,13 +62,13 @@ export const FinancialPlanForm: React.FC<FinancialPlanFormProps> = ({
   // Handle the form submission from FinancialInputs
   const handleFinancialInputSubmit = (formData: any) => {
     // Map the input values to the FinancialPlan structure
-    const financialPlanData = {
-      monthlyFixedCost: formData.monthlyFixedCost,
-      monthlyVariableCostMargin: formData.monthlyVariableCost, // Note: renamed from monthlyVariableCost
-      expectedMonthlyUnits: formData.monthlyVolume, // Note: renamed from monthlyVolume
-      unitPrice: formData.unitPrice,
-      initialInvestment: formData.initialInvestment,
-      marketingBudget: formData.marketingBudget
+    const financialPlanData: Partial<FinancialPlan> = {
+      monthlyFixedCost: Number(formData.monthlyFixedCost),
+      monthlyVariableCostMargin: Number(formData.monthlyVariableCost), // Note: renamed from monthlyVariableCost
+      expectedMonthlyUnits: Number(formData.monthlyVolume), // Note: renamed from monthlyVolume
+      unitPrice: Number(formData.unitPrice || 0),
+      initialInvestment: Number(formData.initialInvestment || 0),
+      marketingBudget: Number(formData.marketingBudget || 0)
     };
 
     onUpdate(financialPlanData);

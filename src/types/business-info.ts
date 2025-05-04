@@ -112,6 +112,8 @@ export interface FinancialPlan {
     expenses: number[];
     profit: number[];
   };
+  unitPrice?: number;
+  marketingBudget?: number;
 }
 
 // Marketing Strategy
@@ -247,7 +249,9 @@ export const DEFAULT_BUSINESS_INFO: BusinessInformation = {
     startupCosts: [],
     financialGoals: ["تحقيق عائد استثمار بنسبة 25% خلال 3 سنوات"],
     estimatedROI: 25,
-    breakEvenPoint: 12
+    breakEvenPoint: 12,
+    unitPrice: 0,
+    marketingBudget: 0
   },
   marketingStrategy: {
     budget: 120000,
