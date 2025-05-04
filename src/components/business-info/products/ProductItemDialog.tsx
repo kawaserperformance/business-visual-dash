@@ -7,7 +7,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { calculateProfitMargin } from "../form-utils/productCalculator";
-import { Form, FormItem, FormLabel, FormControl, FormMessage } from "@/components/ui/form";
 
 interface ProductItemDialogProps {
   isOpen: boolean;
@@ -59,27 +58,25 @@ export const ProductItemDialog: React.FC<ProductItemDialogProps> = ({
             أدخل بيانات المنتج أو الخدمة بدقة لتحليل التكاليف والأرباح بشكل صحيح.
           </DialogDescription>
         </DialogHeader>
-        <Form>
+        <form className="space-y-4">
           <div className="grid gap-4 py-4">
-            <FormItem className="space-y-2">
-              <FormLabel htmlFor="name">
+            <div className="space-y-2">
+              <Label htmlFor="name">
                 اسم المنتج/الخدمة
                 <span className="text-destructive"> *</span>
-              </FormLabel>
-              <FormControl>
-                <Input
-                  id="name"
-                  name="name"
-                  value={formData.name}
-                  onChange={handleInputChange}
-                  placeholder="أدخل اسم المنتج أو الخدمة"
-                  className={getFieldError("name") ? "border-destructive" : ""}
-                />
-              </FormControl>
+              </Label>
+              <Input
+                id="name"
+                name="name"
+                value={formData.name}
+                onChange={handleInputChange}
+                placeholder="أدخل اسم المنتج أو الخدمة"
+                className={getFieldError("name") ? "border-destructive" : ""}
+              />
               {getFieldError("name") && (
-                <FormMessage>{getFieldError("name")}</FormMessage>
+                <p className="text-sm font-medium text-destructive">{getFieldError("name")}</p>
               )}
-            </FormItem>
+            </div>
             
             <div className="space-y-2">
               <Label htmlFor="description">وصف المنتج/الخدمة</Label>
@@ -94,49 +91,45 @@ export const ProductItemDialog: React.FC<ProductItemDialogProps> = ({
             </div>
             
             <div className="grid grid-cols-2 gap-4">
-              <FormItem className="space-y-2">
-                <FormLabel htmlFor="unitCost">
+              <div className="space-y-2">
+                <Label htmlFor="unitCost">
                   تكلفة الوحدة
                   <span className="text-destructive"> *</span>
-                </FormLabel>
-                <FormControl>
-                  <Input
-                    id="unitCost"
-                    name="unitCost"
-                    type="number"
-                    value={formData.unitCost}
-                    onChange={handleInputChange}
-                    min={0}
-                    step={0.01}
-                    className={getFieldError("unitCost") ? "border-destructive" : ""}
-                  />
-                </FormControl>
+                </Label>
+                <Input
+                  id="unitCost"
+                  name="unitCost"
+                  type="number"
+                  value={formData.unitCost}
+                  onChange={handleInputChange}
+                  min={0}
+                  step={0.01}
+                  className={getFieldError("unitCost") ? "border-destructive" : ""}
+                />
                 {getFieldError("unitCost") && (
-                  <FormMessage>{getFieldError("unitCost")}</FormMessage>
+                  <p className="text-sm font-medium text-destructive">{getFieldError("unitCost")}</p>
                 )}
-              </FormItem>
+              </div>
               
-              <FormItem className="space-y-2">
-                <FormLabel htmlFor="sellingPrice">
+              <div className="space-y-2">
+                <Label htmlFor="sellingPrice">
                   سعر البيع
                   <span className="text-destructive"> *</span>
-                </FormLabel>
-                <FormControl>
-                  <Input
-                    id="sellingPrice"
-                    name="sellingPrice"
-                    type="number"
-                    value={formData.sellingPrice}
-                    onChange={handleInputChange}
-                    min={0}
-                    step={0.01}
-                    className={getFieldError("sellingPrice") ? "border-destructive" : ""}
-                  />
-                </FormControl>
+                </Label>
+                <Input
+                  id="sellingPrice"
+                  name="sellingPrice"
+                  type="number"
+                  value={formData.sellingPrice}
+                  onChange={handleInputChange}
+                  min={0}
+                  step={0.01}
+                  className={getFieldError("sellingPrice") ? "border-destructive" : ""}
+                />
                 {getFieldError("sellingPrice") && (
-                  <FormMessage>{getFieldError("sellingPrice")}</FormMessage>
+                  <p className="text-sm font-medium text-destructive">{getFieldError("sellingPrice")}</p>
                 )}
-              </FormItem>
+              </div>
             </div>
             
             <div className="space-y-2">
@@ -157,7 +150,7 @@ export const ProductItemDialog: React.FC<ProductItemDialogProps> = ({
               </p>
             </div>
           </div>
-        </Form>
+        </form>
         <DialogFooter>
           <Button variant="outline" onClick={() => setIsOpen(false)}>
             إلغاء
