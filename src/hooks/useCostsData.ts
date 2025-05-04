@@ -40,7 +40,7 @@ export const useCostsData = (
     const recommendations = [];
     
     // التحقق من نسبة هامش الأمان
-    const safetyMarginPercentage = calculationResults.marginOfSafetyPercentage || 0;
+    const safetyMarginPercentage = calculationResults.marginOfSafetyPercent || 0;
     if (safetyMarginPercentage < 20) {
       recommendations.push({
         title: "زيادة هامش الأمان",
@@ -82,7 +82,7 @@ export const useCostsData = (
       breakEvenRatio: isNaN(breakEvenRatio) ? 0 : breakEvenRatio,
       profitabilityIndex: isNaN(profitabilityIndex) ? 0 : profitabilityIndex,
       costPerUnitSold: calculationResults.totalMonthlyCost / businessParams.monthlyUnits,
-      contributionMarginRatio: calculationResults.contributionMarginPerUnit / calculationResults.sellingPrice
+      contributionMarginRatio: calculationResults.contributionMargin / calculationResults.sellingPrice
     };
   }, [businessParams, calculationResults]);
 

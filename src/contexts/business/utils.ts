@@ -38,6 +38,7 @@ export const syncBusinessInfoWithParams = (businessInfo: BusinessInformation | n
       profitMarginPercent: businessInfo.productsServices.averageProfitMargin || 30,
       variableCostPercent: businessInfo.financialPlan.monthlyVariableCostPercent || 10,
       marketingCosts: {
+        marketingBudget: businessInfo.marketingStrategy.marketingBudget || 120000,
         advertisingCostPercent: businessInfo.marketingStrategy.advertisingCostPercent || 10,
         advertisingTaxRate: businessInfo.marketingStrategy.advertisingTaxRate || 0.15,
         contentProductionCost: businessInfo.marketingStrategy.contentProductionCost || 15000,

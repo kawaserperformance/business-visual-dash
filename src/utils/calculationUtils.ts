@@ -7,7 +7,6 @@
 // Export types
 export type { 
   BusinessParams, 
-  MarketingCosts,
   FunnelDistribution,
   FunnelBudget,
   CalculationResults 
@@ -17,7 +16,7 @@ export type {
 export { 
   calculateBusinessMetrics,
   calculateTargetProfitUnits,
-  calculateMarginOfSafety,
+  // Note: Using 'calculateMarginOfSafety' is not exported from core module
   calculateFunnelBudget
 } from './calculations/core';
 

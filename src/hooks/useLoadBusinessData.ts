@@ -75,13 +75,14 @@ export const useLoadBusinessData = (
         const productsServices = response.data.productsServices;
         
         updateBusinessParams({
-          monthlyUnits: financialPlan.expectedMonthlyUnits || 1000,
+          monthlyUnits: financialPlan.monthlyUnits || 1000,
           unitDirectCost: productsServices.averageUnitCost || 3500,
           monthlyFixedCost: financialPlan.monthlyFixedCost || 60000,
-          profitMargin: (productsServices.averageProfitMargin / 100) || 0.3,
-          variableCostMargin: (financialPlan.monthlyVariableCostMargin / 100) || 0.1,
+          profitMarginPercent: productsServices.averageProfitMargin || 30,
+          variableCostPercent: financialPlan.monthlyVariableCostPercent || 10,
           marketingCosts: {
-            advertisingCostPercentage: marketingStrategy?.advertisingCostPercentage || 10,
+            marketingBudget: marketingStrategy?.marketingBudget || 120000,
+            advertisingCostPercent: marketingStrategy?.advertisingCostPercent || 10,
             advertisingTaxRate: 0.14,
             contentProductionCost: marketingStrategy?.contentProductionCost || 15000,
             influencerCost: marketingStrategy?.influencerMarketingCost || 30000,

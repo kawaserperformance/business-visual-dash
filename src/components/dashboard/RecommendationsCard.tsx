@@ -33,10 +33,10 @@ export function RecommendationsCard({
         icon: <LineChartIcon className="h-6 w-6" />,
         priority: "high",
       });
-    } else if (results.marginOfSafetyPercentage && results.marginOfSafetyPercentage < 20) {
+    } else if (results.marginOfSafetyPercent && results.marginOfSafetyPercent < 20) {
       recommendationsList.push({
         title: "هامش أمان منخفض",
-        description: `هامش الأمان الحالي لديك ${results.marginOfSafetyPercentage?.toFixed(1)}% من المبيعات. يوصى بزيادة المبيعات أو خفض التكاليف لتحقيق هامش أمان أكبر.`,
+        description: `هامش الأمان الحالي لديك ${results.marginOfSafetyPercent?.toFixed(1)}% من المبيعات. يوصى بزيادة المبيعات أو خفض التكاليف لتحقيق هامش أمان أكبر.`,
         icon: <AlertCircleIcon className="h-6 w-6" />,
         priority: "medium",
       });
@@ -53,10 +53,10 @@ export function RecommendationsCard({
     }
 
     // توصية تكلفة الوحدة
-    if (results.unitCostWithVariableMargin > results.sellingPrice * 0.7) {
+    if (results.unitCostWithVariable > results.sellingPrice * 0.7) {
       recommendationsList.push({
         title: "تكلفة الوحدة مرتفعة نسبياً",
-        description: `تكلفة الوحدة تشكل ${((results.unitCostWithVariableMargin / results.sellingPrice) * 100).toFixed(0)}% من سعر البيع. محاولة تقليل التكاليف المباشرة ستساعد في تحسين هامش الربح.`,
+        description: `تكلفة الوحدة تشكل ${((results.unitCostWithVariable / results.sellingPrice) * 100).toFixed(0)}% من سعر البيع. محاولة تقليل التكاليف المباشرة ستساعد في تحسين هامش الربح.`,
         icon: <BellIcon className="h-6 w-6" />,
         priority: "medium",
       });

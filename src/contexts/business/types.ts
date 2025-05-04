@@ -34,7 +34,8 @@ export const defaultBusinessParams: BusinessParams = {
     bofu: 20
   },
   marketingCosts: {
-    advertisingCostPercent: 10,
+    marketingBudget: 120000, // Added missing required field
+    advertisingCostPercent: 10, 
     advertisingTaxRate: 0.14,
     contentProductionCost: 15000,
     influencerCost: 30000,

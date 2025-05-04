@@ -50,6 +50,7 @@ export const useBusinessDataOperations = ({
             profitMarginPercent: data.productsServices.averageProfitMargin || 30,
             variableCostPercent: data.financialPlan.monthlyVariableCostPercent || 10,
             marketingCosts: {
+              marketingBudget: data.marketingStrategy.marketingBudget || 120000,
               advertisingCostPercent: data.marketingStrategy.advertisingCostPercent || 10,
               advertisingTaxRate: data.marketingStrategy.advertisingTaxRate || 0.15,
               contentProductionCost: data.marketingStrategy.contentProductionCost || 15000,
@@ -70,10 +71,7 @@ export const useBusinessDataOperations = ({
       }
     } catch (error) {
       console.error("Error fetching business info:", error);
-      notification.error({
-        title: "خطأ في جلب البيانات",
-        message: "تعذر جلب بيانات النشاط التجاري من الخادم."
-      });
+      notification.error("خطأ في جلب البيانات", "تعذر جلب بيانات النشاط التجاري من الخادم.");
       
       // Initialize with default business info
       const defaultInfo = initializeDefaultBusinessInfo();
@@ -90,15 +88,15 @@ export const useBusinessDataOperations = ({
     
     try {
       setIsLoading(true);
-      const result = await syncBusinessInfo(userId, businessInfo, lastSyncedAt);
+      const result = await syncBusinessInfo(userId, businessInfo);
       
-      if (result && result.data) {
+      if (result) {
         // Update local state with synced data
-        setBusinessInfo(result.data);
+        setBusinessInfo(result);
         
-        // Update last synced time
-        if (setLastSyncedAt && result.synced_at) {
-          setLastSyncedAt(new Date(result.synced_at));
+        // Update last synced time if provided by API
+        if (setLastSyncedAt) {
+          setLastSyncedAt(new Date());
         }
         
         // Reset pending changes flag
@@ -106,14 +104,11 @@ export const useBusinessDataOperations = ({
           setHasPendingChanges(false);
         }
         
-        return result.data;
+        return result;
       }
     } catch (error) {
       console.error("Error syncing business info:", error);
-      notification.error({
-        title: "خطأ في المزامنة",
-        message: "تعذر مزامنة البيانات مع الخادم. سيتم حفظ التغييرات محلياً."
-      });
+      notification.error("خطأ في المزامنة", "تعذر مزامنة البيانات مع الخادم. سيتم حفظ التغييرات محلياً.");
     } finally {
       setIsLoading(false);
     }

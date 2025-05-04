@@ -1,174 +1,296 @@
-
-import React from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { useToast } from "@/components/ui/use-toast";
-import { BusinessParams } from "@/utils/calculationUtils";
-import { useNavigate } from "react-router-dom";
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useBusinessContext } from '@/contexts/BusinessContext';
+import { notification } from '@/utils/notification';
 
 export default function GuidedInput() {
-  const { toast } = useToast();
   const navigate = useNavigate();
-  const [step, setStep] = React.useState(1);
-  const [params, setParams] = React.useState<Partial<BusinessParams>>({
+  const { updateBusinessParams, businessParams } = useBusinessContext();
+  
+  // Initialize with current business params or defaults
+  const initialParams = {
+    monthlyUnits: businessParams.monthlyUnits || 1000,
+    unitDirectCost: businessParams.unitDirectCost || 3500,
+    monthlyFixedCost: businessParams.monthlyFixedCost || 60000,
+    profitMarginPercent: businessParams.profitMarginPercent || 30,
+    variableCostPercent: businessParams.variableCostPercent || 10,
+    initialInvestment: businessParams.initialInvestment || 500000,
     marketingCosts: {
-      advertisingCostPercentage: 0,
-      advertisingTaxRate: 0,
-      contentProductionCost: 0,
-      influencerCost: 0,
-      marketingTeamCost: 0
-    }
-  });
-
-  const questions = [
-    {
-      id: "monthlyUnits",
-      question: "كم عدد الوحدات التي تتوقع إنتاجها شهرياً؟",
-      helper: "هذا يساعدنا في حساب التكاليف والإيرادات المتوقعة",
+      marketingBudget: 120000,
+      advertisingCostPercent: 10, // Fixed property name
+      advertisingTaxRate: 0.14,
+      contentProductionCost: 15000,
+      influencerCost: 30000,
+      marketingTeamCost: 25000,
     },
-    {
-      id: "unitDirectCost",
-      question: "ما هي تكلفة إنتاج الوحدة الواحدة؟",
-      helper: "التكلفة المباشرة لإنتاج وحدة واحدة من المنتج",
-    },
-    {
-      id: "monthlyFixedCost",
-      question: "ما هي التكاليف الثابتة الشهرية؟",
-      helper: "مثل الإيجارات والرواتب الثابتة",
-    },
-    {
-      id: "profitMargin",
-      question: "ما هو هامش الربح المستهدف؟",
-      helper: "نسبة من 0 إلى 1 (مثال: 0.3 تعني 30%)",
-    },
-    {
-      id: "marketingCosts.advertisingCostPercentage",
-      question: "ما هي نسبة ميزانية الإعلانات من المبيعات؟",
-      helper: "النسبة المئوية من إجمالي المبيعات (مثال: 10 تعني 10%)",
-    },
-  ];
-
-  const handleNext = () => {
-    if (step < questions.length) {
-      setStep(step + 1);
-    } else {
-      // Save data to localStorage for persistence between pages
-      const existingData = localStorage.getItem('businessParams');
-      const businessParams = existingData ? JSON.parse(existingData) : {};
-      
-      // Merge new params with existing data
-      const updatedParams = {
-        ...businessParams,
-        ...params
-      };
-      
-      // Save updated params
-      localStorage.setItem('businessParams', JSON.stringify(updatedParams));
-      
-      toast({
-        title: "تم إدخال البيانات بنجاح",
-        description: "يمكنك الآن مشاهدة التحليل في لوحة القيادة",
-      });
-      
-      // Navigate to dashboard after successful data submission
-      // Use setTimeout to ensure toast is visible before navigation
-      setTimeout(() => {
-        navigate('/dashboard');
-      }, 1000);
+    funnelDistribution: {
+      tofu: businessParams.funnelDistribution?.tofu || 40,
+      mofu: businessParams.funnelDistribution?.mofu || 30,
+      bofu: businessParams.funnelDistribution?.bofu || 30
     }
   };
-
-  const currentQuestion = questions[step - 1];
-
+  
+  const [localParams, setLocalParams] = useState(initialParams);
+  const [activeTab, setActiveTab] = useState('production');
+  
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
+    
+    // Handle nested properties
     if (name.includes('.')) {
       const [parent, child] = name.split('.');
-      
-      if (parent === 'marketingCosts') {
-        setParams(prev => ({
-          ...prev,
-          marketingCosts: {
-            ...prev.marketingCosts,
-            [child]: parseFloat(value) || 0
-          }
-        }));
-      } else {
-        // Handle other nested objects if needed in the future
-        setParams(prev => {
-          // Create a type-safe way to handle the parent object
-          const parentObj = prev[parent as keyof typeof prev];
-          if (parentObj && typeof parentObj === 'object') {
-            return {
-              ...prev,
-              [parent]: {
-                ...parentObj,
-                [child]: parseFloat(value) || 0
-              }
-            };
-          }
-          return prev;
-        });
-      }
+      setLocalParams({
+        ...localParams,
+        [parent]: {
+          ...localParams[parent as keyof typeof localParams],
+          [child]: Number(value)
+        }
+      });
     } else {
-      setParams({
-        ...params,
-        [name]: parseFloat(value) || 0,
+      setLocalParams({
+        ...localParams,
+        [name]: Number(value)
       });
     }
   };
-
-  const getInputValue = (): string => {
-    if (currentQuestion.id.includes('.')) {
-      const [parent, child] = currentQuestion.id.split('.');
+  
+  const handleSubmit = () => {
+    try {
+      // Update business params with local values
+      updateBusinessParams(localParams);
       
-      if (parent === 'marketingCosts' && params.marketingCosts) {
-        return String(params.marketingCosts[child as keyof typeof params.marketingCosts] || '');
-      }
+      // Show success notification
+      notification.success({
+        title: "تم حفظ البيانات",
+        message: "تم تحديث معلمات النشاط التجاري بنجاح"
+      });
       
-      return '';
+      // Navigate to dashboard
+      navigate('/dashboard');
+    } catch (error) {
+      notification.error({
+        title: "خطأ في حفظ البيانات",
+        message: "حدث خطأ أثناء تحديث معلمات النشاط التجاري"
+      });
     }
-    return String(params[currentQuestion.id as keyof typeof params] || '');
   };
-
+  
   return (
-    <div className="container mx-auto py-8">
-      <Card className="max-w-2xl mx-auto">
+    <div className="container mx-auto py-10">
+      <Card className="w-full max-w-4xl mx-auto">
         <CardHeader>
-          <CardTitle>إدخال بيانات المشروع</CardTitle>
+          <CardTitle>إدخال بيانات النشاط التجاري</CardTitle>
+          <CardDescription>
+            أدخل البيانات الأساسية لنشاطك التجاري لحساب نقطة التعادل والتحليلات المالية
+          </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-6">
-          <div className="space-y-4">
-            <div className="text-lg font-medium">{currentQuestion.question}</div>
-            <p className="text-sm text-muted-foreground">{currentQuestion.helper}</p>
-            <div className="space-y-2">
-              <Label htmlFor={currentQuestion.id}>القيمة</Label>
-              <Input
-                id={currentQuestion.id}
-                name={currentQuestion.id}
-                type="number"
-                value={getInputValue()}
-                onChange={handleInputChange}
-                className="text-left"
-                dir="ltr"
-              />
-            </div>
-          </div>
-          <div className="flex justify-between">
-            <Button
-              variant="outline"
-              onClick={() => setStep(step - 1)}
-              disabled={step === 1}
-            >
-              السابق
-            </Button>
-            <Button onClick={handleNext}>
-              {step === questions.length ? "إنهاء" : "التالي"}
-            </Button>
-          </div>
+        <CardContent>
+          <Tabs value={activeTab} onValueChange={setActiveTab}>
+            <TabsList className="grid grid-cols-3 mb-8">
+              <TabsTrigger value="production">الإنتاج والمبيعات</TabsTrigger>
+              <TabsTrigger value="costs">التكاليف</TabsTrigger>
+              <TabsTrigger value="marketing">التسويق</TabsTrigger>
+            </TabsList>
+            
+            <TabsContent value="production" className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="monthlyUnits">عدد الوحدات المتوقع إنتاجها شهرياً</Label>
+                  <Input
+                    id="monthlyUnits"
+                    name="monthlyUnits"
+                    type="number"
+                    value={localParams.monthlyUnits}
+                    onChange={handleInputChange}
+                    min="1"
+                  />
+                </div>
+                
+                <div className="space-y-2">
+                  <Label htmlFor="unitDirectCost">تكلفة إنتاج المنتج المباشرة (متوسط الوحدة)</Label>
+                  <Input
+                    id="unitDirectCost"
+                    name="unitDirectCost"
+                    type="number"
+                    value={localParams.unitDirectCost}
+                    onChange={handleInputChange}
+                    min="0"
+                    step="0.01"
+                  />
+                </div>
+                
+                <div className="space-y-2">
+                  <Label htmlFor="profitMarginPercent">هامش الربح المتوقع (%)</Label>
+                  <Input
+                    id="profitMarginPercent"
+                    name="profitMarginPercent"
+                    type="number"
+                    value={localParams.profitMarginPercent}
+                    onChange={handleInputChange}
+                    min="0"
+                    max="100"
+                    step="1"
+                  />
+                  <p className="text-xs text-muted-foreground">قيمة بين 0 و 100 (مثال: 30 تعني 30%)</p>
+                </div>
+                
+                <div className="space-y-2">
+                  <Label htmlFor="variableCostPercent">هامش التكلفة المتغيرة لإنتاج كل قطعة جديدة (%)</Label>
+                  <Input
+                    id="variableCostPercent"
+                    name="variableCostPercent"
+                    type="number"
+                    value={localParams.variableCostPercent}
+                    onChange={handleInputChange}
+                    min="0"
+                    max="100"
+                    step="1"
+                  />
+                  <p className="text-xs text-muted-foreground">قيمة بين 0 و 100 (مثال: 10 تعني 10%)</p>
+                </div>
+              </div>
+            </TabsContent>
+            
+            <TabsContent value="costs" className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="monthlyFixedCost">التكاليف الثابتة الشهرية</Label>
+                  <Input
+                    id="monthlyFixedCost"
+                    name="monthlyFixedCost"
+                    type="number"
+                    value={localParams.monthlyFixedCost}
+                    onChange={handleInputChange}
+                    min="0"
+                    step="100"
+                  />
+                  <p className="text-xs text-muted-foreground">مثل الإيجار والرواتب الثابتة والمرافق</p>
+                </div>
+                
+                <div className="space-y-2">
+                  <Label htmlFor="initialInvestment">الاستثمار الأولي</Label>
+                  <Input
+                    id="initialInvestment"
+                    name="initialInvestment"
+                    type="number"
+                    value={localParams.initialInvestment}
+                    onChange={handleInputChange}
+                    min="0"
+                    step="1000"
+                  />
+                  <p className="text-xs text-muted-foreground">إجمالي رأس المال المستثمر في بدء النشاط</p>
+                </div>
+              </div>
+            </TabsContent>
+            
+            <TabsContent value="marketing" className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="marketingCosts.marketingBudget">ميزانية التسويق الشهرية</Label>
+                  <Input
+                    id="marketingCosts.marketingBudget"
+                    name="marketingCosts.marketingBudget"
+                    type="number"
+                    value={localParams.marketingCosts.marketingBudget}
+                    onChange={handleInputChange}
+                    min="0"
+                    step="100"
+                  />
+                </div>
+                
+                <div className="space-y-2">
+                  <Label htmlFor="marketingCosts.advertisingCostPercent">نسبة تكلفة الإعلانات من الإيرادات (%)</Label>
+                  <Input
+                    id="marketingCosts.advertisingCostPercent"
+                    name="marketingCosts.advertisingCostPercent"
+                    type="number"
+                    value={localParams.marketingCosts.advertisingCostPercent}
+                    onChange={handleInputChange}
+                    min="0"
+                    max="100"
+                    step="0.1"
+                  />
+                </div>
+                
+                <div className="space-y-2">
+                  <Label htmlFor="marketingCosts.contentProductionCost">تكلفة إنتاج المحتوى الشهرية</Label>
+                  <Input
+                    id="marketingCosts.contentProductionCost"
+                    name="marketingCosts.contentProductionCost"
+                    type="number"
+                    value={localParams.marketingCosts.contentProductionCost}
+                    onChange={handleInputChange}
+                    min="0"
+                    step="100"
+                  />
+                </div>
+                
+                <div className="space-y-2">
+                  <Label htmlFor="marketingCosts.influencerCost">تكلفة التسويق بالمؤثرين الشهرية</Label>
+                  <Input
+                    id="marketingCosts.influencerCost"
+                    name="marketingCosts.influencerCost"
+                    type="number"
+                    value={localParams.marketingCosts.influencerCost}
+                    onChange={handleInputChange}
+                    min="0"
+                    step="100"
+                  />
+                </div>
+                
+                <div className="space-y-2">
+                  <Label htmlFor="marketingCosts.marketingTeamCost">تكلفة فريق التسويق الشهرية</Label>
+                  <Input
+                    id="marketingCosts.marketingTeamCost"
+                    name="marketingCosts.marketingTeamCost"
+                    type="number"
+                    value={localParams.marketingCosts.marketingTeamCost}
+                    onChange={handleInputChange}
+                    min="0"
+                    step="100"
+                  />
+                </div>
+                
+                <div className="space-y-2">
+                  <Label htmlFor="marketingCosts.advertisingTaxRate">معدل ضريبة الإعلانات (%)</Label>
+                  <Input
+                    id="marketingCosts.advertisingTaxRate"
+                    name="marketingCosts.advertisingTaxRate"
+                    type="number"
+                    value={localParams.marketingCosts.advertisingTaxRate * 100}
+                    onChange={(e) => {
+                      const value = Number(e.target.value) / 100;
+                      setLocalParams({
+                        ...localParams,
+                        marketingCosts: {
+                          ...localParams.marketingCosts,
+                          advertisingTaxRate: value
+                        }
+                      });
+                    }}
+                    min="0"
+                    max="100"
+                    step="0.1"
+                  />
+                  <p className="text-xs text-muted-foreground">أدخل النسبة المئوية (مثال: 14 تعني 14%)</p>
+                </div>
+              </div>
+            </TabsContent>
+          </Tabs>
         </CardContent>
+        <CardFooter className="flex justify-between">
+          <Button variant="outline" onClick={() => navigate('/dashboard')}>
+            إلغاء
+          </Button>
+          <Button onClick={handleSubmit}>
+            حفظ وعرض النتائج
+          </Button>
+        </CardFooter>
       </Card>
     </div>
   );

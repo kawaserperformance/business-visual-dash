@@ -1,47 +1,73 @@
 
-import { BusinessParams } from '../types/business';
-import { calculateBusinessMetrics } from '../calculations/core';
+import { BusinessParams } from "../types/business";
+import { calculateBusinessMetrics } from "../calculations/core";
 
 /**
- * Generate sensitivity analysis scenarios
+ * Generate sensitivity scenarios for different business parameters
+ * @param baseParams Base business parameters
+ * @returns Array of sensitivity scenarios
  */
-export function generateSensitivityScenarios(params: BusinessParams): any[] {
-  const baseResults = calculateBusinessMetrics(params);
-  const scenarios = [
-    { name: "الحالة الأساسية", unitChange: 0, priceChange: 0, fixedCostChange: 0 },
-    { name: "زيادة الإنتاج 20%", unitChange: 20, priceChange: 0, fixedCostChange: 0 },
-    { name: "خفض الإنتاج 20%", unitChange: -20, priceChange: 0, fixedCostChange: 0 },
-    { name: "زيادة السعر 10%", unitChange: 0, priceChange: 10, fixedCostChange: 0 },
-    { name: "خفض السعر 10%", unitChange: 0, priceChange: -10, fixedCostChange: 0 },
-    { name: "زيادة التكاليف الثابتة 15%", unitChange: 0, priceChange: 0, fixedCostChange: 15 },
-    { name: "خفض التكاليف الثابتة 15%", unitChange: 0, priceChange: 0, fixedCostChange: -15 },
-    { name: "سيناريو متفائل", unitChange: 20, priceChange: 10, fixedCostChange: -10 },
-    { name: "سيناريو متشائم", unitChange: -15, priceChange: -5, fixedCostChange: 10 }
-  ];
+export const generateSensitivityScenarios = (baseParams: BusinessParams) => {
+  const scenarios = [];
   
-  return scenarios.map(scenario => {
-    // Create modified parameters
-    const modifiedParams = { ...params };
+  // Generate price variations (-15% to +15%)
+  for (let i = -15; i <= 15; i += 5) {
+    if (i === 0) continue; // Skip the baseline scenario
     
-    // Apply unit change
-    modifiedParams.monthlyUnits = params.monthlyUnits * (1 + scenario.unitChange / 100);
+    const params = { ...baseParams };
+    const profitMarginAdjustment = params.profitMarginPercent * (1 + i / 100);
     
-    // Apply price change (affects profit margin)
-    const currentPrice = params.unitDirectCost * (1 + params.profitMargin);
-    const newPrice = currentPrice * (1 + scenario.priceChange / 100);
-    modifiedParams.profitMargin = (newPrice / params.unitDirectCost) - 1;
-    
-    // Apply fixed cost change
-    modifiedParams.monthlyFixedCost = params.monthlyFixedCost * (1 + scenario.fixedCostChange / 100);
-    
-    // Calculate results with modified parameters
-    const results = calculateBusinessMetrics(modifiedParams);
-    
-    return {
-      ...scenario,
-      breakEvenUnits: results.breakEvenUnits,
-      profit: results.monthlyProfit,
-      roi: results.roi
+    const variantParams = { 
+      ...params,
+      profitMarginPercent: profitMarginAdjustment
     };
-  });
-}
+    
+    const results = calculateBusinessMetrics(variantParams);
+    
+    scenarios.push({
+      type: "price",
+      variant: `${i > 0 ? "+" : ""}${i}%`,
+      results,
+      params: variantParams,
+      change: i
+    });
+  }
+  
+  // Generate volume variations (-30% to +30%)
+  for (let i = -30; i <= 30; i += 10) {
+    if (i === 0) continue; // Skip the baseline scenario
+    
+    const params = { ...baseParams };
+    params.monthlyUnits = Math.round(params.monthlyUnits * (1 + i / 100));
+    
+    const results = calculateBusinessMetrics(params);
+    
+    scenarios.push({
+      type: "volume",
+      variant: `${i > 0 ? "+" : ""}${i}%`,
+      results,
+      params,
+      change: i
+    });
+  }
+  
+  // Generate cost variations (-20% to +20%)
+  for (let i = -20; i <= 20; i += 5) {
+    if (i === 0) continue; // Skip the baseline scenario
+    
+    const params = { ...baseParams };
+    params.unitDirectCost = params.unitDirectCost * (1 + i / 100);
+    
+    const results = calculateBusinessMetrics(params);
+    
+    scenarios.push({
+      type: "cost",
+      variant: `${i > 0 ? "+" : ""}${i}%`,
+      results,
+      params,
+      change: i
+    });
+  }
+  
+  return scenarios;
+};

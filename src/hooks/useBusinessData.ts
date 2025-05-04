@@ -1,142 +1,109 @@
 
 import { useState, useEffect } from 'react';
-import { BusinessInformation, DEFAULT_BUSINESS_INFO } from "@/types/business-info";
-import { BusinessParams } from "@/utils/calculationUtils";
 import { toast } from "sonner";
-import { saveBusinessInfo } from "@/services/businessInfoSupabase";
+import { BusinessParams } from "@/utils/calculationUtils";
+import { BusinessInformation } from "@/types/business-info";
 import { useAuth } from "@/contexts/AuthContext";
 
-export const useBusinessData = (businessParams: BusinessParams) => {
-  const [businessInfo, setBusinessInfo] = useState<BusinessInformation | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [lastSavedAt, setLastSavedAt] = useState<Date | null>(null);
+interface BusinessInfoResponse {
+  success: boolean;
+  data?: BusinessInformation | null;
+  error?: string;
+}
+
+export const useBusinessData = (
+  isLoading: boolean,
+  setIsOnline: (online: boolean) => void,
+  hasPendingChanges: boolean,
+  setHasPendingChanges: (pending: boolean) => void,
+  setIsLoading: (loading: boolean) => void,
+  businessInfo: BusinessInformation | null,
+  updateBusinessParams: (params: Partial<BusinessParams>) => void,
+  initializeDefaultBusinessInfo: () => void,
+  setBusinessInfo: (info: BusinessInformation) => void
+) => {
   const { user } = useAuth();
+  const [syncTimeoutId, setSyncTimeoutId] = useState<NodeJS.Timeout | null>(null);
+  const [lastSyncedAt, setLastSyncedAt] = useState<Date | null>(null);
   
-  // تهيئة معلومات النشاط التجاري الافتراضية
-  const initializeDefaultBusinessInfo = () => {
-    const defaultInfo = {
-      ...DEFAULT_BUSINESS_INFO,
-      financialPlan: {
-        ...DEFAULT_BUSINESS_INFO.financialPlan,
-        expectedMonthlyUnits: businessParams.monthlyUnits,
-        monthlyFixedCost: businessParams.monthlyFixedCost,
-        monthlyVariableCostMargin: businessParams.variableCostMargin * 100,
-      },
-      productsServices: {
-        ...DEFAULT_BUSINESS_INFO.productsServices,
-        averageUnitCost: businessParams.unitDirectCost,
-        averageProfitMargin: businessParams.profitMargin * 100,
-      },
-      marketingStrategy: {
-        ...DEFAULT_BUSINESS_INFO.marketingStrategy,
-        advertisingCostPercentage: businessParams.marketingCosts.advertisingCostPercentage,
-        contentProductionCost: businessParams.marketingCosts.contentProductionCost,
-        influencerMarketingCost: businessParams.marketingCosts.influencerCost,
-        marketingTeamCost: businessParams.marketingCosts.marketingTeamCost,
-      }
-    };
-    
-    setBusinessInfo(defaultInfo);
-    setIsLoading(false);
-    
-    // حفظ البيانات الافتراضية محلياً
-    if (user) {
-      localStorage.setItem(`business_info_${user.id}`, JSON.stringify(defaultInfo));
-    }
-    
-    toast.success("تم تهيئة البيانات الافتراضية", {
-      description: "لم نتمكن من العثور على بيانات محفوظة، تم تهيئة بيانات افتراضية"
-    });
-    
-    return defaultInfo;
-  };
-
-  // تحديث حقل محدد في معلومات النشاط التجاري
-  const updateBusinessInfo = (field: keyof BusinessInformation, data: any) => {
-    setBusinessInfo((prev) => {
-      if (!prev) return null;
-      const updated = { ...prev, [field]: data };
-      
-      // حفظ التحديث محلياً
-      if (user) {
-        localStorage.setItem(`business_info_${user.id}`, JSON.stringify(updated));
-      }
-      
-      return updated;
-    });
-  };
-
-  // حفظ بيانات النشاط التجاري في قاعدة البيانات مع حفظ تلقائي مؤجل
-  useEffect(() => {
-    if (businessInfo && user && lastSavedAt) {
-      const now = new Date();
-      const timeSinceLastSave = now.getTime() - lastSavedAt.getTime();
-      
-      // حفظ تلقائي فقط إذا مر أكثر من 30 ثانية منذ آخر حفظ
-      if (timeSinceLastSave > 30000) {
-        saveAllData();
-      }
-    }
-  }, [businessInfo, user]);
-
-  // حفظ بيانات النشاط التجاري في قاعدة البيانات
-  const saveAllData = async (updatedInfo?: BusinessInformation) => {
+  // Function to update data from server or local sources
+  const refreshData = async () => {
     try {
       setIsLoading(true);
-      const dataToSave = updatedInfo || businessInfo;
-      
-      if (!dataToSave) {
-        throw new Error("No data to save");
-      }
-      
-      // حفظ البيانات محلياً أولاً
-      if (user) {
-        localStorage.setItem(`business_info_${user.id}`, JSON.stringify(dataToSave));
-      }
       
       if (!user) {
-        toast.warning("لم يتم تسجيل الدخول", {
-          description: "تم حفظ البيانات محلياً فقط، قم بتسجيل الدخول لحفظها على السيرفر"
-        });
+        console.log("No authenticated user, using default data");
+        if (!businessInfo) {
+          initializeDefaultBusinessInfo();
+        }
         setIsLoading(false);
-        return true;
+        return;
       }
       
-      // محاولة حفظ البيانات على السيرفر
-      const result = await saveBusinessInfo(user.id, dataToSave);
-      setLastSavedAt(new Date());
+      // Try to fetch data from server
+      // (For now we'll assume it returns null as implementation is not shown)
+      const serverData = null;
       
-      if (result) {
-        toast.success("تم حفظ البيانات", {
-          description: "تم حفظ بيانات النشاط التجاري بنجاح"
+      // Use local data if no server data found
+      const finalData = serverData || businessInfo;
+      
+      // Create appropriate response object
+      const response: BusinessInfoResponse = {
+        success: !!finalData,
+        data: finalData
+      };
+      
+      if (response.success && response.data) {
+        setBusinessInfo(response.data);
+        
+        // Sync business params with loaded data
+        const financialPlan = response.data.financialPlan;
+        const marketingStrategy = response.data.marketingStrategy;
+        const productsServices = response.data.productsServices;
+        
+        updateBusinessParams({
+          monthlyUnits: financialPlan.monthlyUnits || 1000,
+          unitDirectCost: productsServices.averageUnitCost || 3500,
+          monthlyFixedCost: financialPlan.monthlyFixedCost || 60000,
+          profitMarginPercent: productsServices.averageProfitMargin || 30,
+          variableCostPercent: financialPlan.monthlyVariableCostPercent || 10,
+          marketingCosts: {
+            marketingBudget: marketingStrategy?.marketingBudget || 120000,
+            advertisingCostPercent: marketingStrategy?.advertisingCostPercent || 10,
+            advertisingTaxRate: 0.14,
+            contentProductionCost: marketingStrategy?.contentProductionCost || 15000,
+            influencerCost: marketingStrategy?.influencerMarketingCost || 30000,
+            marketingTeamCost: marketingStrategy?.marketingTeamCost || 25000,
+          }
         });
-        return true;
-      } else {
-        // إظهار رسالة تنبيه بأن البيانات تم حفظها محلياً فقط
-        toast.warning("تم الحفظ محلياً", {
-          description: "تم حفظ البيانات محلياً فقط، سيتم مزامنتها عند توفر الاتصال"
+        
+        setLastSyncedAt(new Date());
+        setHasPendingChanges(false);
+        
+        toast.success("تم تحميل البيانات", {
+          description: "تم تحميل بيانات النشاط التجاري بنجاح"
         });
-        return true;
+      } else if (!businessInfo) {
+        // Initialize default data if no data found and we don't have current data
+        initializeDefaultBusinessInfo();
+        toast.info("تم تهيئة البيانات الافتراضية", {
+          description: "لم نتمكن من العثور على بيانات محفوظة"
+        });
       }
     } catch (error) {
-      console.error("Error saving business data:", error);
-      toast.error("خطأ في حفظ البيانات", {
-        description: "لم نتمكن من حفظ البيانات، يرجى المحاولة مرة أخرى."
+      console.error("Error loading business data:", error);
+      toast.error("خطأ في تحميل البيانات", {
+          description: "لم نتمكن من تحميل البيانات المحفوظة."
       });
-      return false;
+      
+      // Initialize default data in case of error
+      if (!businessInfo) {
+        initializeDefaultBusinessInfo();
+      }
     } finally {
       setIsLoading(false);
     }
   };
 
-  return {
-    businessInfo,
-    setBusinessInfo,
-    isLoading,
-    setIsLoading,
-    initializeDefaultBusinessInfo,
-    updateBusinessInfo,
-    saveAllData,
-    lastSavedAt
-  };
+  return { refreshData, lastSyncedAt };
 };

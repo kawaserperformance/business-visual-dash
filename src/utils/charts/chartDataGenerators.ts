@@ -1,129 +1,86 @@
 
-import { BusinessParams, CalculationResults } from '../types/business';
+import { BusinessParams, CalculationResults } from "../types/business";
 
 /**
- * توليد نقاط البيانات لمخطط نقطة التعادل مع تحسينات في الأداء والمظهر
+ * Generate break even chart data
+ * @param businessParams Business parameters
+ * @param results Calculation results
  */
-export function generateBreakEvenChartData(params: BusinessParams, results: CalculationResults) {
-  if (!params || !results) {
-    console.warn("Missing required parameters for chart generation");
-    return [];
-  }
-
-  // تحديد الحد الأقصى للوحدات بشكل ديناميكي
-  const breakEvenUnitsValue = results.breakEvenUnits || 0;
-  const currentUnitsValue = params.monthlyUnits || 0;
-  const targetUnitsValue = results.targetProfitUnits || 0;
+export const generateBreakEvenChartData = (businessParams: BusinessParams, results: CalculationResults) => {
+  const { monthlyFixedCost } = businessParams;
+  const { unitCostWithVariable, sellingPrice, breakEvenUnits } = results;
   
-  // حساب أقصى قيمة مع ضمان وجود هامش إضافي مناسب
-  let maxUnits = Math.max(
-    currentUnitsValue * 1.2, 
-    breakEvenUnitsValue * 1.2,
-    targetUnitsValue * 1.1
-  );
+  // Generate chart data around the break-even point
+  const maxUnits = Math.max(businessParams.monthlyUnits, Math.ceil(breakEvenUnits * 1.5));
+  const increment = Math.max(1, Math.floor(maxUnits / 20));
   
-  // ضمان وجود قيم متعددة على المحور
-  if (maxUnits <= 0) maxUnits = 1000;
-  
-  // تحسين عدد نقاط البيانات بناءً على عرض الشاشة لتحسين الأداء والوضوح
-  const isSmallScreen = window.innerWidth < 768;
-  const dataPoints = isSmallScreen ? 8 : 12;
-  
-  // حساب خطوة الزيادة بين كل نقطة
-  const unitStep = maxUnits / dataPoints;
-  
-  // حساب التكاليف الثابتة (التكاليف الشهرية الثابتة + تكاليف التسويق الثابتة)
-  const fixedCosts = params.monthlyFixedCost + (results.fixedMarketingCost || 0);
-  
-  // إنشاء مصفوفة نقاط البيانات
-  return Array.from({ length: dataPoints + 1 }, (_, i) => {
-    const units = Math.max(0, i * unitStep);
-    
-    // حساب الإيرادات بناءً على عدد الوحدات وسعر البيع
-    const revenue = units * results.sellingPrice;
-    
-    // حساب التكاليف المتغيرة والإعلانات
-    const variableCost = units * params.unitDirectCost * (1 + params.variableCostMargin);
-    const advertisingPercentage = params.marketingCosts?.advertisingCostPercentage || 0;
-    const advertisingCost = revenue * (advertisingPercentage / 100);
-    
-    // حساب إجمالي التكاليف والأرباح
-    const totalCost = fixedCosts + variableCost + advertisingCost;
+  return Array.from({ length: 20 }, (_, i) => {
+    const units = i * increment;
+    const revenue = units * sellingPrice;
+    const totalCost = monthlyFixedCost + (units * unitCostWithVariable);
     const profit = revenue - totalCost;
     
-    // إضافة علامة خاصة لنقطة التعادل
-    const isBreakEvenPoint = units >= breakEvenUnitsValue && 
-                            units - unitStep < breakEvenUnitsValue;
-    
     return {
-      units: Math.round(units),
-      revenue: Math.max(0, revenue),
-      totalCost: Math.max(0, totalCost),
-      fixedCost: fixedCosts,
-      profit: profit,
-      isBreakEvenPoint: isBreakEvenPoint
+      units,
+      revenue,
+      totalCost,
+      profit,
+      isBreakEvenPoint: units >= breakEvenUnits && (units - increment) < breakEvenUnits
     };
   });
-}
+};
 
 /**
- * توليد بيانات مخطط توزيع التكاليف مع تحسينات في الألوان والعرض
+ * Generate cost breakdown data for pie/donut charts
+ * @param businessParams Business parameters
+ * @param results Calculation results
  */
-export function generateCostBreakdownData(params: BusinessParams, results: CalculationResults) {
-  if (!params || !results) return [];
+export const generateCostBreakdownData = (businessParams: BusinessParams, results: CalculationResults) => {
+  const { monthlyFixedCost } = businessParams;
   
-  const fixedCost = params.monthlyFixedCost || 0;
-  const variableCost = results.monthlyVariableCost || 0;
+  // Calculate variable costs excluding marketing costs
+  const variableCost = businessParams.monthlyUnits * businessParams.unitDirectCost * 
+                       (1 + (businessParams.variableCostPercent / 100));
+  
+  // Get total marketing costs
   const marketingCost = results.totalMarketingCost || 0;
   
-  // التحقق من وجود قيم سالبة أو صفرية
-  const hasNonPositiveValues = fixedCost <= 0 && variableCost <= 0 && marketingCost <= 0;
-  if (hasNonPositiveValues) return [];
+  // Advertising costs (part of marketing costs)
+  const advertisingCost = results.totalMonthlySales * (businessParams.marketingCosts.advertisingCostPercent / 100);
+  
+  // Fixed costs excluding marketing
+  const fixedNonMarketingCost = monthlyFixedCost;
   
   return [
-    { name: "تكاليف ثابتة", value: fixedCost, color: "#2563eb", percentage: 0 },
-    { name: "تكاليف متغيرة", value: variableCost, color: "#0d9488", percentage: 0 },
-    { name: "تكاليف التسويق", value: marketingCost, color: "#7c3aed", percentage: 0 }
-  ].map(item => {
-    const totalCost = fixedCost + variableCost + marketingCost;
-    const percentage = totalCost > 0 ? (item.value / totalCost) * 100 : 0;
-    return {
-      ...item,
-      percentage: Math.round(percentage * 10) / 10 // تقريب لرقم عشري واحد
-    };
-  }).filter(item => item.value > 0); // استبعاد العناصر بقيمة صفر
-}
+    { name: "التكاليف الثابتة", value: fixedNonMarketingCost },
+    { name: "التكاليف المتغيرة", value: variableCost },
+    { name: "الإعلانات", value: advertisingCost },
+    { name: "تكاليف التسويق الأخرى", value: marketingCost - advertisingCost }
+  ];
+};
 
 /**
- * توليد بيانات توزيع تكاليف التسويق مع تحسينات في الحسابات والعرض
+ * Generate marketing cost breakdown data
+ * @param businessParams Business parameters
+ * @param results Calculation results
  */
-export function generateMarketingCostData(params: BusinessParams, results: CalculationResults) {
-  if (!params || !results || !params.marketingCosts) return [];
+export const generateMarketingCostData = (businessParams: BusinessParams, results: CalculationResults) => {
+  const { marketingCosts } = businessParams;
   
-  const { marketingCosts } = params;
-  const totalMonthlySales = results.totalMonthlySales || 0;
+  // Advertising cost with tax calculation
+  const advertisingCost = results.totalMonthlySales * (marketingCosts.advertisingCostPercent / 100);
+  const advertisingTax = advertisingCost * marketingCosts.advertisingTaxRate;
   
-  // حساب تكلفة الإعلانات بشكل صحيح
-  const advertisingCost = (marketingCosts.advertisingCostPercentage / 100) * totalMonthlySales;
-  const contentCost = marketingCosts.contentProductionCost || 0;
-  const influencerCost = marketingCosts.influencerCost || 0;
-  const teamCost = marketingCosts.marketingTeamCost || 0;
-  
-  const totalCost = advertisingCost + contentCost + influencerCost + teamCost;
-  
-  // التحقق من وجود قيم موجبة
-  if (totalCost <= 0) return [];
+  // Fixed marketing costs
+  const contentCost = marketingCosts.contentProductionCost;
+  const influencerCost = marketingCosts.influencerCost;
+  const teamCost = marketingCosts.marketingTeamCost;
   
   return [
-    { name: "الإعلانات", value: advertisingCost, color: "#2563eb", percentage: 0 },
-    { name: "إنتاج المحتوى", value: contentCost, color: "#0d9488", percentage: 0 },
-    { name: "المؤثرين", value: influencerCost, color: "#7c3aed", percentage: 0 },
-    { name: "فريق التسويق", value: teamCost, color: "#f59e0b", percentage: 0 }
-  ].map(item => {
-    const percentage = totalCost > 0 ? (item.value / totalCost) * 100 : 0;
-    return {
-      ...item,
-      percentage: Math.round(percentage * 10) / 10 // تقريب لرقم عشري واحد
-    };
-  }).filter(item => item.value > 0); // استبعاد العناصر بقيمة صفر
-}
+    { name: "تكلفة الإعلانات", value: advertisingCost },
+    { name: "ضريبة الإعلانات", value: advertisingTax },
+    { name: "إنتاج المحتوى", value: contentCost },
+    { name: "التسويق بالمؤثرين", value: influencerCost },
+    { name: "فريق التسويق", value: teamCost }
+  ];
+};
