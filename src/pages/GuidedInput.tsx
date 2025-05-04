@@ -47,7 +47,7 @@ export default function GuidedInput() {
       setLocalParams({
         ...localParams,
         [parent]: {
-          ...localParams[parent as keyof typeof localParams],
+          ...(localParams[parent as keyof typeof localParams] || {}),
           [child]: Number(value)
         }
       });
