@@ -1,9 +1,9 @@
 
 import React from "react";
-import { NewSidebar } from "@/components/dashboard/NewSidebar";
 import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
 import { DashboardSyncIndicator } from "@/components/dashboard/DashboardSyncIndicator";
-import { SidebarProvider } from "@/components/ui/sidebar";
+import UserProfileButton from "@/components/auth/UserProfileButton";
+import { TopNavigationMenu } from "@/components/dashboard/TopNavigationMenu";
 
 export interface DashboardLayoutProps {
   children: React.ReactNode;
@@ -17,19 +17,21 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   subheading 
 }) => {
   return (
-    <SidebarProvider>
-      <div className="bg-background min-h-screen flex flex-col w-full">
-        <DashboardHeader heading={heading} subheading={subheading} />
-        <div className="flex flex-1">
-          <NewSidebar />
-          <main className="flex-1 p-4 md:p-6 overflow-x-hidden">
-            <div className="container mx-auto">
-              {children}
-            </div>
-            <DashboardSyncIndicator />
-          </main>
+    <div className="bg-background min-h-screen flex flex-col w-full">
+      <DashboardHeader heading={heading} subheading={subheading}>
+        <div className="flex-grow flex items-center justify-center md:justify-start">
+          <TopNavigationMenu />
         </div>
-      </div>
-    </SidebarProvider>
+        <div className="flex items-center space-x-2 sm:space-x-4 rtl:space-x-reverse">
+          <DashboardSyncIndicator />
+          <UserProfileButton />
+        </div>
+      </DashboardHeader>
+      <main className="flex-1 p-4 md:p-6 overflow-x-hidden">
+        <div className="container mx-auto">
+          {children}
+        </div>
+      </main>
+    </div>
   );
 };

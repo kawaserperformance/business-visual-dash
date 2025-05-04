@@ -89,7 +89,7 @@ export const BusinessInfoContent: React.FC<BusinessInfoContentProps> = ({
       />
 
       <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
-        {/* القائمة الجانبية للتنقل */}
+        {/* القائمة الجانبية للتنقل - الآن في شكل أصغر وموضعها اختياري */}
         <div className="md:col-span-3 lg:col-span-3">
           <BusinessSidebar 
             currentSection={currentSection}
