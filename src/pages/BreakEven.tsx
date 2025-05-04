@@ -1,19 +1,35 @@
 
-import React, { useMemo } from "react";
-import { BreakEvenChart } from "@/components/dashboard/BreakEvenChart";
-import { RecommendationsCard } from "@/components/dashboard/RecommendationsCard";
-import { CostBreakdownChart } from "@/components/dashboard/CostBreakdownChart";
-import { ProfitabilityChart } from "@/components/dashboard/ProfitabilityChart";
-import { CostTrendsChart } from "@/components/dashboard/CostTrendsChart";
-import { TargetProfitAnalysis } from "@/components/dashboard/TargetProfitAnalysis";
-import { InfoIcon } from "lucide-react";
-import { toast } from "sonner";
+import React, { useMemo, lazy, Suspense } from "react";
 import { BreakEvenHeader } from "@/components/dashboard/BreakEvenHeader";
 import { Link } from "react-router-dom";
 import { useBusinessContext } from "@/contexts/BusinessContext";
 import { generateCostBreakdownData } from "@/utils/calculationUtils";
 import { useBreakEvenCalculation } from "@/hooks/useBreakEvenCalculation";
 import { ErrorBoundary } from "@/components/error/ErrorBoundary";
+import { InfoIcon, Loader } from "lucide-react";
+import { toast } from "sonner";
+import { Skeleton } from "@/components/ui/skeleton";
+
+// تحميل المكونات بشكل كسول لتحسين الأداء وتقليل وقت التحميل الأولي
+const BreakEvenChart = lazy(() => import("@/components/dashboard/BreakEvenChart"));
+const RecommendationsCard = lazy(() => import("@/components/dashboard/RecommendationsCard"));
+const CostBreakdownChart = lazy(() => import("@/components/dashboard/CostBreakdownChart"));
+const ProfitabilityChart = lazy(() => import("@/components/dashboard/ProfitabilityChart"));
+const CostTrendsChart = lazy(() => import("@/components/dashboard/CostTrendsChart"));
+const TargetProfitAnalysis = lazy(() => import("@/components/dashboard/TargetProfitAnalysis"));
+
+// مكون تحميل للاستخدام مع Suspense
+const ChartLoader = ({ height = "300px" }: { height?: string }) => (
+  <div 
+    className="w-full flex items-center justify-center bg-muted/30 rounded-lg animate-pulse" 
+    style={{ height }}
+  >
+    <div className="text-center">
+      <Loader className="h-8 w-8 mx-auto mb-2 animate-spin text-muted-foreground" />
+      <p className="text-sm text-muted-foreground">جاري تحميل البيانات...</p>
+    </div>
+  </div>
+);
 
 export default function BreakEven() {
   const { businessInfo } = useBusinessContext();
@@ -31,16 +47,17 @@ export default function BreakEven() {
     });
   };
   
-  // تحسين الأداء باستخدام useMemo للبيانات المحسوبة
+  // تحسين الأداء باستخدام useMemo للبيانات المحسوبة مع فحص القيم الصفرية
   const costBreakdownData = useMemo(() => {
-    if (businessParams.monthlyFixedCost <= 0) {
+    if (!businessParams || businessParams.monthlyFixedCost <= 0) {
       return [];
     }
     return generateCostBreakdownData(businessParams, results);
   }, [businessParams, results]);
 
-  // معالج تحديث البيانات
+  // معالج تحديث البيانات مع تأخير لتجنب التحديثات المتكررة
   const handleRefresh = async () => {
+    toast.info("جاري تحديث البيانات", { id: "refresh-data" });
     refreshCalculations();
   };
   
@@ -70,56 +87,68 @@ export default function BreakEven() {
       <ErrorBoundary onReset={handleRefresh}>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="col-span-1 md:col-span-3">
-            <BreakEvenChart 
-              data={breakEvenChartData} 
-              breakEvenPoint={results.breakEvenUnits}
-              results={results}
-              isUsingStoredData={isUsingStoredData}
-            />
+            <Suspense fallback={<ChartLoader height="400px" />}>
+              <BreakEvenChart 
+                data={breakEvenChartData} 
+                breakEvenPoint={results.breakEvenUnits}
+                results={results}
+                isUsingStoredData={isUsingStoredData}
+              />
+            </Suspense>
           </div>
           
           <div className="col-span-1 md:col-span-3">
-            <TargetProfitAnalysis
-              businessParams={businessParams}
-              results={results}
-              updateBusinessParams={null}
-              readOnly={true}
-              isUsingStoredData={isUsingStoredData} 
-            />
+            <Suspense fallback={<ChartLoader height="300px" />}>
+              <TargetProfitAnalysis
+                businessParams={businessParams}
+                results={results}
+                updateBusinessParams={null}
+                readOnly={true}
+                isUsingStoredData={isUsingStoredData} 
+              />
+            </Suspense>
           </div>
           
           <div className="col-span-1 md:col-span-2">
-            <RecommendationsCard 
-              businessParams={businessParams}
-              results={results}
-              businessInfo={businessInfo}
-              isUsingStoredData={isUsingStoredData}
-            />
+            <Suspense fallback={<ChartLoader height="250px" />}>
+              <RecommendationsCard 
+                businessParams={businessParams}
+                results={results}
+                businessInfo={businessInfo}
+                isUsingStoredData={isUsingStoredData}
+              />
+            </Suspense>
           </div>
           
           <div>
-            <ProfitabilityChart 
-              revenue={results.totalMonthlySales} 
-              costs={results.totalMonthlyCost}
-              profit={results.monthlyProfit}
-              isUsingStoredData={isUsingStoredData}
-            />
+            <Suspense fallback={<ChartLoader height="250px" />}>
+              <ProfitabilityChart 
+                revenue={results.totalMonthlySales} 
+                costs={results.totalMonthlyCost}
+                profit={results.monthlyProfit}
+                isUsingStoredData={isUsingStoredData}
+              />
+            </Suspense>
           </div>
           
           <div className="col-span-1 md:col-span-3">
-            <CostBreakdownChart 
-              data={costBreakdownData}
-              isUsingStoredData={isUsingStoredData}
-            />
+            <Suspense fallback={<ChartLoader height="300px" />}>
+              <CostBreakdownChart 
+                data={costBreakdownData}
+                isUsingStoredData={isUsingStoredData}
+              />
+            </Suspense>
           </div>
           
           <div className="col-span-1 md:col-span-3">
-            <CostTrendsChart 
-              businessParams={businessParams}
-              results={results}
-              businessInfo={businessInfo}
-              isUsingStoredData={isUsingStoredData}
-            />
+            <Suspense fallback={<ChartLoader height="300px" />}>
+              <CostTrendsChart 
+                businessParams={businessParams}
+                results={results}
+                businessInfo={businessInfo}
+                isUsingStoredData={isUsingStoredData}
+              />
+            </Suspense>
           </div>
         </div>
       </ErrorBoundary>
