@@ -1,4 +1,3 @@
-
 // Business Information Types
 export interface BusinessInformation {
   id: string;
@@ -46,6 +45,7 @@ export interface ProductsServices {
   averageUnitCost?: number;
   averageSellingPrice?: number;
   averageProfitMargin?: number;
+  items?: ProductService[];
 }
 
 export interface ProductService {
@@ -68,8 +68,8 @@ export interface ProductService {
 export interface MarketInfo {
   targetMarket: string;
   targetAudience?: string;
-  marketSize: string;
-  marketShare?: string;
+  marketSize: string | number;
+  marketShare?: string | number;
   marketGrowthRate?: number;
   competitors: Competitor[];
   marketTrend: string;
@@ -88,7 +88,7 @@ export interface Competitor {
   name: string;
   strengths: string;
   weaknesses: string;
-  marketShare?: string;
+  marketShare?: string | number;
 }
 
 // Financial Plan
@@ -133,6 +133,9 @@ export interface MarketingStrategy {
     consideration: number;
     conversion: number;
     retention: number;
+    tofu?: number;
+    mofu?: number;
+    bofu?: number;
   };
 }
 
@@ -160,6 +163,11 @@ export interface BusinessRule {
   dateUpdated?: string;
 }
 
+// Add a compatibility field for components that use rules
+export interface BusinessRulesList extends Array<BusinessRule> {
+  rules?: BusinessRule[];
+}
+
 // Inventory
 export interface InventoryItem {
   id: string;
@@ -174,6 +182,17 @@ export interface InventoryItem {
   supplier: string;
   lastRestockDate: string;
   notes?: string;
+}
+
+// Marketing funnel distribution (for compatibility)
+export interface FunnelDistribution {
+  tofu: number;
+  mofu: number;
+  bofu: number;
+  awareness?: number;
+  consideration?: number;
+  conversion?: number;
+  retention?: number;
 }
 
 // Default Business Information
@@ -201,6 +220,7 @@ export const DEFAULT_BUSINESS_INFO: BusinessInformation = {
   productsServices: {
     products: [],
     services: [],
+    items: [],
     summary: "نقدم منتجات وخدمات تقنية مبتكرة",
     averageUnitCost: 3500,
     averageSellingPrice: 5000,
@@ -243,7 +263,10 @@ export const DEFAULT_BUSINESS_INFO: BusinessInformation = {
       awareness: 40,
       consideration: 30,
       conversion: 20,
-      retention: 10
+      retention: 10,
+      tofu: 40,
+      mofu: 30,
+      bofu: 30
     }
   },
   businessRules: [],

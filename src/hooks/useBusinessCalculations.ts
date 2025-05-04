@@ -1,112 +1,125 @@
-import { useState, useCallback, useMemo } from "react";
+
+import { useState, useEffect } from 'react';
+import { useBusinessContext } from '@/contexts/BusinessContext';
 import { 
   BusinessParams, 
-  CalculationResults,
-  calculateBusinessMetrics
-} from "@/utils/calculationUtils";
-import { BusinessInformation } from "@/types/business-info";
+  CalculationResults, 
+  calculateBusinessMetrics,
+  FunnelDistribution
+} from '@/utils/types/business';
+import { BusinessInformation } from '@/types/business-info';
 
-export const useBusinessCalculations = (
-  initialParams: BusinessParams
-) => {
-  const [businessParams, setBusinessParams] = useState<BusinessParams>(initialParams);
+// Define default funnel distribution
+const DEFAULT_FUNNEL_DISTRIBUTION: FunnelDistribution = {
+  tofu: 40,
+  mofu: 30,
+  bofu: 30,
+  awareness: 40,
+  consideration: 30,
+  conversion: 20,
+  retention: 10
+};
 
-  // Calculate all results based on the current business parameters
-  const calculationResults = useMemo<CalculationResults>(() => {
-    // Use the calculateBusinessMetrics function to get all our metrics
-    return calculateBusinessMetrics(businessParams);
-  }, [businessParams]);
+// Define default business parameters
+const DEFAULT_BUSINESS_PARAMS: BusinessParams = {
+  monthlyUnits: 1000,
+  unitDirectCost: 3500,
+  monthlyFixedCost: 60000,
+  profitMargin: 0.3,
+  variableCostMargin: 0.1,
+  marketingCosts: {
+    advertisingCostPercentage: 10,
+    advertisingTaxRate: 0.15,
+    contentProductionCost: 15000,
+    influencerCost: 30000,
+    marketingTeamCost: 25000
+  },
+  funnelDistribution: DEFAULT_FUNNEL_DISTRIBUTION
+};
+
+/**
+ * Custom hook for business calculations and metrics
+ */
+export const useBusinessCalculations = () => {
+  const [params, setParams] = useState<BusinessParams>(DEFAULT_BUSINESS_PARAMS);
+  const [results, setResults] = useState<CalculationResults>(() => calculateBusinessMetrics(DEFAULT_BUSINESS_PARAMS));
+  const { businessInfo } = useBusinessContext();
+
+  // Update calculations when parameters change
+  useEffect(() => {
+    setResults(calculateBusinessMetrics(params));
+  }, [params]);
+
+  // Sync with business info when it changes
+  useEffect(() => {
+    if (businessInfo) {
+      syncWithBusinessInfo(businessInfo);
+    }
+  }, [businessInfo]);
+
+  // Sync parameters with business info
+  const syncWithBusinessInfo = (info: BusinessInformation) => {
+    const { financialPlan, productsServices, marketingStrategy } = info;
+
+    // Map business info to calculation parameters
+    const updatedParams: BusinessParams = {
+      ...params,
+      monthlyUnits: financialPlan.expectedMonthlyUnits || params.monthlyUnits,
+      unitDirectCost: productsServices.averageUnitCost || params.unitDirectCost,
+      monthlyFixedCost: financialPlan.monthlyFixedCost || params.monthlyFixedCost,
+      profitMargin: (productsServices.averageProfitMargin || 30) / 100,
+      variableCostMargin: (financialPlan.monthlyVariableCostMargin || 10) / 100,
+      initialInvestment: financialPlan.initialInvestment || params.initialInvestment,
+      targetProfit: params.targetProfit,
+      marketingCosts: {
+        advertisingCostPercentage: marketingStrategy?.advertisingCostPercentage || 10,
+        advertisingTaxRate: marketingStrategy?.advertisingTaxRate || 0.15,
+        contentProductionCost: marketingStrategy?.contentProductionCost || 15000,
+        influencerCost: marketingStrategy?.influencerMarketingCost || 30000,
+        marketingTeamCost: marketingStrategy?.marketingTeamCost || 25000
+      },
+      // Map both old and new funnel distribution formats
+      funnelDistribution: {
+        tofu: marketingStrategy?.funnelDistribution?.tofu || 
+              marketingStrategy?.funnelDistribution?.awareness || 40,
+        mofu: marketingStrategy?.funnelDistribution?.mofu || 
+              marketingStrategy?.funnelDistribution?.consideration || 30,
+        bofu: marketingStrategy?.funnelDistribution?.bofu || 
+              marketingStrategy?.funnelDistribution?.conversion || 20,
+        awareness: marketingStrategy?.funnelDistribution?.awareness || 
+                 marketingStrategy?.funnelDistribution?.tofu || 40,
+        consideration: marketingStrategy?.funnelDistribution?.consideration || 
+                     marketingStrategy?.funnelDistribution?.mofu || 30,
+        conversion: marketingStrategy?.funnelDistribution?.conversion || 
+                  marketingStrategy?.funnelDistribution?.bofu || 20,
+        retention: marketingStrategy?.funnelDistribution?.retention || 10
+      }
+    };
+
+    setParams(updatedParams);
+  };
 
   // Update business parameters
-  const updateBusinessParams = useCallback((newParams: Partial<BusinessParams>) => {
-    setBusinessParams(prevParams => ({
-      ...prevParams,
+  const updateParams = (newParams: Partial<BusinessParams>) => {
+    setParams(prev => ({
+      ...prev,
       ...newParams,
-    }));
-  }, []);
-
-  // Enhanced sync function with improved handling of data structures and field mappings
-  const syncParamsWithBusinessInfo = useCallback((businessInfo: BusinessInformation | null): BusinessInformation | null => {
-    if (!businessInfo) return null;
-    
-    // Get the current parameters
-    const params = businessParams;
-    
-    // Create a copy of the business info to avoid mutation
-    const updatedInfo: BusinessInformation = { ...businessInfo };
-    
-    // Update the financial plan with the latest parameters
-    updatedInfo.financialPlan = {
-      ...updatedInfo.financialPlan,
-      monthlyFixedCost: params.monthlyFixedCost,
-      monthlyVariableCostMargin: params.variableCostMargin * 100,
-      expectedMonthlyUnits: params.monthlyUnits,
-      initialInvestment: params.initialInvestment || updatedInfo.financialPlan.initialInvestment,
-    };
-    
-    // Update products and services info
-    updatedInfo.productsServices = {
-      ...updatedInfo.productsServices,
-      averageUnitCost: params.unitDirectCost,
-      averageSellingPrice: calculationResults.sellingPrice,
-      averageProfitMargin: params.profitMargin * 100,
-    };
-    
-    // Update marketing strategy with enhanced field mapping
-    updatedInfo.marketingStrategy = {
-      ...updatedInfo.marketingStrategy,
-      // Map marketing costs fields with consistent naming
-      advertisingCostPercentage: params.marketingCosts.advertisingCostPercentage,
-      advertisingTaxRate: params.marketingCosts.advertisingTaxRate,
-      contentProductionCost: params.marketingCosts.contentProductionCost,
-      influencerMarketingCost: params.marketingCosts.influencerCost,
-      marketingTeamCost: params.marketingCosts.marketingTeamCost,
-      // Sync the funnel distribution
-      funnelDistribution: params.funnelDistribution,
-    };
-    
-    return updatedInfo;
-  }, [businessParams, calculationResults]);
-
-  // Also implement the reverse sync function to ensure two-way data consistency
-  const syncBusinessInfoWithParams = useCallback((businessInfo: BusinessInformation | null): BusinessParams => {
-    const currentParams = { ...businessParams };
-    
-    if (businessInfo) {
-      // Map financial plan data to params
-      currentParams.monthlyFixedCost = businessInfo.financialPlan.monthlyFixedCost || currentParams.monthlyFixedCost;
-      currentParams.monthlyUnits = businessInfo.financialPlan.expectedMonthlyUnits || currentParams.monthlyUnits;
-      currentParams.variableCostMargin = businessInfo.financialPlan.monthlyVariableCostMargin / 100 || currentParams.variableCostMargin;
-      currentParams.initialInvestment = businessInfo.financialPlan.initialInvestment || currentParams.initialInvestment;
-      
-      // Map products/services data
-      currentParams.unitDirectCost = businessInfo.productsServices.averageUnitCost || currentParams.unitDirectCost;
-      currentParams.profitMargin = businessInfo.productsServices.averageProfitMargin / 100 || currentParams.profitMargin;
-      
-      // Map marketing strategy data to marketing costs
-      currentParams.marketingCosts = {
-        ...currentParams.marketingCosts,
-        advertisingCostPercentage: businessInfo.marketingStrategy.advertisingCostPercentage || currentParams.marketingCosts.advertisingCostPercentage,
-        advertisingTaxRate: businessInfo.marketingStrategy.advertisingTaxRate || currentParams.marketingCosts.advertisingTaxRate,
-        contentProductionCost: businessInfo.marketingStrategy.contentProductionCost || currentParams.marketingCosts.contentProductionCost,
-        influencerCost: businessInfo.marketingStrategy.influencerMarketingCost || currentParams.marketingCosts.influencerCost,
-        marketingTeamCost: businessInfo.marketingStrategy.marketingTeamCost || currentParams.marketingCosts.marketingTeamCost,
-      };
-      
-      // Sync funnel distribution if available
-      if (businessInfo.marketingStrategy.funnelDistribution) {
-        currentParams.funnelDistribution = businessInfo.marketingStrategy.funnelDistribution;
+      marketingCosts: {
+        ...prev.marketingCosts,
+        ...(newParams.marketingCosts || {})
+      },
+      funnelDistribution: {
+        ...prev.funnelDistribution,
+        ...(newParams.funnelDistribution || {})
       }
-    }
-    
-    return currentParams;
-  }, [businessParams]);
+    }));
+  };
 
   return {
-    businessParams,
-    calculationResults,
-    updateBusinessParams,
-    syncParamsWithBusinessInfo,
-    syncBusinessInfoWithParams
+    params,
+    results,
+    updateParams,
+    resetToDefaults: () => setParams(DEFAULT_BUSINESS_PARAMS),
+    calculateMetrics: calculateBusinessMetrics
   };
 };

@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { MarketingStrategy, MarketingChannel } from "@/types/business-info";
 import { Card, CardContent } from "@/components/ui/card";
@@ -27,7 +26,10 @@ export const MarketingStrategyForm: React.FC<MarketingStrategyFormProps> = ({
   const [formData, setFormData] = useState<Omit<MarketingChannel, "id">>({
     name: "",
     budget: 0,
-    description: ""
+    description: "",
+    expectedROI: 0,
+    priority: "medium",
+    status: "planned"
   });
 
   const { formData: marketingData, updateField } = useBusinessForm<MarketingStrategy>({
@@ -57,7 +59,10 @@ export const MarketingStrategyForm: React.FC<MarketingStrategyFormProps> = ({
     setFormData({
       name: "",
       budget: 0,
-      description: ""
+      description: "",
+      expectedROI: 0,
+      priority: "medium",
+      status: "planned"
     });
     setIsDialogOpen(true);
   };
@@ -67,7 +72,10 @@ export const MarketingStrategyForm: React.FC<MarketingStrategyFormProps> = ({
     setFormData({
       name: channel.name,
       budget: channel.budget,
-      description: channel.description
+      description: channel.description,
+      expectedROI: channel.expectedROI,
+      priority: channel.priority,
+      status: channel.status
     });
     setIsDialogOpen(true);
   };

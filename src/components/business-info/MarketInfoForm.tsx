@@ -22,19 +22,14 @@ export const MarketInfoForm: React.FC<MarketInfoFormProps> = ({ data, onUpdate, 
     name: "",
     strengths: "",
     weaknesses: "",
-    marketShare: 0
+    marketShare: "0"  // Changed to string to match the type
   });
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     
-    if (name === "marketShare") {
-      onUpdate({ [name]: Number(value) });
-    } else if (name === "marketSize" || name === "marketGrowthRate") {
-      onUpdate({ [name]: Number(value) });
-    } else {
-      onUpdate({ [name]: value });
-    }
+    // Pass values as-is without conversion, types are now flexible in the interface
+    onUpdate({ [name]: value });
     
     if (onFieldChange) {
       onFieldChange();
@@ -45,7 +40,7 @@ export const MarketInfoForm: React.FC<MarketInfoFormProps> = ({ data, onUpdate, 
     const { name, value } = e.target;
     setFormData({
       ...formData,
-      [name]: name === "marketShare" ? Number(value) : value
+      [name]: value // Keep values as-is, interface now supports both types
     });
   };
 
@@ -55,7 +50,7 @@ export const MarketInfoForm: React.FC<MarketInfoFormProps> = ({ data, onUpdate, 
       name: "",
       strengths: "",
       weaknesses: "",
-      marketShare: 0
+      marketShare: "0"
     });
     setIsDialogOpen(true);
   };
@@ -66,7 +61,7 @@ export const MarketInfoForm: React.FC<MarketInfoFormProps> = ({ data, onUpdate, 
       name: competitor.name,
       strengths: competitor.strengths,
       weaknesses: competitor.weaknesses,
-      marketShare: competitor.marketShare || 0
+      marketShare: competitor.marketShare || "0"
     });
     setIsDialogOpen(true);
   };
@@ -149,11 +144,9 @@ export const MarketInfoForm: React.FC<MarketInfoFormProps> = ({ data, onUpdate, 
               <Input
                 id="marketSize"
                 name="marketSize"
-                type="number"
+                type="text"
                 value={data.marketSize}
                 onChange={handleInputChange}
-                min={0}
-                step={1000}
               />
             </div>
             
@@ -162,12 +155,9 @@ export const MarketInfoForm: React.FC<MarketInfoFormProps> = ({ data, onUpdate, 
               <Input
                 id="marketShare"
                 name="marketShare"
-                type="number"
+                type="text"
                 value={data.marketShare}
                 onChange={handleInputChange}
-                min={0}
-                max={100}
-                step={0.1}
               />
             </div>
             
@@ -176,12 +166,9 @@ export const MarketInfoForm: React.FC<MarketInfoFormProps> = ({ data, onUpdate, 
               <Input
                 id="marketGrowthRate"
                 name="marketGrowthRate"
-                type="number"
+                type="text"
                 value={data.marketGrowthRate}
                 onChange={handleInputChange}
-                min={0}
-                max={100}
-                step={0.1}
               />
             </div>
           </div>
@@ -288,12 +275,9 @@ export const MarketInfoForm: React.FC<MarketInfoFormProps> = ({ data, onUpdate, 
               <Input
                 id="marketShare"
                 name="marketShare"
-                type="number"
+                type="text"
                 value={formData.marketShare}
                 onChange={handleCompetitorInputChange}
-                min={0}
-                max={100}
-                step={0.1}
               />
             </div>
           </div>

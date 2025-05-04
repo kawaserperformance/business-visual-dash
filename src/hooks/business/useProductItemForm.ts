@@ -9,14 +9,26 @@ interface UseProductItemFormProps {
 }
 
 export const useProductItemForm = ({ initialData, currentItem }: UseProductItemFormProps) => {
-  const [formData, setFormData] = useState<Omit<ProductService, "id">>(initialData);
+  const [formData, setFormData] = useState<Omit<ProductService, "id">>({
+    name: initialData.name || "",
+    description: initialData.description || "",
+    unitCost: initialData.unitCost || 0,
+    sellingPrice: initialData.sellingPrice || 0,
+    profitMargin: initialData.profitMargin || 0,
+    type: initialData.type || "product",
+    price: initialData.price || 0,
+    cost: initialData.cost || 0,
+    category: initialData.category || "default"
+  });
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setFormData(prev => {
       const updatedData = {
         ...prev,
-        [name]: name === "name" || name === "description" ? value : Number(value) || 0
+        [name]: name === "name" || name === "description" || name === "type" || name === "category" 
+          ? value 
+          : Number(value) || 0
       };
       
       // Auto-calculate profit margin when cost or selling price changes

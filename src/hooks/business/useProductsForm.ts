@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { ProductsServices, ProductService } from "@/types/business-info";
 import { useFormValidation } from "@/hooks/business/useFormValidation";
@@ -20,7 +19,11 @@ export const useProductsForm = ({ data, onUpdate, onFieldChange }: UseProductsFo
     description: "",
     unitCost: 0,
     sellingPrice: 0,
-    profitMargin: 0
+    profitMargin: 0,
+    type: "product",
+    price: 0,
+    cost: 0,
+    category: "default"
   });
 
   // Use the useFormValidation hook for form validation
@@ -41,7 +44,9 @@ export const useProductsForm = ({ data, onUpdate, onFieldChange }: UseProductsFo
   // Update local state when external data changes
   useEffect(() => {
     if (data && JSON.stringify(data) !== JSON.stringify(productsData)) {
-      updateField('items', data.items || []);
+      if (data.items) {
+        updateField('items', data.items);
+      }
       updateField('averageUnitCost', data.averageUnitCost || 0);
       updateField('averageSellingPrice', data.averageSellingPrice || 0);
       updateField('averageProfitMargin', data.averageProfitMargin || 0);
@@ -56,7 +61,11 @@ export const useProductsForm = ({ data, onUpdate, onFieldChange }: UseProductsFo
       description: "",
       unitCost: 0,
       sellingPrice: 0,
-      profitMargin: 0
+      profitMargin: 0,
+      type: "product",
+      price: 0,
+      cost: 0,
+      category: "default"
     });
     setIsDialogOpen(true);
   };
@@ -67,9 +76,13 @@ export const useProductsForm = ({ data, onUpdate, onFieldChange }: UseProductsFo
     setFormData({
       name: item.name,
       description: item.description,
-      unitCost: item.unitCost,
-      sellingPrice: item.sellingPrice,
-      profitMargin: item.profitMargin
+      unitCost: item.unitCost || 0,
+      sellingPrice: item.sellingPrice || 0,
+      profitMargin: item.profitMargin || 0,
+      type: item.type || "product",
+      price: item.price || 0,
+      cost: item.cost || 0,
+      category: item.category || "default"
     });
     setIsDialogOpen(true);
   };
@@ -120,35 +133,35 @@ export const useProductsForm = ({ data, onUpdate, onFieldChange }: UseProductsFo
     }
     
     try {
-      const newItems = [...(Array.isArray(productsData.items) ? productsData.items : [])];
+      const safeItems = Array.isArray(productsData.items) ? productsData.items : [];
+      const newItems = [...safeItems];
       
       if (currentItem) {
-        // تعديل منتج موجود
+        // Edit existing item
         const index = newItems.findIndex(item => item.id === currentItem.id);
         if (index !== -1) {
           newItems[index] = { 
             ...newItems[index],
-            name: formData.name,
-            description: formData.description,
-            unitCost: formData.unitCost,
-            sellingPrice: formData.sellingPrice,
-            profitMargin: formData.profitMargin
+            ...formData,
+            id: currentItem.id
           };
         }
       } else {
-        // إضافة منتج جديد
+        // Add new item
         newItems.push({
           id: Date.now().toString(),
           ...formData
         });
       }
       
-      // حساب المتوسطات
+      // Calculate averages
       const averages = calculateProductAverages(newItems);
       
       updateField('items', newItems);
       onUpdate({
         items: newItems,
+        products: newItems.filter(item => item.type === "product"),
+        services: newItems.filter(item => item.type === "service"),
         ...averages
       });
       
@@ -162,14 +175,17 @@ export const useProductsForm = ({ data, onUpdate, onFieldChange }: UseProductsFo
 
   const handleDeleteItem = (id: string) => {
     try {
-      const newItems = (Array.isArray(productsData.items) ? productsData.items : []).filter(item => item.id !== id);
+      const safeItems = Array.isArray(productsData.items) ? productsData.items : [];
+      const newItems = safeItems.filter(item => item.id !== id);
       
-      // حساب المتوسطات
+      // Calculate averages
       const averages = calculateProductAverages(newItems);
       
       updateField('items', newItems);
       onUpdate({
         items: newItems,
+        products: newItems.filter(item => item.type === "product"),
+        services: newItems.filter(item => item.type === "service"),
         ...averages
       });
       

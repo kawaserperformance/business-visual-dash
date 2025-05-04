@@ -1,3 +1,4 @@
+
 import React, { createContext, useContext, ReactNode, useCallback } from 'react';
 import { BusinessInformation } from "@/types/business-info";
 import { BusinessParams, CalculationResults } from "@/utils/calculationUtils";
@@ -69,7 +70,7 @@ const BusinessProviderCore = ({ children }: { children: ReactNode }) => {
     // Set pending changes flag
     setHasPendingChanges(true);
     
-    // Log this update if needed
+    // Log this update if needed - use String() for symbol conversion
     console.log(`Business info updated: ${String(field)}`);
   }, [originalUpdateBusinessInfo, setHasPendingChanges]);
 

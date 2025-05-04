@@ -1,8 +1,7 @@
-
 import React, { useEffect, useState, useCallback, useMemo } from "react";
 import { useOutletContext } from "react-router-dom";
 import { ProductsServicesForm } from "@/components/business-info/ProductsServicesForm";
-import { BusinessInformation } from "@/types/business-info";
+import { BusinessInformation, ProductsServices } from "@/types/business-info";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { AlertCircle, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -38,22 +37,41 @@ export default function BusinessInfoProducts() {
     return () => clearTimeout(timeoutId);
   }, [scheduleAutoSave]);
   
-  // تخزين مؤقت لبيانات المنتجات لتحسين الأداء
-  const productsServices = useMemo(() => {
-    return businessInfo?.productsServices || {
-      items: [],
-      averageUnitCost: 0,
-      averageSellingPrice: 0,
-      averageProfitMargin: 0
+  // Prepare product services data
+  const productsServices = useMemo<ProductsServices>(() => {
+    if (!businessInfo?.productsServices) {
+      return {
+        products: [],
+        services: [],
+        items: [],
+        averageUnitCost: 0,
+        averageSellingPrice: 0,
+        averageProfitMargin: 0
+      };
+    }
+    
+    const ps = businessInfo.productsServices;
+    
+    // Ensure we have all the required fields
+    return {
+      products: ps.products || [],
+      services: ps.services || [],
+      items: ps.items || [...(ps.products || []), ...(ps.services || [])],
+      averageUnitCost: ps.averageUnitCost || 0,
+      averageSellingPrice: ps.averageSellingPrice || 0,
+      averageProfitMargin: ps.averageProfitMargin || 0
     };
   }, [businessInfo?.productsServices]);
   
   // استخدام useCallback لمنع إعادة الإنشاء غير الضروري
-  const handleUpdateProductsServices = useCallback(async (data: any) => {
+  const handleUpdateProductsServices = useCallback(async (data: Partial<ProductsServices>) => {
     setIsSaving(true);
     await handleOperation(
       async () => {
-        await updateBusinessInfo('productsServices', data);
+        await updateBusinessInfo('productsServices', {
+          ...productsServices,
+          ...data
+        });
         scheduleAutoSave();
         notification.success("تم تحديث المنتجات والخدمات", {
           description: "تم حفظ التغييرات بنجاح"
@@ -65,7 +83,7 @@ export default function BusinessInfoProducts() {
       }
     );
     setIsSaving(false);
-  }, [updateBusinessInfo, scheduleAutoSave, handleOperation]);
+  }, [updateBusinessInfo, scheduleAutoSave, handleOperation, productsServices]);
 
   const handleRefresh = useCallback(async (): Promise<void> => {
     if (refreshData) {

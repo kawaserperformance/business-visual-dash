@@ -12,7 +12,7 @@ export const syncParamsWithBusinessInfo = (businessInfo: BusinessInformation) =>
     
     // Update financial plan data
     if (updatedBusinessInfo.financialPlan) {
-      // Fixed: Use String() to convert the symbol to string
+      // Use String() to convert any symbols to strings
       console.log(`Syncing params with business info: ${String(updatedBusinessInfo.financialPlan)}`);
     }
     

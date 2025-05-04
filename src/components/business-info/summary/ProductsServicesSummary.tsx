@@ -10,15 +10,17 @@ interface ProductsServicesSummaryProps {
 
 export const ProductsServicesSummary: React.FC<ProductsServicesSummaryProps> = ({ productsServices }) => {
   // تحسين التحقق من وجود منتجات وخدمات قبل عرضها
-  const hasItems = productsServices && 
-    Array.isArray(productsServices.items) && 
-    productsServices.items.length > 0;
+  const products = productsServices.products || [];
+  const services = productsServices.services || [];
+  const items = productsServices.items || [];
   
-  const itemsCount = hasItems ? productsServices.items.length : 0;
+  // Use items if available, otherwise fall back to combined products and services
+  const allItems = items.length > 0 ? items : [...products, ...services];
+  const itemsCount = allItems.length;
   
   // محتوى قسم المنتجات والخدمات
   const renderContent = () => {
-    if (!productsServices || !hasItems) {
+    if (!productsServices || itemsCount === 0) {
       return <p className="text-muted-foreground text-sm">لا توجد منتجات أو خدمات مضافة</p>;
     }
     

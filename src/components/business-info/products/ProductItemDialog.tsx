@@ -34,7 +34,11 @@ export const ProductItemDialog: React.FC<ProductItemDialogProps> = ({
         description: currentItem.description,
         unitCost: currentItem.unitCost,
         sellingPrice: currentItem.sellingPrice,
-        profitMargin: currentItem.profitMargin
+        profitMargin: currentItem.profitMargin,
+        type: currentItem.type,
+        price: currentItem.price,
+        cost: currentItem.cost,
+        category: currentItem.category,
       });
     } else if (isOpen && !currentItem) {
       // Reset form for new item
@@ -43,7 +47,11 @@ export const ProductItemDialog: React.FC<ProductItemDialogProps> = ({
         description: "",
         unitCost: 0,
         sellingPrice: 0,
-        profitMargin: 0
+        profitMargin: 0,
+        type: "product",
+        price: 0,
+        cost: 0,
+        category: "default",
       });
     }
   }, [isOpen, currentItem, setFormData]);
