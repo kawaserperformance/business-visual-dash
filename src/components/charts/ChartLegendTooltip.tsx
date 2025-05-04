@@ -25,7 +25,7 @@ const ChartLegendTooltip: React.FC<ChartLegendTooltipProps> = ({
   return (
     <>
       <Tooltip
-        content={<CustomTooltip formatter={formatter} />}
+        content={<CustomTooltip formatter={(value, name) => formatter(value, name)} />}
         wrapperStyle={{ 
           direction: 'rtl',
           zIndex: 1000, // التأكد من أن التلميح دائمًا في الأعلى

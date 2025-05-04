@@ -8,12 +8,21 @@ import { chartColors, CustomTooltip, GradientPack, useChartTheme } from "./Chart
 import { chartCurrencyFormatter } from "@/utils/formatting/formatters";
 import { useResponsive } from "@/hooks/use-responsive";
 
+type BarConfig = {
+  dataKey: string;
+  name?: string;
+  colorKey?: string;
+  stackId?: string;
+};
+
 type ModernBarChartProps = {
   data: any[];
-  dataKey: string;
+  dataKey?: string;
+  bars?: BarConfig[];
   barSize?: number;
   className?: string;
   formatter?: (value: number, name?: string) => string;
+  tooltipFormatter?: (value: number) => string;
   xAxisDataKey?: string;
   xAxisLabel?: string;
   yAxisLabel?: string;
@@ -27,9 +36,11 @@ type ModernBarChartProps = {
 export const ModernBarChart: React.FC<ModernBarChartProps> = ({
   data,
   dataKey,
+  bars,
   barSize = 30,
   className,
   formatter = chartCurrencyFormatter,
+  tooltipFormatter,
   xAxisDataKey = "name",
   xAxisLabel,
   yAxisLabel,
@@ -43,12 +54,7 @@ export const ModernBarChart: React.FC<ModernBarChartProps> = ({
   const { isMobile, isTablet } = useResponsive();
   
   const colorPalette = colors[colorScheme] || colors.primary;
-  const gradientId = `${colorScheme}-gradient`;
   
-  // التأكد من وجود ألوان تدرجية صحيحة
-  const gradientKey = colorScheme as keyof typeof colors.gradients;
-  const gradientColors = colors.gradients[gradientKey] || colors.gradients.blue;
-
   // إصلاح مشكلة نوع قطر الشريط
   const getBarRadius = () => {
     return barShape === "rounded" ? [5, 5, 0, 0] as [number, number, number, number] : 0;
@@ -101,6 +107,9 @@ export const ModernBarChart: React.FC<ModernBarChartProps> = ({
     return 0;
   };
 
+  // Format tooltip if formatter is provided
+  const formatTooltip = tooltipFormatter || formatter;
+
   return (
     <div className={`w-full h-full ${className}`} style={rtlStyles}>
       {title && (
@@ -115,7 +124,13 @@ export const ModernBarChart: React.FC<ModernBarChartProps> = ({
           className="text-xs md:text-sm"
         >
           <defs>
-            <GradientPack id={colorScheme} colors={gradientColors} />
+            {Object.values(colors.gradients).map((colors, index) => (
+              <GradientPack 
+                key={`gradient-${index}`} 
+                id={`bar-${index}`} 
+                colors={colors} 
+              />
+            ))}
           </defs>
           <CartesianGrid 
             strokeDasharray="3 3" 
@@ -155,7 +170,7 @@ export const ModernBarChart: React.FC<ModernBarChartProps> = ({
             } : undefined}
           />
           <Tooltip 
-            content={<CustomTooltip formatter={formatter} />} 
+            content={<CustomTooltip formatter={formatTooltip} />} 
             wrapperStyle={{ direction: 'rtl' }} // RTL support for tooltip
           />
           <Legend 
@@ -185,16 +200,36 @@ export const ModernBarChart: React.FC<ModernBarChartProps> = ({
               }
             />
           )}
-          <Bar 
-            dataKey={dataKey} 
-            fill={`url(#${gradientId})`}
-            stroke={colorPalette[0]}
-            strokeWidth={1}
-            barSize={getResponsiveBarSize()} 
-            radius={getBarRadius()}
-            className="hover:opacity-80 transition-opacity duration-300"
-            animationDuration={1500}
-          />
+          
+          {/* Render bars based on configuration */}
+          {bars ? (
+            bars.map((bar, index) => (
+              <Bar
+                key={`bar-${index}-${bar.dataKey}`}
+                dataKey={bar.dataKey}
+                name={bar.name || bar.dataKey}
+                stackId={bar.stackId}
+                fill={`url(#bar-${bar.colorKey || index})`}
+                stroke={colorPalette[index % colorPalette.length]}
+                strokeWidth={1}
+                barSize={getResponsiveBarSize()}
+                radius={getBarRadius()}
+                className="hover:opacity-80 transition-opacity duration-300"
+                animationDuration={1500}
+              />
+            ))
+          ) : dataKey ? (
+            <Bar 
+              dataKey={dataKey} 
+              fill={`url(#bar-0)`}
+              stroke={colorPalette[0]}
+              strokeWidth={1}
+              barSize={getResponsiveBarSize()} 
+              radius={getBarRadius()}
+              className="hover:opacity-80 transition-opacity duration-300"
+              animationDuration={1500}
+            />
+          ) : null}
         </BarChart>
       </ResponsiveContainer>
     </div>

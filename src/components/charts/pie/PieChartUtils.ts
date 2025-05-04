@@ -37,9 +37,19 @@ export const useScreenSize = () => {
 
 /**
  * Validate and filter chart data 
+ * @param data The chart data to validate
+ * @param dataKey The key to use for the value (default: "value")
  */
-export const getValidChartData = (data: Array<{name: string, value: number, color?: string}> | undefined) => {
+export const getValidChartData = (
+  data: Array<{[key: string]: any}> | undefined, 
+  dataKey: string = "value"
+) => {
   return Array.isArray(data) && data.length > 0 ? 
-    data.filter(item => item && typeof item.value === 'number' && !isNaN(item.value) && item.value > 0) : 
+    data.filter(item => 
+      item && 
+      typeof item[dataKey] === 'number' && 
+      !isNaN(item[dataKey]) && 
+      item[dataKey] > 0
+    ) : 
     [];
 };

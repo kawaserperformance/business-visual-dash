@@ -19,6 +19,7 @@ type ModernLineChartProps = {
   lines: LineDataConfig[];
   className?: string;
   formatter?: (value: number, name?: string) => string;
+  tooltipFormatter?: (value: any) => string;
   xAxisDataKey?: string;
   xAxisLabel?: string;
   yAxisLabel?: string;
@@ -35,6 +36,7 @@ export const ModernLineChart = memo(function ModernLineChart({
   lines,
   className,
   formatter = chartCurrencyFormatter,
+  tooltipFormatter,
   xAxisDataKey = "name",
   xAxisLabel,
   yAxisLabel,
@@ -88,6 +90,9 @@ export const ModernLineChart = memo(function ModernLineChart({
     textAlign: 'right'
   };
 
+  // Format tooltip if formatter is provided
+  const formatTooltip = tooltipFormatter || formatter;
+
   return (
     <div className={`w-full h-full ${className}`} style={rtlStyles}>
       {title && <h3 className={`${titleClass} text-right`}>{title}</h3>}
@@ -118,7 +123,7 @@ export const ModernLineChart = memo(function ModernLineChart({
           {/* وسيلة إيضاح وتلميح */}
           <ChartLegendTooltip 
             isSmallScreen={isSmallScreen}
-            formatter={formatter}
+            formatter={formatTooltip}
           />
           
           {/* خطوط المخطط */}

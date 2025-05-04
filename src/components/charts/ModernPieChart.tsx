@@ -15,12 +15,14 @@ type ChartDataItem = {
   name: string;
   value: number;
   color?: string;
+  [key: string]: any;
 };
 
 type ModernPieChartProps = {
   data: ChartDataItem[];
   className?: string;
   formatter?: (value: number, name?: string) => string;
+  tooltipFormatter?: (value: number) => string;
   title?: string;
   type?: "pie" | "donut";
   colorScheme?: keyof typeof chartColors;
@@ -28,19 +30,24 @@ type ModernPieChartProps = {
   showLegend?: boolean;
   activeIndex?: number;
   setActiveIndex?: (index: number) => void;
+  nameKey?: string;
+  dataKey?: string;
 };
 
 export const ModernPieChart = memo(function ModernPieChart({
   data,
   className,
   formatter = (value) => formatCurrency(value),
+  tooltipFormatter,
   title,
   type = "donut",
   colorScheme = "primary",
   showPercentage = true,
   showLegend = true,
   activeIndex,
-  setActiveIndex
+  setActiveIndex,
+  nameKey = "name",
+  dataKey = "value"
 }: ModernPieChartProps) {
   const { colors, isDarkMode } = useChartTheme();
   const { isMobile, isTablet } = useResponsive();
@@ -50,12 +57,12 @@ export const ModernPieChart = memo(function ModernPieChart({
   const isSmallScreen = isMobile || isTablet;
   
   // التأكد من وجود بيانات صالحة لتجنب الأخطاء
-  const validData = useMemo(() => getValidChartData(data), [data]);
+  const validData = useMemo(() => getValidChartData(data, dataKey), [data, dataKey]);
   
   const effectiveActiveIndex = activeIndex !== undefined ? activeIndex : localActiveIndex;
   const handleSetActiveIndex = setActiveIndex || setLocalActiveIndex;
 
-  const totalValue = useMemo(() => validData.reduce((sum, item) => sum + item.value, 0), [validData]);
+  const totalValue = useMemo(() => validData.reduce((sum, item) => sum + item[dataKey], 0), [validData, dataKey]);
 
   const onPieEnter = (_: any, index: number) => {
     handleSetActiveIndex(index);
@@ -89,6 +96,9 @@ export const ModernPieChart = memo(function ModernPieChart({
     if (isTablet) return "text-sm font-semibold mb-2";
     return "text-base lg:text-lg font-semibold mb-3";
   };
+
+  // Format tooltip if formatter is provided
+  const formatTooltip = tooltipFormatter || formatter;
 
   // أنشاء خلايا الرسم البياني مع التذكير للأداء
   const chartCells = useMemo(() => (
@@ -157,7 +167,8 @@ export const ModernPieChart = memo(function ModernPieChart({
             cy="50%"
             innerRadius={innerRadius}
             outerRadius={outerRadius}
-            dataKey="value"
+            nameKey={nameKey}
+            dataKey={dataKey}
             onMouseEnter={onPieEnter}
             labelLine={false}
             label={(props) => type === "pie" ? <PieChartLabel {...props} isSmallScreen={isSmallScreen} /> : undefined}
@@ -183,7 +194,7 @@ export const ModernPieChart = memo(function ModernPieChart({
           <Tooltip 
             content={
               <CustomTooltip 
-                formatter={(value: any, name?: string) => formatter(value, name)} 
+                formatter={(value: any, name?: string) => formatTooltip(value, name)} 
                 labelFormatter={(name) => `${name}`} 
               />
             } 
