@@ -6,6 +6,7 @@ interface ModernProgressBarProps {
   value: number;
   max?: number;
   label?: string;
+  title?: string; // Added title prop as an alias to label for backward compatibility
   description?: string;
   colorScheme?: "primary" | "secondary" | "accent" | "success" | "warning" | "danger";
   formatter?: (value: number) => string;
@@ -17,12 +18,16 @@ export const ModernProgressBar: React.FC<ModernProgressBarProps> = ({
   value,
   max = 100,
   label,
+  title, // Add title
   description,
   colorScheme = "primary",
   formatter = (value) => `${value.toFixed(1)}%`,
   size = "md",
   thresholds,
 }) => {
+  // Use title as label if label is not provided
+  const displayLabel = label || title;
+  
   // Calculate percentage if value is not already a percentage
   const percentage = max === 100 ? value : (value / max) * 100;
   
@@ -79,9 +84,9 @@ export const ModernProgressBar: React.FC<ModernProgressBarProps> = ({
   return (
     <div className="w-full">
       <div className="flex justify-between items-center mb-1">
-        {label && (
+        {displayLabel && (
           <span className={`${size === "sm" ? "text-xs" : size === "lg" ? "text-base" : "text-sm"} text-muted-foreground`}>
-            {label}
+            {displayLabel}
           </span>
         )}
         <span className={`${size === "sm" ? "text-xs" : size === "lg" ? "text-base" : "text-sm"} font-medium`}>

@@ -29,21 +29,21 @@ export function CostEfficiencyMetrics({ businessParams, results }: CostEfficienc
         <h4 className="text-sm md:text-md font-medium mb-3">توزيع التكاليف</h4>
         <div className="space-y-3 md:space-y-4">
           <ModernProgressBar 
-            title="نسبة التكاليف الثابتة" 
+            label="نسبة التكاليف الثابتة" 
             value={fixedCostRatio} 
             colorScheme="primary" 
             formatter={(value) => `${value.toFixed(1)}%`} 
             size="md"
           />
           <ModernProgressBar 
-            title="نسبة التكاليف المتغيرة" 
+            label="نسبة التكاليف المتغيرة" 
             value={variableCostRatio} 
             colorScheme="secondary" 
             formatter={(value) => `${value.toFixed(1)}%`} 
             size="md"
           />
           <ModernProgressBar 
-            title="نسبة تكاليف التسويق" 
+            label="نسبة تكاليف التسويق" 
             value={marketingCostRatio} 
             colorScheme="accent" 
             formatter={(value) => `${value.toFixed(1)}%`} 
