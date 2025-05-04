@@ -1,11 +1,14 @@
 
 import React, { useState } from "react";
 import { MarketingStrategy, MarketingChannel } from "@/types/business-info";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { MarketingBudgetInputs } from "./marketing/MarketingBudgetInputs";
 import { MarketingChannelsList } from "./marketing/MarketingChannelsList";
 import { MarketingChannelDialog } from "./marketing/MarketingChannelDialog";
+import { FormHeader } from "./form-sections/FormHeader";
+import { ChannelsSummary } from "./marketing/ChannelsSummary";
+import { calculateMarketingStrategyCompletion } from "./form-utils/marketingCalculator";
 
 interface MarketingStrategyFormProps {
   data: MarketingStrategy;
@@ -13,7 +16,11 @@ interface MarketingStrategyFormProps {
   onFieldChange?: () => void;
 }
 
-export const MarketingStrategyForm: React.FC<MarketingStrategyFormProps> = ({ data, onUpdate, onFieldChange }) => {
+export const MarketingStrategyForm: React.FC<MarketingStrategyFormProps> = ({ 
+  data, 
+  onUpdate, 
+  onFieldChange 
+}) => {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [currentChannel, setCurrentChannel] = useState<MarketingChannel | null>(null);
   const [formData, setFormData] = useState<Omit<MarketingChannel, "id">>({
@@ -97,12 +104,17 @@ export const MarketingStrategyForm: React.FC<MarketingStrategyFormProps> = ({ da
   const totalChannelBudget = calculateTotalChannelBudget();
   const remainingBudget = (data.marketingBudget || 0) - totalChannelBudget;
 
+  // Calculate completion percentage
+  const completionPercentage = calculateMarketingStrategyCompletion(data);
+
   return (
     <>
       <Card>
-        <CardHeader>
-          <CardTitle>استراتيجية التسويق</CardTitle>
-        </CardHeader>
+        <FormHeader 
+          title="استراتيجية التسويق" 
+          completionPercentage={completionPercentage} 
+          tooltipText="نسبة اكتمال معلومات استراتيجية التسويق"
+        />
         <CardContent className="space-y-6">
           <MarketingBudgetInputs 
             data={data} 
@@ -110,6 +122,17 @@ export const MarketingStrategyForm: React.FC<MarketingStrategyFormProps> = ({ da
               handleUpdate(updatedData);
             }} 
           />
+          
+          {Array.isArray(data.channels) && data.channels.length > 0 && (
+            <>
+              <Separator className="my-4" />
+              <ChannelsSummary 
+                channels={data.channels}
+                marketingBudget={data.marketingBudget || 0}
+                remainingBudget={remainingBudget}
+              />
+            </>
+          )}
           
           <Separator className="my-4" />
           
