@@ -3,6 +3,10 @@ import { toast } from "sonner";
 import { NotificationOptions } from "./types";
 import { notificationTracker } from "./notificationTracker";
 
+// Throttling mechanism to prevent too many notifications
+const throttleMap = new Map<string, number>();
+const THROTTLE_INTERVAL = 5000; // 5 seconds between similar notifications
+
 // Default options
 const defaultOptions: NotificationOptions = {
   duration: 5000,
@@ -18,6 +22,17 @@ export const notificationService = {
   notify: (type: 'success' | 'error' | 'warning' | 'info', message: string, options?: NotificationOptions) => {
     const mergedOptions = { ...defaultOptions, ...options };
     const id = mergedOptions.id || message;
+    
+    // Throttle check - prevent too many notifications of the same type
+    const now = Date.now();
+    const lastNotificationTime = throttleMap.get(id) || 0;
+    if (now - lastNotificationTime < THROTTLE_INTERVAL) {
+      console.log(`Notification throttled: ${id}`);
+      return null; // Skip this notification due to throttling
+    }
+    
+    // Update throttle timestamp
+    throttleMap.set(id, now);
     
     // Check if we should prevent duplicates and if a toast with this ID already exists
     if (mergedOptions.preventDuplicates && notificationTracker.exists(id)) {
@@ -90,6 +105,11 @@ export const notificationService = {
   loading: (message: string, options?: NotificationOptions) => {
     const mergedOptions = { ...defaultOptions, ...options };
     const id = mergedOptions.id || message;
+    
+    // Don't show loading notifications if one with the same ID is already active
+    if (notificationTracker.exists(id)) {
+      return null;
+    }
     
     // Add to tracking
     notificationTracker.add(id, 'loading');

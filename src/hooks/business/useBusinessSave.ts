@@ -6,6 +6,8 @@ import { useBusinessContext } from "@/contexts/BusinessContext";
 export const useBusinessSave = () => {
   const [lastSaveTime, setLastSaveTime] = useState<Date | null>(null);
   const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const saveAttemptCountRef = useRef<number>(0);
+  const lastSaveAttemptRef = useRef<number>(0);
   
   const { 
     saveAllData, 
@@ -17,13 +19,28 @@ export const useBusinessSave = () => {
   const handleSave = useCallback(async () => {
     if (!businessInfo) return;
     
+    // Rate limit saves - prevent more than 3 saves in 20 seconds
+    const now = Date.now();
+    if (now - lastSaveAttemptRef.current < 20000) {
+      saveAttemptCountRef.current++;
+      
+      if (saveAttemptCountRef.current > 3) {
+        console.log("Too many save attempts, throttling");
+        return;
+      }
+    } else {
+      // Reset counter if enough time has passed
+      saveAttemptCountRef.current = 0;
+      lastSaveAttemptRef.current = now;
+    }
+    
     // Clear any existing save timeout
     if (saveTimeoutRef.current) {
       clearTimeout(saveTimeoutRef.current);
     }
     
     try {
-      // Show loading indicator
+      // Only show loading notification on manual save, not auto-save
       notification.notify('info', "جاري حفظ البيانات...", {
         id: NotificationIds.MANUAL_SAVE,
         duration: 1000,
@@ -69,6 +86,8 @@ export const useBusinessSave = () => {
       try {
         await saveAllData();
         setLastSaveTime(new Date());
+        
+        // Auto-save shouldn't generate notifications unless there's an error
       } catch (error) {
         console.error("Auto-save failed:", error);
       }
