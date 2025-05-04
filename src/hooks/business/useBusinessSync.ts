@@ -23,30 +23,37 @@ export const useBusinessSync = ({
   // Prevent excessive sync attempts
   const syncTimerRef = useRef<NodeJS.Timeout | null>(null);
   const lastSyncAttemptRef = useRef<number>(0);
+  const syncInProgressRef = useRef<boolean>(false); // Track if sync is already in progress
   
   // Trigger sync with debounce and rate limiting
   const triggerSync = useCallback(() => {
-    // Don't sync if we're already syncing or we've synced recently
+    // Don't sync if we're already syncing or we've synced recently or no changes to sync
     const now = Date.now();
-    if (now - lastSyncAttemptRef.current < 10000) { // 10 seconds between sync attempts
-      console.log('Sync rate limited, skipping');
+    if (
+      syncInProgressRef.current || 
+      now - lastSyncAttemptRef.current < 10000 || // 10 seconds between sync attempts
+      !hasPendingChanges || 
+      !isOnline
+    ) {
+      console.log('Sync skipped: already in progress, rate limited, no changes, or offline');
       return;
     }
     
+    // Update tracking variables
     lastSyncAttemptRef.current = now;
+    syncInProgressRef.current = true;
     
     // Clear any pending sync
     if (syncTimerRef.current) {
       clearTimeout(syncTimerRef.current);
+      syncTimerRef.current = null;
     }
     
     // Only show notification if we actually need to sync
-    if (hasPendingChanges && isOnline) {
-      notification.notify('info', "مزامنة البيانات...", {
-        id: NotificationIds.SYNC_DATA,
-        duration: 2000,
-      });
-    }
+    notification.notify('info', "مزامنة البيانات...", {
+      id: NotificationIds.SYNC_DATA,
+      duration: 2000,
+    });
     
     // Simulate sync completion (in a real app, this would be an actual sync operation)
     syncTimerRef.current = setTimeout(() => {
@@ -59,6 +66,10 @@ export const useBusinessSync = ({
           duration: 2000,
         });
       }
+      
+      // Reset sync in progress flag when complete
+      syncInProgressRef.current = false;
+      syncTimerRef.current = null;
     }, 1500);
     
   }, [hasPendingChanges, isOnline, setHasPendingChanges]);
@@ -70,9 +81,19 @@ export const useBusinessSync = ({
     };
   }, [businessInfo]);
   
+  // Cleanup function to clear any pending sync timers
+  const cleanup = useCallback(() => {
+    if (syncTimerRef.current) {
+      clearTimeout(syncTimerRef.current);
+      syncTimerRef.current = null;
+    }
+    syncInProgressRef.current = false;
+  }, []);
+  
   return {
     lastSyncedAt,
     triggerSync,
-    getDataRelationships
+    getDataRelationships,
+    cleanup
   };
 };

@@ -1,5 +1,5 @@
 
-import React, { useEffect } from "react";
+import React, { useEffect, useCallback } from "react";
 import { useOutletContext } from "react-router-dom";
 import { MarketInfoForm } from "@/components/business-info/MarketInfoForm";
 import { BusinessInformation } from "@/types/business-info";
@@ -17,10 +17,20 @@ interface BusinessInfoContext {
 export default function BusinessInfoMarket() {
   const { businessInfo, updateBusinessInfo, scheduleAutoSave } = useOutletContext<BusinessInfoContext>();
   
-  // Schedule auto-save whenever this component is mounted
-  useEffect(() => {
+  // Memoize the auto-save scheduler to prevent unnecessary re-renders
+  const handleFieldChange = useCallback(() => {
     scheduleAutoSave();
   }, [scheduleAutoSave]);
+  
+  // Schedule auto-save when this component is mounted, but only once
+  useEffect(() => {
+    // Only schedule if we have business info
+    if (businessInfo) {
+      console.log("Market info component mounted, scheduling auto-save");
+      scheduleAutoSave();
+    }
+    // Empty dependency array means this runs once on mount
+  }, []); 
   
   if (!businessInfo) {
     return <div>جاري تحميل البيانات...</div>;
@@ -35,7 +45,7 @@ export default function BusinessInfoMarket() {
       <MarketInfoForm 
         data={businessInfo.marketInfo}
         onUpdate={(data) => updateBusinessInfo('marketInfo', data)}
-        onFieldChange={scheduleAutoSave}
+        onFieldChange={handleFieldChange}
       />
     </>
   );

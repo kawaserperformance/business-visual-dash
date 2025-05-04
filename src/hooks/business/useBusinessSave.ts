@@ -1,5 +1,5 @@
 
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import { notification, NotificationIds } from "@/utils/notification";
 import { useBusinessContext } from "@/contexts/BusinessContext";
 
@@ -8,6 +8,7 @@ export const useBusinessSave = () => {
   const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const saveAttemptCountRef = useRef<number>(0);
   const lastSaveAttemptRef = useRef<number>(0);
+  const autoSaveScheduledRef = useRef<boolean>(false);
   
   const { 
     saveAllData, 
@@ -37,6 +38,8 @@ export const useBusinessSave = () => {
     // Clear any existing save timeout
     if (saveTimeoutRef.current) {
       clearTimeout(saveTimeoutRef.current);
+      saveTimeoutRef.current = null;
+      autoSaveScheduledRef.current = false;
     }
     
     try {
@@ -76,6 +79,16 @@ export const useBusinessSave = () => {
   const scheduleAutoSave = useCallback(() => {
     if (!businessInfo) return;
     
+    // Skip if already scheduled
+    if (autoSaveScheduledRef.current) {
+      console.log("Auto-save already scheduled, skipping");
+      return;
+    }
+    
+    // Mark that we've scheduled an auto-save
+    autoSaveScheduledRef.current = true;
+    console.log("Auto-save scheduled");
+    
     // Clear any existing save timeout
     if (saveTimeoutRef.current) {
       clearTimeout(saveTimeoutRef.current);
@@ -84,12 +97,15 @@ export const useBusinessSave = () => {
     // Create a new timeout
     saveTimeoutRef.current = setTimeout(async () => {
       try {
+        console.log("Executing auto-save");
         await saveAllData();
         setLastSaveTime(new Date());
+        autoSaveScheduledRef.current = false;
         
         // Auto-save shouldn't generate notifications unless there's an error
       } catch (error) {
         console.error("Auto-save failed:", error);
+        autoSaveScheduledRef.current = false;
       }
     }, 30000); // Auto-save after 30 seconds of inactivity
     
@@ -100,8 +116,14 @@ export const useBusinessSave = () => {
     if (saveTimeoutRef.current) {
       clearTimeout(saveTimeoutRef.current);
       saveTimeoutRef.current = null;
+      autoSaveScheduledRef.current = false;
     }
   }, []);
+  
+  // Clean up on unmount
+  useEffect(() => {
+    return cleanup;
+  }, [cleanup]);
 
   return {
     handleSave,

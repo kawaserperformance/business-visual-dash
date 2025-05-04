@@ -59,7 +59,8 @@ export const BusinessSyncProvider = ({
   const { 
     lastSyncedAt,
     triggerSync, 
-    getDataRelationships 
+    getDataRelationships,
+    cleanup: cleanupSync
   } = useBusinessSyncHook({
     businessInfo,
     setBusinessInfo,
@@ -98,6 +99,13 @@ export const BusinessSyncProvider = ({
       setState(prev => ({ ...prev, lastSyncedAt }));
     }
   }, [lastSyncedAt]);
+  
+  // Cleanup all sync timers and listeners when component unmounts
+  useEffect(() => {
+    return () => {
+      cleanupSync();
+    };
+  }, [cleanupSync]);
 
   return (
     <BusinessSyncContext.Provider
