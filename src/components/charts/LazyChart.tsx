@@ -1,5 +1,5 @@
 
-import React, { lazy, Suspense, useState } from 'react';
+import React, { lazy, Suspense, useState, useEffect } from 'react';
 import { Loader } from 'lucide-react';
 
 interface LazyChartProps {
@@ -18,23 +18,34 @@ export const LazyChart: React.FC<LazyChartProps> = ({
   className = ""
 }) => {
   const [hasError, setHasError] = useState(false);
+  const [loadedComponent, setLoadedComponent] = useState<React.ComponentType<any> | null>(null);
 
-  // Correctly construct the path to the component
-  // All chart components should be in the dashboard directory
-  const Component = lazy(() => {
-    return import(`../dashboard/${componentPath}`)
+  // Use useEffect for component loading to ensure consistent hook usage
+  useEffect(() => {
+    let isMounted = true;
+    
+    // Reset error state when componentPath changes
+    setHasError(false);
+    
+    // Import the component dynamically
+    import(`../dashboard/${componentPath}`)
       .then((module) => {
-        // Reset error state on successful load
-        setHasError(false);
-        return module;
+        if (isMounted) {
+          setLoadedComponent(() => module.default);
+        }
       })
       .catch((error) => {
         console.error(`فشل في تحميل المكون: ${componentPath}`, error);
-        setHasError(true);
-        // Return a minimal component that won't break the UI
-        return { default: () => <div>Error loading chart</div> };
+        if (isMounted) {
+          setHasError(true);
+          setLoadedComponent(null);
+        }
       });
-  });
+      
+    return () => {
+      isMounted = false;
+    };
+  }, [componentPath]);
 
   if (hasError) {
     return (
@@ -54,21 +65,26 @@ export const LazyChart: React.FC<LazyChartProps> = ({
     );
   }
 
+  // Return a placeholder while loading
+  if (!loadedComponent) {
+    return fallback || (
+      <div 
+        className={`w-full rounded-lg flex items-center justify-center bg-muted/30 ${className}`} 
+        style={{ height }}
+      >
+        <div className="text-center">
+          <Loader className="h-6 w-6 mx-auto mb-2 animate-spin text-muted-foreground/60" />
+          <p className="text-sm text-muted-foreground">جاري تحميل البيانات...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Render the loaded component with provided props
+  const Component = loadedComponent;
   return (
     <div className={`w-full ${className}`}>
-      <Suspense fallback={fallback || (
-        <div 
-          className="w-full rounded-lg flex items-center justify-center bg-muted/30" 
-          style={{ height }}
-        >
-          <div className="text-center">
-            <Loader className="h-6 w-6 mx-auto mb-2 animate-spin text-muted-foreground/60" />
-            <p className="text-sm text-muted-foreground">جاري تحميل البيانات...</p>
-          </div>
-        </div>
-      )}>
-        <Component {...props} />
-      </Suspense>
+      <Component {...props} />
     </div>
   );
 };

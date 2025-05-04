@@ -50,49 +50,36 @@ export const useBreakEvenCalculation = () => {
     return contextParams;
   }, [businessInfo, contextParams, syncBusinessInfoWithParams, isUsingStoredData]);
 
-  // تنقية النتائج من سياق الأعمال مع منع العمليات المتكررة وتحسين الأداء
+  // تنقية النتائج من سياق الأعمال - ضمان استقرار المرجع
   const results = useMemo(() => {
-    if (calculationsInProgress.current) {
-      return contextResults;
-    }
-    
     return contextResults;
-  }, [contextResults, lastUpdateTimestamp]);
+  }, [contextResults]);
 
   // توليد بيانات المخطط البياني مع تخزين مؤقت وتحسين الأداء
   const breakEvenChartData = useMemo(() => {
     // تجنب حسابات غير ضرورية عند عدم وجود بيانات كافية
-    if (syncedBusinessParams.monthlyFixedCost <= 0 || syncedBusinessParams.unitDirectCost <= 0) {
+    if (!syncedBusinessParams || !syncedBusinessParams.monthlyFixedCost || 
+        syncedBusinessParams.monthlyFixedCost <= 0 || !syncedBusinessParams.unitDirectCost || 
+        syncedBusinessParams.unitDirectCost <= 0) {
       return [];
     }
     
     return generateBreakEvenChartData(syncedBusinessParams, results);
   }, [syncedBusinessParams, results]);
 
-  // تحسين مزود إعادة حساب النتائج لمنع الحسابات المتكررة
+  // تحسين مزود إعادة حساب النتائج 
   const refreshCalculations = useCallback(() => {
-    if (calculationsInProgress.current) {
-      console.log('تجاهل طلب إعادة الحساب لأن هناك عملية حساب جارية بالفعل');
-      return;
-    }
-    
     setIsLoading(true);
     calculationsInProgress.current = true;
     console.log('جاري إعادة الحسابات...');
     
+    // استخدام setTimeout لتجنب انسداد واجهة المستخدم
     setTimeout(() => {
       setLastUpdateTimestamp(Date.now());
       calculationsInProgress.current = false;
       setIsLoading(false);
-    }, 300); // تأخير بسيط لدمج طلبات متعددة وإظهار حالة التحميل
+    }, 300);
   }, []);
-
-  // تحسين إعادة الحساب عند تغيير البيانات مع تقليل عمليات إعادة الرندر
-  useEffect(() => {
-    if (isUsingStoredData && !calculationsInProgress.current) {
-      refreshCalculations();
-    }
-  }, [isUsingStoredData, businessInfo, refreshCalculations]);
 
   // تزامن حالة التحميل مع السياق
   useEffect(() => {
@@ -103,7 +90,6 @@ export const useBreakEvenCalculation = () => {
   useEffect(() => {
     return () => {
       calculationsInProgress.current = false;
-      prevParamsRef.current = null;
     };
   }, []);
 

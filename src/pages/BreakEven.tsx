@@ -1,5 +1,5 @@
 
-import React, { useMemo, Suspense } from "react";
+import React from "react";
 import { BreakEvenHeader } from "@/components/dashboard/BreakEvenHeader";
 import { Link } from "react-router-dom";
 import { useBusinessContext } from "@/contexts/BusinessContext";
@@ -154,16 +154,11 @@ export default function BreakEven() {
             <LazyChart
               componentPath="CostBreakdownChart"
               props={{
-                data: useMemo(() => {
-                  if (!businessParams || businessParams.monthlyFixedCost <= 0) {
-                    return [];
-                  }
-                  return [
-                    { name: "تكاليف ثابتة", value: businessParams.monthlyFixedCost, color: "#3b82f6" },
-                    { name: "تكاليف متغيرة", value: results.monthlyVariableCost, color: "#10b981" },
-                    { name: "تكاليف التسويق", value: results.totalMarketingCost, color: "#8b5cf6" }
-                  ];
-                }, [businessParams, results]),
+                data: [
+                  { name: "تكاليف ثابتة", value: businessParams.monthlyFixedCost, color: "#3b82f6" },
+                  { name: "تكاليف متغيرة", value: results.monthlyVariableCost, color: "#10b981" },
+                  { name: "تكاليف التسويق", value: results.totalMarketingCost, color: "#8b5cf6" }
+                ],
                 isUsingStoredData: isUsingStoredData
               }}
               height="300px"
