@@ -1,5 +1,5 @@
 
-import React, { useMemo, lazy, Suspense } from "react";
+import React, { useMemo, Suspense, lazy } from "react";
 import { BreakEvenHeader } from "@/components/dashboard/BreakEvenHeader";
 import { Link } from "react-router-dom";
 import { useBusinessContext } from "@/contexts/BusinessContext";
@@ -9,16 +9,9 @@ import { ErrorBoundary } from "@/components/error/ErrorBoundary";
 import { InfoIcon, Loader } from "lucide-react";
 import { toast } from "sonner";
 import { Skeleton } from "@/components/ui/skeleton";
+import { LazyChart } from "@/components/charts/LazyChart";
 
-// تحميل المكونات بشكل كسول لتحسين الأداء وتقليل وقت التحميل الأولي
-const BreakEvenChart = lazy(() => import("@/components/dashboard/BreakEvenChart"));
-const RecommendationsCard = lazy(() => import("@/components/dashboard/RecommendationsCard"));
-const CostBreakdownChart = lazy(() => import("@/components/dashboard/CostBreakdownChart"));
-const ProfitabilityChart = lazy(() => import("@/components/dashboard/ProfitabilityChart"));
-const CostTrendsChart = lazy(() => import("@/components/dashboard/CostTrendsChart"));
-const TargetProfitAnalysis = lazy(() => import("@/components/dashboard/TargetProfitAnalysis"));
-
-// مكون تحميل للاستخدام مع Suspense
+// تحميل المكونات بشكل كسول بطريقة صحيحة مع استخدام مكون LazyChart
 const ChartLoader = ({ height = "300px" }: { height?: string }) => (
   <div 
     className="w-full flex items-center justify-center bg-muted/30 rounded-lg animate-pulse" 
@@ -87,68 +80,86 @@ export default function BreakEven() {
       <ErrorBoundary onReset={handleRefresh}>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="col-span-1 md:col-span-3">
-            <Suspense fallback={<ChartLoader height="400px" />}>
-              <BreakEvenChart 
-                data={breakEvenChartData} 
-                breakEvenPoint={results.breakEvenUnits}
-                results={results}
-                isUsingStoredData={isUsingStoredData}
-              />
-            </Suspense>
+            <LazyChart
+              componentPath="dashboard/BreakEvenChart"
+              props={{
+                data: breakEvenChartData,
+                breakEvenPoint: results.breakEvenUnits,
+                results: results,
+                isUsingStoredData: isUsingStoredData
+              }}
+              height="400px"
+              fallback={<ChartLoader height="400px" />}
+            />
           </div>
           
           <div className="col-span-1 md:col-span-3">
-            <Suspense fallback={<ChartLoader height="300px" />}>
-              <TargetProfitAnalysis
-                businessParams={businessParams}
-                results={results}
-                updateBusinessParams={null}
-                readOnly={true}
-                isUsingStoredData={isUsingStoredData} 
-              />
-            </Suspense>
+            <LazyChart
+              componentPath="dashboard/TargetProfitAnalysis"
+              props={{
+                businessParams: businessParams,
+                results: results,
+                updateBusinessParams: null,
+                readOnly: true,
+                isUsingStoredData: isUsingStoredData
+              }}
+              height="300px"
+              fallback={<ChartLoader height="300px" />}
+            />
           </div>
           
           <div className="col-span-1 md:col-span-2">
-            <Suspense fallback={<ChartLoader height="250px" />}>
-              <RecommendationsCard 
-                businessParams={businessParams}
-                results={results}
-                businessInfo={businessInfo}
-                isUsingStoredData={isUsingStoredData}
-              />
-            </Suspense>
+            <LazyChart
+              componentPath="dashboard/RecommendationsCard"
+              props={{
+                businessParams: businessParams,
+                results: results,
+                businessInfo: businessInfo,
+                isUsingStoredData: isUsingStoredData
+              }}
+              height="250px"
+              fallback={<ChartLoader height="250px" />}
+            />
           </div>
           
           <div>
-            <Suspense fallback={<ChartLoader height="250px" />}>
-              <ProfitabilityChart 
-                revenue={results.totalMonthlySales} 
-                costs={results.totalMonthlyCost}
-                profit={results.monthlyProfit}
-                isUsingStoredData={isUsingStoredData}
-              />
-            </Suspense>
+            <LazyChart
+              componentPath="dashboard/ProfitabilityChart"
+              props={{
+                revenue: results.totalMonthlySales,
+                costs: results.totalMonthlyCost,
+                profit: results.monthlyProfit,
+                isUsingStoredData: isUsingStoredData
+              }}
+              height="250px"
+              fallback={<ChartLoader height="250px" />}
+            />
           </div>
           
           <div className="col-span-1 md:col-span-3">
-            <Suspense fallback={<ChartLoader height="300px" />}>
-              <CostBreakdownChart 
-                data={costBreakdownData}
-                isUsingStoredData={isUsingStoredData}
-              />
-            </Suspense>
+            <LazyChart
+              componentPath="dashboard/CostBreakdownChart"
+              props={{
+                data: costBreakdownData,
+                isUsingStoredData: isUsingStoredData
+              }}
+              height="300px"
+              fallback={<ChartLoader height="300px" />}
+            />
           </div>
           
           <div className="col-span-1 md:col-span-3">
-            <Suspense fallback={<ChartLoader height="300px" />}>
-              <CostTrendsChart 
-                businessParams={businessParams}
-                results={results}
-                businessInfo={businessInfo}
-                isUsingStoredData={isUsingStoredData}
-              />
-            </Suspense>
+            <LazyChart
+              componentPath="dashboard/CostTrendsChart"
+              props={{
+                businessParams: businessParams,
+                results: results,
+                businessInfo: businessInfo,
+                isUsingStoredData: isUsingStoredData
+              }}
+              height="300px"
+              fallback={<ChartLoader height="300px" />}
+            />
           </div>
         </div>
       </ErrorBoundary>
