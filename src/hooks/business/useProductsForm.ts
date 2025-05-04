@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { ProductsServices, ProductService } from "@/types/business-info";
 import { useFormValidation } from "@/hooks/business/useFormValidation";
 import { useBusinessForm } from "@/hooks/business/useBusinessForm";
@@ -37,6 +37,16 @@ export const useProductsForm = ({ data, onUpdate, onFieldChange }: UseProductsFo
     onUpdate,
     onFieldChange
   });
+
+  // Update local state when external data changes
+  useEffect(() => {
+    if (data && JSON.stringify(data) !== JSON.stringify(productsData)) {
+      updateField('items', data.items || []);
+      updateField('averageUnitCost', data.averageUnitCost || 0);
+      updateField('averageSellingPrice', data.averageSellingPrice || 0);
+      updateField('averageProfitMargin', data.averageProfitMargin || 0);
+    }
+  }, [data]);
 
   const openAddDialog = () => {
     resetValidation();
@@ -116,7 +126,14 @@ export const useProductsForm = ({ data, onUpdate, onFieldChange }: UseProductsFo
         // تعديل منتج موجود
         const index = newItems.findIndex(item => item.id === currentItem.id);
         if (index !== -1) {
-          newItems[index] = { ...currentItem, ...formData };
+          newItems[index] = { 
+            ...newItems[index],
+            name: formData.name,
+            description: formData.description,
+            unitCost: formData.unitCost,
+            sellingPrice: formData.sellingPrice,
+            profitMargin: formData.profitMargin
+          };
         }
       } else {
         // إضافة منتج جديد

@@ -1,10 +1,11 @@
 
-import React from "react";
+import React, { useEffect } from "react";
 import { ProductService } from "@/types/business-info";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { ProductItemForm } from "./ProductItemForm";
 import { useProductItemForm } from "@/hooks/business/useProductItemForm";
+import { calculateProfitMargin } from "@/components/business-info/form-utils/productCalculator";
 
 interface ProductItemDialogProps {
   isOpen: boolean;
@@ -25,6 +26,28 @@ export const ProductItemDialog: React.FC<ProductItemDialogProps> = ({
   onSave,
   getFieldError
 }) => {
+  // Reset form data when the dialog opens with a new or different item
+  useEffect(() => {
+    if (isOpen && currentItem) {
+      setFormData({
+        name: currentItem.name,
+        description: currentItem.description,
+        unitCost: currentItem.unitCost,
+        sellingPrice: currentItem.sellingPrice,
+        profitMargin: currentItem.profitMargin
+      });
+    } else if (isOpen && !currentItem) {
+      // Reset form for new item
+      setFormData({
+        name: "",
+        description: "",
+        unitCost: 0,
+        sellingPrice: 0,
+        profitMargin: 0
+      });
+    }
+  }, [isOpen, currentItem, setFormData]);
+
   // Use our extracted form handler hook
   const { handleInputChange } = useProductItemForm({ 
     initialData: formData,
@@ -33,12 +56,24 @@ export const ProductItemDialog: React.FC<ProductItemDialogProps> = ({
 
   // Create a combined input handler that updates both the local and parent state
   const handleCombinedInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    handleInputChange(e);
     const { name, value } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: name === "name" || name === "description" ? value : Number(value) || 0
-    }));
+    
+    setFormData(prev => {
+      const newData = {
+        ...prev,
+        [name]: name === "name" || name === "description" ? value : Number(value) || 0
+      };
+      
+      // Auto-calculate profit margin when cost or selling price changes
+      if (name === "unitCost" || name === "sellingPrice") {
+        const unitCost = name === "unitCost" ? Number(value) || 0 : prev.unitCost;
+        const sellingPrice = name === "sellingPrice" ? Number(value) || 0 : prev.sellingPrice;
+        
+        newData.profitMargin = calculateProfitMargin(unitCost, sellingPrice);
+      }
+      
+      return newData;
+    });
   };
 
   return (

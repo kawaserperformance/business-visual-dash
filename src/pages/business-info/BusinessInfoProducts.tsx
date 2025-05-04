@@ -26,11 +26,14 @@ export default function BusinessInfoProducts() {
   const { businessInfo, updateBusinessInfo, scheduleAutoSave, isLoading, refreshData } = useOutletContext<BusinessInfoContext>();
   const { handleOperation, isProcessing: isUpdating } = useFormErrorHandling();
   
+  // For user feedback during saving operations
+  const [isSaving, setIsSaving] = useState(false);
+  
   // Schedule auto-save whenever this component is mounted with debounce
   useEffect(() => {
     const timeoutId = setTimeout(() => {
       scheduleAutoSave();
-    }, 200); // تأخير طفيف لمنع التشغيل المتكرر
+    }, 200);
     
     return () => clearTimeout(timeoutId);
   }, [scheduleAutoSave]);
@@ -47,16 +50,21 @@ export default function BusinessInfoProducts() {
   
   // استخدام useCallback لمنع إعادة الإنشاء غير الضروري
   const handleUpdateProductsServices = useCallback(async (data: any) => {
+    setIsSaving(true);
     await handleOperation(
       async () => {
         await updateBusinessInfo('productsServices', data);
         scheduleAutoSave();
+        notification.success("تم تحديث المنتجات والخدمات", {
+          description: "تم حفظ التغييرات بنجاح"
+        });
       },
       {
         actionName: 'تحديث بيانات المنتجات والخدمات',
         notificationId: 'update-products-services'
       }
     );
+    setIsSaving(false);
   }, [updateBusinessInfo, scheduleAutoSave, handleOperation]);
 
   const handleRefresh = useCallback(async (): Promise<void> => {
@@ -108,7 +116,7 @@ export default function BusinessInfoProducts() {
     <>
       <h2 className="text-2xl font-bold mb-6">المنتجات والخدمات</h2>
       <p className="text-muted-foreground mb-6">
-        أدخل معلومات المنتجات والخدمات التي يقدمها نشاطك التجاري. هذه البيانات تؤثر على تحليلات التكاليف والأرباح.
+        أدخل معلومات المنتجات والخدمات التي يقدمها نشاطك التجاري. يمكنك تعديل هذه البيانات في أي وقت.
       </p>
       <ErrorBoundary onReset={handleRefresh}>
         <ProductsServicesForm 
