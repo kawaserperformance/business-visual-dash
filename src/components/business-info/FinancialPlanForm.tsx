@@ -56,20 +56,35 @@ export const FinancialPlanForm: React.FC<FinancialPlanFormProps> = ({
     }
   });
 
-  // Get field error helper function
-  const getFieldError = (fieldName: string) => {
-    return errors[fieldName] || null;
-  };
-
   // Calculate completion percentage
   const completionPercentage = calculateFinancialPlanCompletion(formData);
 
   // Handle the form submission from FinancialInputs
   const handleFinancialInputSubmit = (formData: any) => {
-    onUpdate(formData);
+    // Map the input values to the FinancialPlan structure
+    const financialPlanData = {
+      monthlyFixedCost: formData.monthlyFixedCost,
+      monthlyVariableCostMargin: formData.monthlyVariableCost, // Note: renamed from monthlyVariableCost
+      expectedMonthlyUnits: formData.monthlyVolume, // Note: renamed from monthlyVolume
+      unitPrice: formData.unitPrice,
+      initialInvestment: formData.initialInvestment,
+      marketingBudget: formData.marketingBudget
+    };
+
+    onUpdate(financialPlanData);
     if (onFieldChange) {
       onFieldChange();
     }
+  };
+
+  // Create initial data mapping for the FinancialInputs component
+  const mappedInitialData = {
+    monthlyFixedCost: formData.monthlyFixedCost,
+    monthlyVariableCost: formData.monthlyVariableCostMargin,
+    monthlyVolume: formData.expectedMonthlyUnits,
+    unitPrice: formData.unitPrice || 0,
+    initialInvestment: formData.initialInvestment,
+    marketingBudget: formData.marketingBudget || 0
   };
 
   return (
@@ -82,7 +97,7 @@ export const FinancialPlanForm: React.FC<FinancialPlanFormProps> = ({
       <CardContent>
         <FinancialInputs 
           onSubmit={handleFinancialInputSubmit}
-          initialData={formData}
+          initialData={mappedInitialData}
         />
       </CardContent>
     </Card>
