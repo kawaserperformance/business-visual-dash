@@ -9,10 +9,10 @@ import { BasicFields } from "./components/BasicFields";
 import { AdvancedFields } from "./components/AdvancedFields";
 import { FormActions } from "./components/FormActions";
 
-// نموذج التحقق من صحة البيانات
+// نموذج التحقق من صحة البيانات المالية
 const financialFormSchema = z.object({
   monthlyFixedCost: z.coerce.number().min(0, "يجب أن تكون التكلفة الثابتة صفر أو أكثر"),
-  monthlyVariableCost: z.coerce.number().min(0, "يجب أن تكون التكلفة المتغيرة صفر أو أكثر"),
+  monthlyVariableCost: z.coerce.number().min(0, "يجب أن تكون نسبة التكلفة المتغيرة صفر أو أكثر").max(100, "النسبة يجب ألا تتجاوز 100%"),
   monthlyVolume: z.coerce.number().min(0, "يجب أن يكون حجم المبيعات صفر أو أكثر"),
   unitPrice: z.coerce.number().min(0, "يجب أن يكون سعر الوحدة صفر أو أكثر"),
   initialInvestment: z.coerce.number().min(0, "يجب أن يكون الاستثمار المبدئي صفر أو أكثر"),
@@ -21,14 +21,14 @@ const financialFormSchema = z.object({
 
 type FinancialFormValues = z.infer<typeof financialFormSchema>;
 
-// البيانات الافتراضية
+// البيانات الافتراضية للنموذج
 const defaultValues: Partial<FinancialFormValues> = {
-  monthlyFixedCost: 5000,
-  monthlyVariableCost: 20,
-  monthlyVolume: 500,
-  unitPrice: 50,
-  initialInvestment: 50000,
-  marketingBudget: 2000
+  monthlyFixedCost: 60000,
+  monthlyVariableCost: 10,  // نسبة مئوية (0-100)
+  monthlyVolume: 1000,      // عدد الوحدات الشهرية
+  unitPrice: 5000,          // سعر الوحدة
+  initialInvestment: 500000,// الاستثمار الأولي
+  marketingBudget: 120000   // ميزانية التسويق الشهرية
 };
 
 interface FinancialInputsProps {
@@ -51,10 +51,10 @@ export function FinancialInputs({ onSubmit, initialData }: FinancialInputsProps)
   // معالجة تقديم النموذج
   const handleFormSubmit = (data: FinancialFormValues) => {
     try {
-      // Ensure all values are numbers before submitting
+      // التأكد من تحويل جميع القيم إلى أرقام قبل التقديم
       const numericData = {
         monthlyFixedCost: Number(data.monthlyFixedCost),
-        monthlyVariableCost: Number(data.monthlyVariableCost),
+        monthlyVariableCost: Number(data.monthlyVariableCost), // نسبة مئوية (0-100)
         monthlyVolume: Number(data.monthlyVolume),
         unitPrice: Number(data.unitPrice),
         initialInvestment: Number(data.initialInvestment),

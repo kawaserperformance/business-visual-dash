@@ -32,13 +32,13 @@ export const FinancialPlanForm: React.FC<FinancialPlanFormProps> = ({
           rules: { required: true, min: 0 },
           label: "التكاليف الثابتة الشهرية"
         },
-        monthlyVariableCostMargin: {
-          value: data.monthlyVariableCostMargin,
+        monthlyVariableCostPercent: {
+          value: data.monthlyVariableCostPercent,
           rules: { required: true, min: 0, max: 100 },
           label: "نسبة التكاليف المتغيرة"
         },
-        expectedMonthlyUnits: {
-          value: data.expectedMonthlyUnits,
+        monthlyUnits: {
+          value: data.monthlyUnits,
           rules: { required: true, min: 1 },
           label: "المبيعات الشهرية المتوقعة"
         },
@@ -46,6 +46,11 @@ export const FinancialPlanForm: React.FC<FinancialPlanFormProps> = ({
           value: data.initialInvestment,
           rules: { required: true, min: 0 },
           label: "الاستثمار الأولي"
+        },
+        unitPrice: {
+          value: data.unitPrice,
+          rules: { required: true, min: 0 },
+          label: "سعر الوحدة"
         }
       });
       
@@ -56,16 +61,16 @@ export const FinancialPlanForm: React.FC<FinancialPlanFormProps> = ({
     }
   });
 
-  // Calculate completion percentage
+  // حساب نسبة اكتمال النموذج
   const completionPercentage = calculateFinancialPlanCompletion(formData);
 
-  // Handle the form submission from FinancialInputs
+  // معالجة تقديم النموذج من مكون FinancialInputs
   const handleFinancialInputSubmit = (formData: any) => {
-    // Map the input values to the FinancialPlan structure
+    // تحويل قيم النموذج إلى هيكل FinancialPlan
     const financialPlanData: Partial<FinancialPlan> = {
       monthlyFixedCost: Number(formData.monthlyFixedCost),
-      monthlyVariableCostMargin: Number(formData.monthlyVariableCost), // Note: renamed from monthlyVariableCost
-      expectedMonthlyUnits: Number(formData.monthlyVolume), // Note: renamed from monthlyVolume
+      monthlyVariableCostPercent: Number(formData.monthlyVariableCost), // توحيد المسميات
+      monthlyUnits: Number(formData.monthlyVolume), // توحيد المسميات
       unitPrice: Number(formData.unitPrice || 0),
       initialInvestment: Number(formData.initialInvestment || 0),
       marketingBudget: Number(formData.marketingBudget || 0)
@@ -77,11 +82,11 @@ export const FinancialPlanForm: React.FC<FinancialPlanFormProps> = ({
     }
   };
 
-  // Create initial data mapping for the FinancialInputs component
+  // تحضير البيانات الأولية لمكون FinancialInputs
   const mappedInitialData = {
     monthlyFixedCost: formData.monthlyFixedCost,
-    monthlyVariableCost: formData.monthlyVariableCostMargin,
-    monthlyVolume: formData.expectedMonthlyUnits,
+    monthlyVariableCost: formData.monthlyVariableCostPercent, // توحيد المسميات
+    monthlyVolume: formData.monthlyUnits, // توحيد المسميات
     unitPrice: formData.unitPrice || 0,
     initialInvestment: formData.initialInvestment,
     marketingBudget: formData.marketingBudget || 0

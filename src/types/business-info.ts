@@ -1,3 +1,4 @@
+
 // Business Information Types
 export interface BusinessInformation {
   id: string;
@@ -43,9 +44,9 @@ export interface ProductsServices {
   services: ProductService[];
   items?: ProductService[];
   summary?: string;
-  averageUnitCost?: number;
-  averageSellingPrice?: number;
-  averageProfitMargin?: number;
+  averageUnitCost?: number; // التكلفة المباشرة للوحدة
+  averageSellingPrice?: number; // سعر البيع المتوسط للوحدة
+  averageProfitMargin?: number; // هامش الربح بالنسبة المئوية (0-100)
 }
 
 export interface ProductService {
@@ -93,51 +94,63 @@ export interface Competitor {
 
 // Financial Plan
 export interface FinancialPlan {
-  initialInvestment: number;
-  monthlyFixedCost: number;
-  monthlyVariableCostMargin?: number;
-  expectedMonthlyUnits?: number;
-  expectedRevenueGrowth?: number;
-  breakEvenTimeframe?: string;
-  variableCosts: { id: string; name: string; amount: number }[];
-  revenueStreams: { id: string; name: string; amount: number }[];
-  startupCosts: { id: string; name: string; amount: number }[];
-  financialGoals: string[];
-  estimatedROI: number;
-  breakEvenPoint: number;
-  fundingSources?: { source: string; amount: number }[];
+  // القيم الأساسية - Main values
+  initialInvestment: number; // الاستثمار الأولي
+  monthlyFixedCost: number; // التكاليف الثابتة الشهرية
+  monthlyVariableCostPercent: number; // نسبة التكلفة المتغيرة (0-100)
+  monthlyUnits: number; // عدد الوحدات المتوقعة شهرياً
+  unitPrice: number; // سعر بيع الوحدة
+  
+  // قيم مشتقة - Derived values
+  breakEvenPoint?: number; // نقطة التعادل بالأشهر
+  estimatedROI?: number; // العائد المتوقع على الاستثمار (0-100)
+  
+  // القيم الثانوية - Secondary values
+  expectedRevenueGrowth?: number; // نمو الإيرادات المتوقع (0-100)
+  marketingBudget?: number; // ميزانية التسويق الشهرية
+  
+  // المصفوفات - Arrays
+  variableCosts?: { id: string; name: string; amount: number }[]; // التكاليف المتغيرة
+  revenueStreams?: { id: string; name: string; amount: number }[]; // مصادر الإيرادات
+  startupCosts?: { id: string; name: string; amount: number }[]; // تكاليف بدء التشغيل
+  financialGoals?: string[]; // الأهداف المالية
+  fundingSources?: { source: string; amount: number }[]; // مصادر التمويل
+  
+  // بيانات التوقعات - Projections data
   projections?: {
     months: number[];
     revenue: number[];
     expenses: number[];
     profit: number[];
   };
-  unitPrice?: number;
-  marketingBudget?: number;
 }
 
 // Marketing Strategy
 export interface MarketingStrategy {
-  budget: number;
-  marketingBudget?: number;
-  primaryChannels: string[];
-  channels: MarketingChannel[];
-  targetAudience?: string;
-  valueProposition?: string;
-  messagingStrategy?: string;
-  advertisingCostPercentage?: number;
-  advertisingTaxRate?: number;
-  contentProductionCost?: number;
-  influencerMarketingCost?: number;
-  marketingTeamCost?: number;
+  // القيم الأساسية - Main values
+  marketingBudget: number; // ميزانية التسويق الشهرية
+  advertisingCostPercent: number; // نسبة تكلفة الإعلان من المبيعات (0-100)
+  advertisingTaxRate: number; // معدل الضريبة على الإعلانات (0-1)
+  contentProductionCost: number; // تكلفة إنتاج المحتوى
+  influencerMarketingCost: number; // تكلفة التسويق بالمؤثرين
+  marketingTeamCost: number; // تكلفة فريق التسويق
+  
+  // القيم الثانوية - Secondary values
+  primaryChannels?: string[]; // القنوات الأساسية
+  channels?: MarketingChannel[]; // تفاصيل قنوات التسويق
+  targetAudience?: string; // الجمهور المستهدف
+  valueProposition?: string; // عرض القيمة
+  messagingStrategy?: string; // استراتيجية الرسائل
+  
+  // توزيع قمع التسويق - Marketing funnel distribution
   funnelDistribution?: {
-    tofu?: number;
-    mofu?: number;
-    bofu?: number;
-    awareness?: number;
-    consideration?: number;
-    conversion?: number;
-    retention?: number;
+    tofu: number; // أعلى القمع (0-100)
+    mofu: number; // وسط القمع (0-100)
+    bofu: number; // أسفل القمع (0-100)
+    awareness?: number; // الوعي (0-100)
+    consideration?: number; // الاهتمام (0-100)
+    conversion?: number; // التحويل (0-100)
+    retention?: number; // الاحتفاظ (0-100)
   };
 }
 
@@ -240,29 +253,27 @@ export const DEFAULT_BUSINESS_INFO: BusinessInformation = {
   financialPlan: {
     initialInvestment: 500000,
     monthlyFixedCost: 60000,
-    monthlyVariableCostMargin: 10,
-    expectedMonthlyUnits: 1000,
+    monthlyVariableCostPercent: 10,
+    monthlyUnits: 1000,
+    unitPrice: 5000,
     expectedRevenueGrowth: 20,
-    breakEvenTimeframe: "12 شهر",
+    breakEvenPoint: 12,
+    estimatedROI: 25,
+    marketingBudget: 120000,
     variableCosts: [],
     revenueStreams: [],
     startupCosts: [],
-    financialGoals: ["تحقيق عائد استثمار بنسبة 25% خلال 3 سنوات"],
-    estimatedROI: 25,
-    breakEvenPoint: 12,
-    unitPrice: 0,
-    marketingBudget: 0
+    financialGoals: ["تحقيق عائد استثمار بنسبة 25% خلال 3 سنوات"]
   },
   marketingStrategy: {
-    budget: 120000,
     marketingBudget: 120000,
-    primaryChannels: ["وسائل التواصل الاجتماعي", "التسويق بالمحتوى", "التسويق عبر البريد الإلكتروني"],
-    channels: [],
-    advertisingCostPercentage: 10,
+    advertisingCostPercent: 10,
     advertisingTaxRate: 0.15,
     contentProductionCost: 15000,
     influencerMarketingCost: 30000,
     marketingTeamCost: 25000,
+    primaryChannels: ["وسائل التواصل الاجتماعي", "التسويق بالمحتوى", "التسويق عبر البريد الإلكتروني"],
+    channels: [],
     funnelDistribution: {
       tofu: 40,
       mofu: 30,

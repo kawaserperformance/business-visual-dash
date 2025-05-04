@@ -4,13 +4,13 @@ import { BusinessParams, calculateBusinessMetrics, CalculationResults } from '@/
 import { BusinessInformation, DEFAULT_BUSINESS_INFO } from "@/types/business-info";
 import { useBusinessData } from './BusinessDataProvider';
 
-// تعريف القيم الافتراضية
+// تعريف القيم الافتراضية المحسنة
 const DEFAULT_PARAMS: BusinessParams = {
   monthlyUnits: 1000,
   unitDirectCost: 3500,
   monthlyFixedCost: 60000,
-  profitMargin: 0.3,
-  variableCostMargin: 0.1,
+  profitMarginPercent: 30, // تحويل النسب المئوية إلى تنسيق موحد (0-100)
+  variableCostPercent: 10, // تحويل النسب المئوية إلى تنسيق موحد (0-100)
   initialInvestment: 200000,
   targetProfit: 50000,
   funnelDistribution: {
@@ -19,8 +19,9 @@ const DEFAULT_PARAMS: BusinessParams = {
     bofu: 30
   },
   marketingCosts: {
-    advertisingCostPercentage: 10,
-    advertisingTaxRate: 0.14,
+    marketingBudget: 120000,
+    advertisingCostPercent: 10,
+    advertisingTaxRate: 0.15,
     contentProductionCost: 15000,
     influencerCost: 30000,
     marketingTeamCost: 25000,
@@ -53,36 +54,36 @@ export const BusinessCalculationsProvider: React.FC<BusinessCalculationsProvider
   useEffect(() => {
     const results = calculateBusinessMetrics(businessParams);
     setCalculationResults(results);
-  }, [businessParams, lastUpdated]); // استخدم lastUpdated بدلاً من الاعتماد المباشر على businessParams فقط
+  }, [businessParams, lastUpdated]);
 
-  // تحديث معلمات النشاط
+  // تحديث معلمات النشاط - تبسيط الدالة وتوحيد التعامل مع النسب المئوية
   const updateBusinessParams = useCallback((params: Partial<BusinessParams>) => {
     setBusinessParams(prevParams => {
       // تحديث معلمات التسويق بشكل خاص
-      if (params.marketingCosts) {
-        params.marketingCosts = {
-          ...prevParams.marketingCosts,
-          ...params.marketingCosts
-        };
-      }
+      const updatedMarketingCosts = params.marketingCosts 
+        ? { ...prevParams.marketingCosts, ...params.marketingCosts }
+        : prevParams.marketingCosts;
+      
+      // تحديث توزيع القمع التسويقي بشكل خاص
+      const updatedFunnelDistribution = params.funnelDistribution 
+        ? { ...prevParams.funnelDistribution, ...params.funnelDistribution }
+        : prevParams.funnelDistribution;
       
       // دمج المعلمات الجديدة مع السابقة
       const updatedParams = {
         ...prevParams,
-        ...params
+        ...params,
+        marketingCosts: updatedMarketingCosts,
+        funnelDistribution: updatedFunnelDistribution
       };
       
-      // تسجيل التغيير
-      console.log("Updated business params:", updatedParams);
-      
-      // تحديث الوقت الأخير للتغيير
       setLastUpdated(Date.now());
       
       return updatedParams;
     });
   }, []);
 
-  // تزامن المعلمات مع معلومات النشاط
+  // تزامن المعلمات مع معلومات النشاط - تبسيط وتوحيد تحويل النسب المئوية
   const syncParamsWithBusinessInfo = useCallback((businessInfo: BusinessInformation | null): BusinessInformation | null => {
     if (!businessInfo) return null;
     
@@ -91,27 +92,39 @@ export const BusinessCalculationsProvider: React.FC<BusinessCalculationsProvider
       ...businessInfo,
       financialPlan: {
         ...businessInfo.financialPlan,
-        expectedMonthlyUnits: businessParams.monthlyUnits,
+        monthlyUnits: businessParams.monthlyUnits,
         monthlyFixedCost: businessParams.monthlyFixedCost,
-        monthlyVariableCostMargin: businessParams.variableCostMargin * 100,
+        monthlyVariableCostPercent: businessParams.variableCostPercent, // توحيد المسميات
         initialInvestment: businessParams.initialInvestment,
+        marketingBudget: businessParams.marketingCosts.marketingBudget,
+        unitPrice: calculationResults.sellingPrice,
+        estimatedROI: calculationResults.roi,
+        breakEvenPoint: Math.round(calculationResults.breakEvenMonths)
       },
       productsServices: {
         ...businessInfo.productsServices,
         averageUnitCost: businessParams.unitDirectCost,
-        averageProfitMargin: businessParams.profitMargin * 100,
+        averageProfitMargin: businessParams.profitMarginPercent, // توحيد المسميات
+        averageSellingPrice: calculationResults.sellingPrice
       },
       marketingStrategy: {
         ...businessInfo.marketingStrategy,
-        advertisingCostPercentage: businessParams.marketingCosts.advertisingCostPercentage,
+        marketingBudget: businessParams.marketingCosts.marketingBudget,
+        advertisingCostPercent: businessParams.marketingCosts.advertisingCostPercent, // توحيد المسميات
         contentProductionCost: businessParams.marketingCosts.contentProductionCost,
         influencerMarketingCost: businessParams.marketingCosts.influencerCost,
         marketingTeamCost: businessParams.marketingCosts.marketingTeamCost,
+        funnelDistribution: {
+          ...businessInfo.marketingStrategy.funnelDistribution,
+          tofu: businessParams.funnelDistribution.tofu,
+          mofu: businessParams.funnelDistribution.mofu,
+          bofu: businessParams.funnelDistribution.bofu
+        }
       }
     };
-  }, [businessParams]);
+  }, [businessParams, calculationResults]);
 
-  // تزامن معلومات النشاط مع المعلمات
+  // تزامن معلومات النشاط مع المعلمات - تبسيط وتوحيد تحويل النسب المئوية
   const syncBusinessInfoWithParams = useCallback((businessInfo: BusinessInformation | null): BusinessParams => {
     if (!businessInfo) {
       return businessParams;
@@ -122,18 +135,24 @@ export const BusinessCalculationsProvider: React.FC<BusinessCalculationsProvider
     // إنشاء نسخة جديدة من المعلمات بناءً على معلومات النشاط
     const syncedParams: BusinessParams = {
       ...businessParams,
-      monthlyUnits: financialPlan.expectedMonthlyUnits || businessParams.monthlyUnits,
+      monthlyUnits: financialPlan.monthlyUnits || businessParams.monthlyUnits,
       monthlyFixedCost: financialPlan.monthlyFixedCost || businessParams.monthlyFixedCost,
-      variableCostMargin: (financialPlan.monthlyVariableCostMargin / 100) || businessParams.variableCostMargin,
+      variableCostPercent: financialPlan.monthlyVariableCostPercent || businessParams.variableCostPercent, // توحيد المسميات
       unitDirectCost: productsServices.averageUnitCost || businessParams.unitDirectCost,
-      profitMargin: (productsServices.averageProfitMargin / 100) || businessParams.profitMargin,
+      profitMarginPercent: productsServices.averageProfitMargin || businessParams.profitMarginPercent, // توحيد المسميات
       initialInvestment: financialPlan.initialInvestment || businessParams.initialInvestment,
       marketingCosts: {
-        advertisingCostPercentage: marketingStrategy?.advertisingCostPercentage || businessParams.marketingCosts.advertisingCostPercentage,
-        advertisingTaxRate: businessParams.marketingCosts.advertisingTaxRate,
+        marketingBudget: marketingStrategy?.marketingBudget || businessParams.marketingCosts.marketingBudget,
+        advertisingCostPercent: marketingStrategy?.advertisingCostPercent || businessParams.marketingCosts.advertisingCostPercent, // توحيد المسميات
+        advertisingTaxRate: marketingStrategy?.advertisingTaxRate || businessParams.marketingCosts.advertisingTaxRate,
         contentProductionCost: marketingStrategy?.contentProductionCost || businessParams.marketingCosts.contentProductionCost,
         influencerCost: marketingStrategy?.influencerMarketingCost || businessParams.marketingCosts.influencerCost,
         marketingTeamCost: marketingStrategy?.marketingTeamCost || businessParams.marketingCosts.marketingTeamCost,
+      },
+      funnelDistribution: {
+        tofu: marketingStrategy?.funnelDistribution?.tofu || businessParams.funnelDistribution.tofu,
+        mofu: marketingStrategy?.funnelDistribution?.mofu || businessParams.funnelDistribution.mofu,
+        bofu: marketingStrategy?.funnelDistribution?.bofu || businessParams.funnelDistribution.bofu
       }
     };
     

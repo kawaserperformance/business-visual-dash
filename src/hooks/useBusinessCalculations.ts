@@ -1,29 +1,28 @@
 
 import { useState, useEffect } from 'react';
 import { useBusinessContext } from '@/contexts/BusinessContext';
-import { 
-  BusinessParams, 
-  CalculationResults
-} from '@/utils/types/business';
+import { BusinessParams, CalculationResults } from '@/utils/types/business';
 import { BusinessInformation } from '@/types/business-info';
 import { calculateBusinessMetrics } from '@/utils/calculations/core';
 
-// Define default funnel distribution
+// تعريف توزيع القمع التسويقي الافتراضي
 const DEFAULT_FUNNEL_DISTRIBUTION = {
   tofu: 40,
   mofu: 30,
   bofu: 30
 };
 
-// Define default business parameters
+// تعريف معلمات النشاط الافتراضية
 const DEFAULT_BUSINESS_PARAMS: BusinessParams = {
   monthlyUnits: 1000,
   unitDirectCost: 3500,
   monthlyFixedCost: 60000,
-  profitMargin: 0.3,
-  variableCostMargin: 0.1,
+  profitMarginPercent: 30, // توحيد تنسيق النسب المئوية (0-100)
+  variableCostPercent: 10, // توحيد تنسيق النسب المئوية (0-100)
+  initialInvestment: 500000,
   marketingCosts: {
-    advertisingCostPercentage: 10,
+    marketingBudget: 120000,
+    advertisingCostPercent: 10,
     advertisingTaxRate: 0.15,
     contentProductionCost: 15000,
     influencerCost: 30000,
@@ -40,40 +39,41 @@ export const useBusinessCalculations = () => {
   const [results, setResults] = useState<CalculationResults>(() => calculateBusinessMetrics(DEFAULT_BUSINESS_PARAMS));
   const { businessInfo } = useBusinessContext();
 
-  // Update calculations when parameters change
+  // تحديث الحسابات عند تغيير المعلمات
   useEffect(() => {
     setResults(calculateBusinessMetrics(params));
   }, [params]);
 
-  // Sync with business info when it changes
+  // مزامنة مع معلومات النشاط عند تغييرها
   useEffect(() => {
     if (businessInfo) {
       syncWithBusinessInfo(businessInfo);
     }
   }, [businessInfo]);
 
-  // Sync parameters with business info
+  // مزامنة المعلمات مع معلومات النشاط
   const syncWithBusinessInfo = (info: BusinessInformation) => {
     const { financialPlan, productsServices, marketingStrategy } = info;
 
-    // Map business info to calculation parameters
+    // تحويل معلومات النشاط إلى معلمات الحساب
     const updatedParams: BusinessParams = {
       ...params,
-      monthlyUnits: financialPlan.expectedMonthlyUnits || params.monthlyUnits,
+      monthlyUnits: financialPlan.monthlyUnits || params.monthlyUnits,
       unitDirectCost: productsServices.averageUnitCost || params.unitDirectCost,
       monthlyFixedCost: financialPlan.monthlyFixedCost || params.monthlyFixedCost,
-      profitMargin: (productsServices.averageProfitMargin || 30) / 100,
-      variableCostMargin: (financialPlan.monthlyVariableCostMargin || 10) / 100,
+      profitMarginPercent: productsServices.averageProfitMargin || 30, // توحيد تنسيق النسب المئوية
+      variableCostPercent: financialPlan.monthlyVariableCostPercent || 10, // توحيد تنسيق النسب المئوية والمسميات
       initialInvestment: financialPlan.initialInvestment || params.initialInvestment,
       targetProfit: params.targetProfit,
       marketingCosts: {
-        advertisingCostPercentage: marketingStrategy?.advertisingCostPercentage || 10,
+        marketingBudget: marketingStrategy?.marketingBudget || 120000,
+        advertisingCostPercent: marketingStrategy?.advertisingCostPercent || 10, // توحيد المسميات
         advertisingTaxRate: marketingStrategy?.advertisingTaxRate || 0.15,
         contentProductionCost: marketingStrategy?.contentProductionCost || 15000,
         influencerCost: marketingStrategy?.influencerMarketingCost || 30000,
         marketingTeamCost: marketingStrategy?.marketingTeamCost || 25000
       },
-      // Map funnel distribution correctly - only use the properties that match our type
+      // مطابقة توزيع القمع التسويقي بشكل صحيح
       funnelDistribution: {
         tofu: marketingStrategy?.funnelDistribution?.tofu || 40,
         mofu: marketingStrategy?.funnelDistribution?.mofu || 30,
@@ -84,7 +84,7 @@ export const useBusinessCalculations = () => {
     setParams(updatedParams);
   };
 
-  // Update business parameters
+  // تحديث معلمات النشاط
   const updateParams = (newParams: Partial<BusinessParams>) => {
     setParams(prev => ({
       ...prev,

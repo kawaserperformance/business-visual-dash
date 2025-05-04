@@ -13,106 +13,121 @@ import {
  * Calculate business metrics based on provided parameters
  */
 export const calculateBusinessMetrics = (params: BusinessParams): CalculationResults => {
+  // استخراج القيم من المعلمات - Extract values from parameters
   const {
     monthlyUnits,
     unitDirectCost,
     monthlyFixedCost,
-    profitMargin,
-    variableCostMargin,
+    profitMarginPercent,
+    variableCostPercent,
     marketingCosts,
     initialInvestment
   } = params;
 
-  // Calculate unit cost with variable margin
-  const unitCostWithVariableMargin = unitDirectCost * (1 + variableCostMargin);
+  // تحويل النسب المئوية إلى عشرية - Convert percentages to decimal
+  const profitMargin = profitMarginPercent / 100;
+  const variableCost = variableCostPercent / 100;
+  const advertisingCostPercent = marketingCosts.advertisingCostPercent / 100;
 
-  // Calculate selling price
+  // حساب تكلفة الوحدة مع هامش التكلفة المتغيرة - Calculate unit cost with variable margin
+  const unitCostWithVariable = unitDirectCost * (1 + variableCost);
+
+  // حساب سعر البيع - Calculate selling price
   const sellingPrice = unitDirectCost / (1 - profitMargin);
 
-  // Calculate contribution margin per unit
-  const contributionMarginPerUnit = sellingPrice - unitCostWithVariableMargin;
+  // حساب هامش المساهمة للوحدة - Calculate contribution margin per unit
+  const contributionMargin = sellingPrice - unitCostWithVariable;
 
-  // Calculate monthly variable cost
-  const monthlyVariableCost = unitCostWithVariableMargin * monthlyUnits;
+  // حساب التكلفة المتغيرة الشهرية - Calculate monthly variable cost
+  const monthlyVariableCost = unitCostWithVariable * monthlyUnits;
 
-  // Calculate total monthly sales
+  // حساب إجمالي المبيعات الشهرية - Calculate total monthly sales
   const totalMonthlySales = sellingPrice * monthlyUnits;
 
-  // Calculate total monthly cost
-  const totalMonthlyCost = monthlyFixedCost + monthlyVariableCost;
-
-  // Calculate monthly profit
-  const monthlyProfit = totalMonthlySales - totalMonthlyCost;
-
-  // Calculate break even units
-  const breakEvenUnits = monthlyFixedCost / contributionMarginPerUnit;
-
-  // Calculate break even revenue
-  const breakEvenRevenue = breakEvenUnits * sellingPrice;
-
-  // Calculate marketing costs
-  const advertisingCost = (marketingCosts.advertisingCostPercentage / 100) * totalMonthlySales;
-  const advertisingTaxAmount = advertisingCost * marketingCosts.advertisingTaxRate;
-  const totalAdvertisingCost = advertisingCost + advertisingTaxAmount;
+  // حساب تكاليف التسويق المتغيرة - Calculate variable marketing costs
+  const variableMarketingCost = advertisingCostPercent * totalMonthlySales;
+  const advertisingTaxAmount = variableMarketingCost * marketingCosts.advertisingTaxRate;
+  const totalVariableMarketingCost = variableMarketingCost + advertisingTaxAmount;
   
+  // حساب تكاليف التسويق الثابتة - Calculate fixed marketing costs
   const fixedMarketingCost = 
     marketingCosts.contentProductionCost +
     marketingCosts.influencerCost +
     marketingCosts.marketingTeamCost;
   
-  const totalMarketingCost = totalAdvertisingCost + fixedMarketingCost;
+  // حساب إجمالي تكاليف التسويق - Calculate total marketing costs
+  const totalMarketingCost = totalVariableMarketingCost + fixedMarketingCost;
 
-  // Calculate ROI and payback period if initialInvestment exists
+  // حساب إجمالي التكاليف الشهرية - Calculate total monthly costs
+  const totalMonthlyCost = monthlyFixedCost + monthlyVariableCost + totalMarketingCost;
+
+  // حساب الربح الشهري - Calculate monthly profit
+  const monthlyProfit = totalMonthlySales - totalMonthlyCost;
+
+  // حساب نقطة التعادل بالوحدات - Calculate break even units
+  const breakEvenUnits = monthlyFixedCost / contributionMargin;
+
+  // حساب نقطة التعادل بالإيرادات - Calculate break even revenue
+  const breakEvenRevenue = breakEvenUnits * sellingPrice;
+  
+  // حساب نقطة التعادل بالأشهر - Calculate break even months
+  let breakEvenMonths = 0;
+  if (monthlyProfit > 0 && initialInvestment > 0) {
+    breakEvenMonths = initialInvestment / monthlyProfit;
+  }
+
+  // حساب العائد على الاستثمار - Calculate ROI
   let roi = 0;
   let paybackPeriodMonths = 0;
   
   if (initialInvestment && initialInvestment > 0) {
-    // ROI = Annual profit / Initial investment
-    roi = (monthlyProfit * 12) / initialInvestment;
+    // ROI = (الربح السنوي / الاستثمار الأولي) * 100
+    roi = ((monthlyProfit * 12) / initialInvestment) * 100;
     
-    // Payback period in months = Initial investment / Monthly profit
+    // فترة استرداد الاستثمار بالأشهر = الاستثمار الأولي / الربح الشهري
     paybackPeriodMonths = monthlyProfit > 0 ? initialInvestment / monthlyProfit : 0;
   }
 
-  // Calculate target profit metrics if target profit is provided
+  // حساب وحدات وإيرادات الربح المستهدف - Calculate target profit units and revenue
   let targetProfitUnits, targetProfitRevenue;
   
   if (params.targetProfit) {
-    targetProfitUnits = calculateTargetProfitUnits(params.targetProfit, monthlyFixedCost, contributionMarginPerUnit);
+    targetProfitUnits = calculateTargetProfitUnits(params.targetProfit, monthlyFixedCost, contributionMargin);
     targetProfitRevenue = targetProfitUnits * sellingPrice;
   }
 
-  // Calculate margin of safety
+  // حساب هامش الأمان - Calculate margin of safety
   const marginOfSafety = monthlyUnits - breakEvenUnits;
-  const marginOfSafetyPercentage = (marginOfSafety / monthlyUnits) * 100;
+  const marginOfSafetyPercent = (marginOfSafety / monthlyUnits) * 100;
   const marginOfSafetyRevenue = marginOfSafety * sellingPrice;
 
-  // Calculate funnel budget distribution if funnel distribution exists
+  // حساب توزيع ميزانية القمع التسويقي - Calculate marketing funnel budget distribution
   const funnelBudget = calculateFunnelBudget(params.funnelDistribution, totalMarketingCost);
 
+  // إرجاع جميع النتائج - Return all results
   return {
-    unitCostWithVariableMargin,
+    unitCostWithVariable,
     sellingPrice,
-    contributionMarginPerUnit,
+    contributionMargin,
     monthlyVariableCost,
     totalMonthlySales,
     totalMonthlyCost,
     monthlyProfit,
     breakEvenUnits,
     breakEvenRevenue,
+    breakEvenMonths,
     totalMarketingCost,
     fixedMarketingCost,
+    variableMarketingCost: totalVariableMarketingCost,
     advertisingTaxAmount,
-    totalAdvertisingCost,
     roi,
     paybackPeriodMonths,
     targetProfitUnits,
     targetProfitRevenue,
     marginOfSafety,
-    marginOfSafetyPercentage,
+    marginOfSafetyPercent,
     marginOfSafetyRevenue,
-    funnelBudget,
-    initialInvestment
+    funnelBudget
   };
 };
 
@@ -122,23 +137,10 @@ export const calculateBusinessMetrics = (params: BusinessParams): CalculationRes
 export const calculateTargetProfitUnits = (
   targetProfit: number,
   monthlyFixedCost: number,
-  contributionMarginPerUnit: number
+  contributionMargin: number
 ): number => {
-  // Target profit units = (Fixed cost + Target profit) / Contribution margin per unit
-  return (monthlyFixedCost + targetProfit) / contributionMarginPerUnit;
-};
-
-/**
- * Calculate the margin of safety
- */
-export const calculateMarginOfSafety = (
-  currentUnits: number,
-  breakEvenUnits: number
-): { units: number; percentage: number } => {
-  const units = currentUnits - breakEvenUnits;
-  const percentage = (units / currentUnits) * 100;
-  
-  return { units, percentage };
+  // وحدات الربح المستهدف = (التكلفة الثابتة + الربح المستهدف) / هامش المساهمة للوحدة
+  return (monthlyFixedCost + targetProfit) / contributionMargin;
 };
 
 /**
@@ -148,15 +150,16 @@ export const calculateFunnelBudget = (
   funnelDistribution: FunnelDistribution,
   totalBudget: number
 ): FunnelBudget => {
-  // Ensure percentages total to 100%
+  // ضمان أن مجموع النسب المئوية يساوي 100%
   const { tofu, mofu, bofu } = funnelDistribution;
   const total = tofu + mofu + bofu;
   
-  // Normalize if not 100%
+  // تطبيع النسب إذا لم تكن تساوي 100%
   const normalizedTofu = total !== 100 ? (tofu / total) * 100 : tofu;
   const normalizedMofu = total !== 100 ? (mofu / total) * 100 : mofu;
   const normalizedBofu = total !== 100 ? (bofu / total) * 100 : bofu;
   
+  // حساب ميزانية كل مستوى من مستويات القمع التسويقي
   return {
     tofu: (normalizedTofu / 100) * totalBudget,
     mofu: (normalizedMofu / 100) * totalBudget,
