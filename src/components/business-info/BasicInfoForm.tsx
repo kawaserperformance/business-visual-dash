@@ -10,7 +10,7 @@ import { FormHeader } from "./form-sections/FormHeader";
 import { calculateBasicInfoCompletion } from "./form-utils/basicInfoCalculator";
 import { useBusinessForm } from "@/hooks/business/useBusinessForm";
 
-interface BasicInfoFormProps {
+export interface BasicInfoFormProps {
   data: BasicInfo;
   onUpdate: (data: Partial<BasicInfo>) => void;
   onFieldChange?: () => void;
@@ -31,15 +31,6 @@ export const BasicInfoForm: React.FC<BasicInfoFormProps> = ({
     onFieldChange
   });
   
-  // Update function to handle the onFieldChange callback
-  const handleUpdate = (updateData: Partial<BasicInfo>) => {
-    onUpdate(updateData);
-    
-    if (onFieldChange) {
-      onFieldChange();
-    }
-  };
-
   // Calculate completion percentage
   const completionPercentage = calculateBasicInfoCompletion(formData);
 

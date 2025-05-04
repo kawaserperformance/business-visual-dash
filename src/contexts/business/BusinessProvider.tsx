@@ -71,7 +71,7 @@ const BusinessProviderCore = ({ children }: { children: ReactNode }) => {
     setHasPendingChanges(true);
     
     // Log this update if needed
-    console.log(`Business info updated: ${field}`);
+    console.log(`Business info updated: ${String(field)}`);
   }, [originalUpdateBusinessInfo, setHasPendingChanges]);
 
   // Enhanced saveAllData that syncs params before saving
@@ -80,7 +80,7 @@ const BusinessProviderCore = ({ children }: { children: ReactNode }) => {
       setIsLoading(true);
       
       // Sync business info with current params before saving
-      const updatedInfo = syncParamsWithBusinessInfo(businessInfo);
+      const updatedInfo = syncParamsWithBusinessInfo(businessInfo as BusinessInformation);
       
       if (!updatedInfo) {
         throw new Error("فشل في تحضير البيانات للحفظ");

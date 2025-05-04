@@ -1,26 +1,30 @@
 
-import { useMemo } from 'react';
-import { BusinessInformation } from "@/types/business-info";
+import { useEffect, useState } from 'react';
+import { BusinessInformation } from '@/types/business-info';
 
-interface SearchResult {
+type SearchResult = {
   basicInfo: string[];
   productsServices: string[];
   marketInfo: string[];
   financialPlan: string[];
   marketingStrategy: string[];
-}
+};
 
 export const useBusinessSearch = (
   businessInfo: BusinessInformation | null, 
   searchTerm: string
 ): SearchResult | null => {
-  const searchResults = useMemo(() => {
-    if (!businessInfo || !searchTerm || searchTerm.trim() === '') {
-      return null;
+  const [results, setResults] = useState<SearchResult | null>(null);
+  
+  useEffect(() => {
+    if (!businessInfo || !searchTerm || searchTerm.trim().length < 2) {
+      setResults(null);
+      return;
     }
-
-    const term = searchTerm.toLowerCase().trim();
-    const results: SearchResult = {
+    
+    // Convert search term to lowercase for case-insensitive searching
+    const term = searchTerm.toLowerCase();
+    const foundResults: SearchResult = {
       basicInfo: [],
       productsServices: [],
       marketInfo: [],
@@ -28,87 +32,61 @@ export const useBusinessSearch = (
       marketingStrategy: []
     };
     
-    // Search in basicInfo
-    const basicInfo = businessInfo.basicInfo;
-    if (
-      basicInfo.businessName?.toLowerCase().includes(term) || 
-      basicInfo.description?.toLowerCase().includes(term) ||
-      basicInfo.industry?.toLowerCase().includes(term) ||
-      basicInfo.businessType?.toLowerCase().includes(term) ||
-      basicInfo.location?.toLowerCase().includes(term) ||
-      basicInfo.foundedYear?.toString().includes(term)
-    ) {
-      results.basicInfo.push('basicInfo');
+    // Search in basic info
+    if (businessInfo.basicInfo) {
+      if (businessInfo.basicInfo.businessName?.toLowerCase().includes(term)) foundResults.basicInfo.push('businessName');
+      if (businessInfo.basicInfo.industry?.toLowerCase().includes(term)) foundResults.basicInfo.push('industry');
+      if (businessInfo.basicInfo.description?.toLowerCase().includes(term)) foundResults.basicInfo.push('description');
+      if (businessInfo.basicInfo.businessType?.toLowerCase().includes(term)) foundResults.basicInfo.push('businessType');
+      if (String(businessInfo.basicInfo.foundedYear)?.toLowerCase().includes(term)) foundResults.basicInfo.push('foundedYear');
     }
     
     // Search in products and services
-    if (businessInfo.productsServices?.items) {
-      const products = businessInfo.productsServices.items.filter(
-        item => (item.name?.toLowerCase().includes(term) || 
-                item.description?.toLowerCase().includes(term) ||
-                item.category?.toLowerCase().includes(term) ||
-                item.price?.toString().includes(term))
-      );
-      if (products.length > 0) {
-        results.productsServices.push('products');
-      }
+    if (businessInfo.productsServices && Array.isArray(businessInfo.productsServices.items)) {
+      businessInfo.productsServices.items.forEach((item, index) => {
+        if (item.name.toLowerCase().includes(term)) foundResults.productsServices.push(`item-${index}-name`);
+        if (item.description.toLowerCase().includes(term)) foundResults.productsServices.push(`item-${index}-description`);
+        if (item.category && item.category.toLowerCase().includes(term)) foundResults.productsServices.push(`item-${index}-category`);
+        if (String(item.sellingPrice).includes(term)) foundResults.productsServices.push(`item-${index}-sellingPrice`);
+      });
     }
     
     // Search in market info
-    const marketInfo = businessInfo.marketInfo;
-    if (
-      marketInfo.targetMarket?.toLowerCase().includes(term) ||
-      marketInfo.targetAudience?.toLowerCase().includes(term) ||
-      marketInfo.marketSize?.toString().includes(term) ||
-      marketInfo.marketTrend?.toLowerCase().includes(term)
-    ) {
-      results.marketInfo.push('marketInfo');
-    }
-    
-    if (marketInfo.competitors) {
-      const competitors = marketInfo.competitors.filter(
-        comp => comp.name?.toLowerCase().includes(term) ||
-                comp.strengths?.toLowerCase().includes(term) ||
-                comp.weaknesses?.toLowerCase().includes(term)
-      );
-      if (competitors.length > 0) {
-        results.marketInfo.push('competitors');
+    if (businessInfo.marketInfo) {
+      if (businessInfo.marketInfo.targetMarket?.toLowerCase().includes(term)) foundResults.marketInfo.push('targetMarket');
+      if (businessInfo.marketInfo.targetAudience?.toLowerCase().includes(term)) foundResults.marketInfo.push('targetAudience');
+      if (businessInfo.marketInfo.marketTrend?.toLowerCase().includes(term)) foundResults.marketInfo.push('marketTrend');
+      
+      if (Array.isArray(businessInfo.marketInfo.competitors)) {
+        businessInfo.marketInfo.competitors.forEach((competitor, index) => {
+          if (competitor.name.toLowerCase().includes(term)) foundResults.marketInfo.push(`competitor-${index}-name`);
+          if (competitor.strengths.toLowerCase().includes(term)) foundResults.marketInfo.push(`competitor-${index}-strengths`);
+          if (competitor.weaknesses.toLowerCase().includes(term)) foundResults.marketInfo.push(`competitor-${index}-weaknesses`);
+        });
       }
     }
     
     // Search in financial plan
-    const financialPlan = businessInfo.financialPlan;
-    if (
-      financialPlan.initialInvestment?.toString().includes(term) ||
-      financialPlan.monthlyFixedCost?.toString().includes(term) ||
-      financialPlan.revenueStreams?.some(stream => 
-        stream.name?.toLowerCase().includes(term) ||
-        stream.description?.toLowerCase().includes(term)
-      )
-    ) {
-      results.financialPlan.push('financialPlan');
+    if (businessInfo.financialPlan) {
+      if (String(businessInfo.financialPlan.monthlyFixedCost).includes(term)) foundResults.financialPlan.push('monthlyFixedCost');
+      if (String(businessInfo.financialPlan.initialInvestment).includes(term)) foundResults.financialPlan.push('initialInvestment');
+      
+      const revenueStreams = businessInfo.financialPlan.revenueStreams || [];
+      revenueStreams.forEach((stream, index) => {
+        if (stream.name.toLowerCase().includes(term)) foundResults.financialPlan.push(`revenueStream-${index}-name`);
+      });
     }
     
     // Search in marketing strategy
-    const marketingStrategy = businessInfo.marketingStrategy;
-    if (
-      marketingStrategy.marketingBudget?.toString().includes(term) ||
-      marketingStrategy.advertisingCostPercentage?.toString().includes(term) ||
-      marketingStrategy.channels?.some(channel => 
-        channel.name?.toLowerCase().includes(term) ||
-        channel.description?.toLowerCase().includes(term)
-      )
-    ) {
-      results.marketingStrategy.push('marketingStrategy');
+    if (businessInfo.marketingStrategy && Array.isArray(businessInfo.marketingStrategy.channels)) {
+      businessInfo.marketingStrategy.channels.forEach((channel, index) => {
+        if (channel.name.toLowerCase().includes(term)) foundResults.marketingStrategy.push(`channel-${index}-name`);
+        if (channel.description.toLowerCase().includes(term)) foundResults.marketingStrategy.push(`channel-${index}-description`);
+      });
     }
     
-    // Check if any results were found
-    const hasResults = Object.values(results).some(
-      section => section.length > 0
-    );
-    
-    return hasResults ? results : null;
+    setResults(foundResults);
   }, [businessInfo, searchTerm]);
   
-  return searchResults;
+  return results;
 };
