@@ -11,6 +11,7 @@ import { ProductItemDialog } from "./products/ProductItemDialog";
 import { ProductsTable } from "./products/ProductsTable";
 import { ProductStats } from "./products/ProductStats";
 import { calculateProductAverages } from "./form-utils/productCalculator";
+import { useBusinessForm } from "@/hooks/business/useBusinessForm";
 
 interface ProductsServicesFormProps {
   data: ProductsServices;
@@ -34,6 +35,12 @@ export const ProductsServicesForm: React.FC<ProductsServicesFormProps> = ({
   });
 
   const { validateField, showValidationErrors, resetErrors, getFieldError } = useBusinessDataValidation();
+  
+  const { formData: productsData, updateField } = useBusinessForm<ProductsServices>({
+    initialData: data,
+    onUpdate,
+    onFieldChange
+  });
 
   const openAddDialog = () => {
     resetErrors();
@@ -97,7 +104,7 @@ export const ProductsServicesForm: React.FC<ProductsServicesFormProps> = ({
     }
     
     try {
-      const newItems = [...(Array.isArray(data.items) ? data.items : [])];
+      const newItems = [...(Array.isArray(productsData.items) ? productsData.items : [])];
       
       if (currentItem) {
         // تعديل منتج موجود
@@ -116,14 +123,11 @@ export const ProductsServicesForm: React.FC<ProductsServicesFormProps> = ({
       // حساب المتوسطات
       const averages = calculateProductAverages(newItems);
       
+      updateField('items', newItems);
       onUpdate({
         items: newItems,
         ...averages
       });
-      
-      if (onFieldChange) {
-        onFieldChange();
-      }
       
       setIsDialogOpen(false);
       notification.success(currentItem ? "تم تعديل المنتج بنجاح" : "تم إضافة المنتج بنجاح");
@@ -135,19 +139,16 @@ export const ProductsServicesForm: React.FC<ProductsServicesFormProps> = ({
 
   const handleDeleteItem = (id: string) => {
     try {
-      const newItems = (Array.isArray(data.items) ? data.items : []).filter(item => item.id !== id);
+      const newItems = (Array.isArray(productsData.items) ? productsData.items : []).filter(item => item.id !== id);
       
       // حساب المتوسطات
       const averages = calculateProductAverages(newItems);
       
+      updateField('items', newItems);
       onUpdate({
         items: newItems,
         ...averages
       });
-      
-      if (onFieldChange) {
-        onFieldChange();
-      }
       
       notification.success("تم حذف المنتج بنجاح");
     } catch (error) {
@@ -157,7 +158,7 @@ export const ProductsServicesForm: React.FC<ProductsServicesFormProps> = ({
   };
 
   // تأكد من أن data.items هي مصفوفة
-  const safeItems = Array.isArray(data.items) ? data.items : [];
+  const safeItems = Array.isArray(productsData.items) ? productsData.items : [];
 
   return (
     <>
@@ -181,9 +182,9 @@ export const ProductsServicesForm: React.FC<ProductsServicesFormProps> = ({
               <>
                 <Separator className="my-4" />
                 <ProductStats
-                  averageUnitCost={data.averageUnitCost}
-                  averageSellingPrice={data.averageSellingPrice}
-                  averageProfitMargin={data.averageProfitMargin}
+                  averageUnitCost={productsData.averageUnitCost}
+                  averageSellingPrice={productsData.averageSellingPrice}
+                  averageProfitMargin={productsData.averageProfitMargin}
                 />
               </>
             )}

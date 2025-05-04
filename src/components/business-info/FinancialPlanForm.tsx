@@ -5,6 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { FormHeader } from "./form-sections/FormHeader";
 import { FinancialInputs } from "./financial/FinancialInputs";
 import { calculateFinancialPlanCompletion } from "./form-utils/financialCalculator";
+import { useBusinessForm } from "@/hooks/business/useBusinessForm";
 
 interface FinancialPlanFormProps {
   data: FinancialPlan;
@@ -17,17 +18,14 @@ export const FinancialPlanForm: React.FC<FinancialPlanFormProps> = ({
   onUpdate, 
   onFieldChange 
 }) => {
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    onUpdate({ [name]: Number(value) });
-    
-    if (onFieldChange) {
-      onFieldChange();
-    }
-  };
+  const { formData, handleInputChange } = useBusinessForm<FinancialPlan>({
+    initialData: data,
+    onUpdate,
+    onFieldChange
+  });
 
   // Calculate completion percentage
-  const completionPercentage = calculateFinancialPlanCompletion(data);
+  const completionPercentage = calculateFinancialPlanCompletion(formData);
 
   return (
     <Card>
@@ -38,7 +36,7 @@ export const FinancialPlanForm: React.FC<FinancialPlanFormProps> = ({
       />
       <CardContent>
         <FinancialInputs 
-          data={data} 
+          data={formData} 
           onInputChange={handleInputChange} 
         />
       </CardContent>

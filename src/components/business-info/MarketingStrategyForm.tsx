@@ -9,6 +9,7 @@ import { MarketingChannelDialog } from "./marketing/MarketingChannelDialog";
 import { FormHeader } from "./form-sections/FormHeader";
 import { ChannelsSummary } from "./marketing/ChannelsSummary";
 import { calculateMarketingStrategyCompletion } from "./form-utils/marketingCalculator";
+import { useBusinessForm } from "@/hooks/business/useBusinessForm";
 
 interface MarketingStrategyFormProps {
   data: MarketingStrategy;
@@ -29,6 +30,12 @@ export const MarketingStrategyForm: React.FC<MarketingStrategyFormProps> = ({
     description: ""
   });
 
+  const { formData: marketingData, updateField } = useBusinessForm<MarketingStrategy>({
+    initialData: data,
+    onUpdate,
+    onFieldChange
+  });
+
   // Update function to handle the onFieldChange callback
   const handleUpdate = (updateData: Partial<MarketingStrategy>) => {
     onUpdate(updateData);
@@ -40,8 +47,8 @@ export const MarketingStrategyForm: React.FC<MarketingStrategyFormProps> = ({
 
   // تأكد من وجود مصفوفة channels قبل استخدامها
   const calculateTotalChannelBudget = () => {
-    return Array.isArray(data.channels) 
-      ? data.channels.reduce((total, channel) => total + (channel.budget || 0), 0) 
+    return Array.isArray(marketingData.channels) 
+      ? marketingData.channels.reduce((total, channel) => total + (channel.budget || 0), 0) 
       : 0;
   };
 
@@ -67,7 +74,7 @@ export const MarketingStrategyForm: React.FC<MarketingStrategyFormProps> = ({
 
   const handleSaveChannel = () => {
     // تهيئة مصفوفة جديدة والتأكد من وجود مصفوفة أصلية
-    const newChannels = Array.isArray(data.channels) ? [...data.channels] : [];
+    const newChannels = Array.isArray(marketingData.channels) ? [...marketingData.channels] : [];
     
     if (currentChannel) {
       // تعديل قناة موجودة
@@ -83,6 +90,7 @@ export const MarketingStrategyForm: React.FC<MarketingStrategyFormProps> = ({
       });
     }
     
+    updateField('channels', newChannels);
     handleUpdate({
       channels: newChannels
     });
@@ -92,9 +100,10 @@ export const MarketingStrategyForm: React.FC<MarketingStrategyFormProps> = ({
 
   const handleDeleteChannel = (id: string) => {
     // التأكد من وجود مصفوفة channels قبل عملية الحذف
-    if (!Array.isArray(data.channels)) return;
+    if (!Array.isArray(marketingData.channels)) return;
     
-    const newChannels = data.channels.filter(c => c.id !== id);
+    const newChannels = marketingData.channels.filter(c => c.id !== id);
+    updateField('channels', newChannels);
     handleUpdate({
       channels: newChannels
     });
@@ -102,10 +111,10 @@ export const MarketingStrategyForm: React.FC<MarketingStrategyFormProps> = ({
 
   // حساب الإجماليات مع التحقق من السلامة
   const totalChannelBudget = calculateTotalChannelBudget();
-  const remainingBudget = (data.marketingBudget || 0) - totalChannelBudget;
+  const remainingBudget = (marketingData.marketingBudget || 0) - totalChannelBudget;
 
   // Calculate completion percentage
-  const completionPercentage = calculateMarketingStrategyCompletion(data);
+  const completionPercentage = calculateMarketingStrategyCompletion(marketingData);
 
   return (
     <>
@@ -117,18 +126,18 @@ export const MarketingStrategyForm: React.FC<MarketingStrategyFormProps> = ({
         />
         <CardContent className="space-y-6">
           <MarketingBudgetInputs 
-            data={data} 
+            data={marketingData} 
             onUpdate={(updatedData) => {
               handleUpdate(updatedData);
             }} 
           />
           
-          {Array.isArray(data.channels) && data.channels.length > 0 && (
+          {Array.isArray(marketingData.channels) && marketingData.channels.length > 0 && (
             <>
               <Separator className="my-4" />
               <ChannelsSummary 
-                channels={data.channels}
-                marketingBudget={data.marketingBudget || 0}
+                channels={marketingData.channels}
+                marketingBudget={marketingData.marketingBudget || 0}
                 remainingBudget={remainingBudget}
               />
             </>
@@ -137,7 +146,7 @@ export const MarketingStrategyForm: React.FC<MarketingStrategyFormProps> = ({
           <Separator className="my-4" />
           
           <MarketingChannelsList 
-            channels={Array.isArray(data.channels) ? data.channels : []}
+            channels={Array.isArray(marketingData.channels) ? marketingData.channels : []}
             remainingBudget={remainingBudget}
             onAddChannel={openAddDialog}
             onEditChannel={openEditDialog}
