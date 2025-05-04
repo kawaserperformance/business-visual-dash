@@ -85,6 +85,16 @@ export default {
           white: "#fdfdfd", // White
         },
       },
+      boxShadow: {
+        'brand': '0 4px 14px 0 rgba(41, 228, 92, 0.15)',
+        'brand-hover': '0 6px 20px rgba(41, 228, 92, 0.23)',
+        'navy': '0 4px 14px 0 rgba(3, 6, 47, 0.15)',
+      },
+      backgroundImage: {
+        'gradient-brand': 'linear-gradient(135deg, #29e45c 0%, #25cc52 100%)',
+        'gradient-navy': 'linear-gradient(135deg, #03062f 0%, #1e2153 100%)',
+        'gradient-card': 'linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%)',
+      },
     },
   },
   plugins: [require("tailwindcss-animate")],

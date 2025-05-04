@@ -70,4 +70,33 @@
     @apply bg-background text-foreground antialiased;
     font-family: 'Rubik', system-ui, -apple-system, sans-serif;
   }
+  
+  /* Brand specific animations and transitions */
+  .animate-fade-in {
+    animation: fadeIn 0.4s ease-out forwards;
+  }
+  
+  .animate-content-fade {
+    animation: contentFade 0.6s ease-out forwards;
+  }
+  
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  @keyframes contentFade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
 }

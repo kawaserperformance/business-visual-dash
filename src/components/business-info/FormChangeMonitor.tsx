@@ -50,7 +50,7 @@ export const FormChangeMonitor: React.FC<FormChangeMonitorProps> = ({
       setToastId(null);
     }
     
-    let newToastId: string | null = null;
+    let newToastId = null;
     
     if (pendingChanges) {
       if (!isOnline) {
@@ -65,8 +65,8 @@ export const FormChangeMonitor: React.FC<FormChangeMonitorProps> = ({
             description: "سيتم مزامنة التغييرات عند استعادة الاتصال",
             duration: 0 // Persistent
           }
-        ) as string;
-        setToastId(newToastId);
+        );
+        setToastId(newToastId as string);
       } else if (autoSaveEnabled) {
         // Online with pending changes and autosave
         newToastId = toast.info(
@@ -78,8 +78,8 @@ export const FormChangeMonitor: React.FC<FormChangeMonitorProps> = ({
             id: 'form-changes',
             description: "سيتم الحفظ تلقائياً بعد قليل"
           }
-        ) as string;
-        setToastId(newToastId);
+        );
+        setToastId(newToastId as string);
       }
     } else if (lastSaveTime && timeSinceLastSave) {
       // Successfully saved
@@ -93,8 +93,8 @@ export const FormChangeMonitor: React.FC<FormChangeMonitorProps> = ({
           description: `آخر حفظ منذ ${timeSinceLastSave}`,
           duration: 3000
         }
-      ) as string;
-      setToastId(newToastId);
+      );
+      setToastId(newToastId as string);
     }
     
     // Clean up toast when component unmounts

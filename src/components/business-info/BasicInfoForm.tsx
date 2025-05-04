@@ -9,9 +9,10 @@ import { ContactInfoSection } from "./form-sections/ContactInfoSection";
 import { calculateBasicInfoCompletion } from "./form-utils/completionCalculator";
 import { useBusinessForm } from "@/hooks/business/useBusinessForm";
 import { Button } from "@/components/ui/button";
-import { Save, RotateCcw, AlertCircle, CheckCircle2 } from "lucide-react";
+import { Save, RotateCcw, AlertCircle, CheckCircle2, Clock } from "lucide-react";
 import { toast } from "sonner";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { cn } from "@/lib/utils";
 
 interface BasicInfoFormProps {
   data: BasicInfo;
@@ -31,6 +32,7 @@ export const BasicInfoForm: React.FC<BasicInfoFormProps> = ({
   const [showDebug, setShowDebug] = useState(false);
   const [saveAttempted, setSaveAttempted] = useState(false);
   const [lastSaveStatus, setLastSaveStatus] = useState<'success' | 'error' | null>(null);
+  const [saveTimestamp, setSaveTimestamp] = useState<Date | null>(null);
   
   // Add debug mode to track form changes
   const { 
@@ -55,8 +57,19 @@ export const BasicInfoForm: React.FC<BasicInfoFormProps> = ({
     if (saveAttempted && !isUpdating) {
       setLastSaveStatus('success');
       setSaveAttempted(false);
+      setSaveTimestamp(new Date());
     }
   }, [isUpdating, saveAttempted]);
+
+  // Format timestamp to readable format
+  const formatTimestamp = (timestamp: Date | null): string => {
+    if (!timestamp) return '';
+    return new Intl.DateTimeFormat('ar-SA', {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit'
+    }).format(timestamp);
+  };
 
   // Handle save with visual feedback
   const onSave = () => {
@@ -79,7 +92,7 @@ export const BasicInfoForm: React.FC<BasicInfoFormProps> = ({
   };
 
   return (
-    <Card className="animate-fade-in">
+    <Card className="animate-fade-in border-primary/10 shadow-md">
       <FormHeader 
         title="المعلومات الأساسية للنشاط التجاري"
         completionPercentage={completionPercentage}
@@ -94,39 +107,54 @@ export const BasicInfoForm: React.FC<BasicInfoFormProps> = ({
         </Alert>
       )}
       
-      <CardContent className="space-y-6 pt-4">
+      <CardContent className="space-y-6 pt-6">
         <BusinessDetailsSection 
           data={formData}
           onChange={handleInputChange}
           onNumberChange={handleNumberChange}
         />
 
-        <Separator className="my-4" />
+        <Separator className="my-6" />
         
         <ContactInfoSection 
           data={formData}
           onChange={handleInputChange}
         />
         
-        <div className="flex justify-between items-center pt-4">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={resetForm}
-            disabled={isUpdating}
-          >
-            <RotateCcw className="w-4 h-4 ml-2" />
-            إعادة تعيين
-          </Button>
+        <div className="flex flex-wrap justify-between items-center pt-6 gap-4">
+          <div className="flex items-center space-x-2 rtl:space-x-reverse text-sm text-muted-foreground">
+            {saveTimestamp && (
+              <div className="flex items-center">
+                <Clock className="h-3 w-3 mr-1 rtl:ml-1" />
+                <span>آخر حفظ: {formatTimestamp(saveTimestamp)}</span>
+              </div>
+            )}
+          </div>
           
-          <Button
-            onClick={onSave}
-            disabled={isUpdating || !pendingChanges}
-            className={`${pendingChanges ? 'animate-pulse' : ''}`}
-          >
-            <Save className="w-4 h-4 ml-2" />
-            {isUpdating ? 'جاري الحفظ...' : 'حفظ التغييرات'}
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={resetForm}
+              disabled={isUpdating}
+              className="border-primary/20 hover:border-primary/40 hover:bg-primary/5"
+            >
+              <RotateCcw className="w-4 h-4 ml-2" />
+              إعادة تعيين
+            </Button>
+            
+            <Button
+              onClick={onSave}
+              disabled={isUpdating || !pendingChanges}
+              className={cn(
+                pendingChanges ? 'animate-pulse bg-primary hover:bg-primary/90' : '',
+                'transition-all duration-300'
+              )}
+            >
+              <Save className="w-4 h-4 ml-2" />
+              {isUpdating ? 'جاري الحفظ...' : 'حفظ التغييرات'}
+            </Button>
+          </div>
         </div>
         
         {showDebug && (
