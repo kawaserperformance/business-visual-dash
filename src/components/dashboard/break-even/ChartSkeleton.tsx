@@ -5,10 +5,15 @@ import { Loader } from "lucide-react";
 interface ChartSkeletonProps {
   height?: string;
   title?: string;
+  className?: string; // Added new prop for additional styling
 }
 
-export const ChartSkeleton = ({ height = "300px", title = "" }: ChartSkeletonProps) => (
-  <div className="animate-pulse space-y-2 w-full">
+export const ChartSkeleton = ({ 
+  height = "300px", 
+  title = "", 
+  className = "" 
+}: ChartSkeletonProps) => (
+  <div className={`animate-pulse space-y-2 w-full ${className}`}>
     {title && (
       <div className="h-6 bg-muted/50 rounded-md w-1/3"></div>
     )}
