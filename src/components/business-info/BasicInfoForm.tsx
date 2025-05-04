@@ -6,6 +6,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Separator } from "@/components/ui/separator";
+import { InfoCircle } from "lucide-react";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 interface BasicInfoFormProps {
   data: BasicInfo;
@@ -34,10 +36,56 @@ export const BasicInfoForm: React.FC<BasicInfoFormProps> = ({ data, onUpdate, on
     }
   };
 
+  // حساب نسبة إكمال النموذج
+  const calculateCompletionPercentage = () => {
+    let completedFields = 0;
+    let totalFields = 0;
+    
+    // التحقق من الحقول الرئيسية
+    const mainFields = ['businessName', 'industry', 'description', 'foundedDate', 'employeesCount', 'location'];
+    
+    for (const field of mainFields) {
+      totalFields++;
+      if (data[field as keyof typeof data] && String(data[field as keyof typeof data]).trim() !== '') {
+        completedFields++;
+      }
+    }
+    
+    // التحقق من حقول معلومات الاتصال
+    const contactFields = ['email', 'phone', 'website', 'address'];
+    
+    for (const field of contactFields) {
+      totalFields++;
+      if (data.contactInfo[field as keyof typeof data.contactInfo] && 
+          String(data.contactInfo[field as keyof typeof data.contactInfo]).trim() !== '') {
+        completedFields++;
+      }
+    }
+    
+    return Math.round((completedFields / totalFields) * 100);
+  };
+  
+  const completionPercentage = calculateCompletionPercentage();
+
   return (
     <Card>
-      <CardHeader>
-        <CardTitle>المعلومات الأساسية للنشاط التجاري</CardTitle>
+      <CardHeader className="pb-3">
+        <div className="flex items-center justify-between">
+          <CardTitle>المعلومات الأساسية للنشاط التجاري</CardTitle>
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <div className="flex items-center gap-1 text-sm text-muted-foreground cursor-help">
+                  <InfoCircle className="h-4 w-4" />
+                  <span>اكتمال البيانات: {completionPercentage}%</span>
+                </div>
+              </TooltipTrigger>
+              <TooltipContent>
+                <p>نسبة اكتمال المعلومات الأساسية</p>
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+        </div>
       </CardHeader>
       <CardContent className="space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
