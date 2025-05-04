@@ -5,13 +5,13 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Plus } from "lucide-react";
-import { useBusinessDataValidation } from "@/hooks/business/useBusinessDataValidation";
 import { notification } from "@/utils/notification";
 import { ProductItemDialog } from "./products/ProductItemDialog";
 import { ProductsTable } from "./products/ProductsTable";
 import { ProductStats } from "./products/ProductStats";
 import { calculateProductAverages } from "./form-utils/productCalculator";
 import { useBusinessForm } from "@/hooks/business/useBusinessForm";
+import { useFormValidation } from "@/hooks/business/useFormValidation";
 
 interface ProductsServicesFormProps {
   data: ProductsServices;
@@ -34,7 +34,14 @@ export const ProductsServicesForm: React.FC<ProductsServicesFormProps> = ({
     profitMargin: 0
   });
 
-  const { validateField, showValidationErrors, resetErrors, getFieldError } = useBusinessDataValidation();
+  // Use the useFormValidation hook for form validation
+  const { 
+    errors, 
+    validateField, 
+    validateForm, 
+    showFirstValidationError,
+    resetValidation 
+  } = useFormValidation();
   
   const { formData: productsData, updateField } = useBusinessForm<ProductsServices>({
     initialData: data,
@@ -43,7 +50,7 @@ export const ProductsServicesForm: React.FC<ProductsServicesFormProps> = ({
   });
 
   const openAddDialog = () => {
-    resetErrors();
+    resetValidation();
     setCurrentItem(null);
     setFormData({
       name: "",
@@ -56,7 +63,7 @@ export const ProductsServicesForm: React.FC<ProductsServicesFormProps> = ({
   };
 
   const openEditDialog = (item: ProductService) => {
-    resetErrors();
+    resetValidation();
     setCurrentItem(item);
     setFormData({
       name: item.name,
@@ -69,37 +76,49 @@ export const ProductsServicesForm: React.FC<ProductsServicesFormProps> = ({
   };
 
   const validateProductData = () => {
-    const isNameValid = validateField("اسم المنتج", formData.name, { 
-      required: true, 
-      minLength: 3 
-    });
-    
-    const isCostValid = validateField("تكلفة الوحدة", formData.unitCost, { 
-      required: true,
-      min: 0
-    });
-    
-    const isSellingPriceValid = validateField("سعر البيع", formData.sellingPrice, { 
-      required: true,
-      min: 0,
-      custom: (value) => {
-        if (value < formData.unitCost) {
-          return { 
-            valid: false, 
-            message: "سعر البيع يجب أن يكون أكبر من أو يساوي تكلفة الوحدة" 
-          };
-        }
-        return { valid: true, message: "" };
+    // Use the validateForm function from useFormValidation
+    return validateForm({
+      name: { 
+        value: formData.name, 
+        rules: { 
+          required: true, 
+          minLength: 3 
+        },
+        label: "اسم المنتج"
+      },
+      unitCost: { 
+        value: formData.unitCost, 
+        rules: { 
+          required: true,
+          min: 0
+        },
+        label: "تكلفة الوحدة"
+      },
+      sellingPrice: { 
+        value: formData.sellingPrice, 
+        rules: { 
+          required: true,
+          min: 0,
+          custom: (value) => {
+            if (value < formData.unitCost) {
+              return { 
+                valid: false, 
+                message: "سعر البيع يجب أن يكون أكبر من أو يساوي تكلفة الوحدة" 
+              };
+            }
+            return true;
+          }
+        },
+        label: "سعر البيع"
       }
     });
-    
-    return isNameValid && isCostValid && isSellingPriceValid;
   };
 
   const handleSaveItem = () => {
     // التحقق من صحة البيانات
     if (!validateProductData()) {
-      showValidationErrors();
+      // Display the first validation error as a notification
+      showFirstValidationError();
       return;
     }
     
@@ -155,6 +174,11 @@ export const ProductsServicesForm: React.FC<ProductsServicesFormProps> = ({
       console.error("Error deleting product:", error);
       notification.error("حدث خطأ أثناء حذف المنتج");
     }
+  };
+
+  // Helper function to get field error
+  const getFieldError = (fieldName: string) => {
+    return errors[fieldName] || null;
   };
 
   // تأكد من أن data.items هي مصفوفة

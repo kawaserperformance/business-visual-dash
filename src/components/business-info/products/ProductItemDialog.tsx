@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { calculateProfitMargin } from "../form-utils/productCalculator";
+import { Form, FormItem, FormLabel, FormControl, FormMessage } from "@/components/ui/form";
 
 interface ProductItemDialogProps {
   isOpen: boolean;
@@ -58,97 +59,105 @@ export const ProductItemDialog: React.FC<ProductItemDialogProps> = ({
             أدخل بيانات المنتج أو الخدمة بدقة لتحليل التكاليف والأرباح بشكل صحيح.
           </DialogDescription>
         </DialogHeader>
-        <div className="grid gap-4 py-4">
-          <div className="space-y-2">
-            <Label htmlFor="name">
-              اسم المنتج/الخدمة
-              <span className="text-destructive"> *</span>
-            </Label>
-            <Input
-              id="name"
-              name="name"
-              value={formData.name}
-              onChange={handleInputChange}
-              placeholder="أدخل اسم المنتج أو الخدمة"
-              className={getFieldError("اسم المنتج") ? "border-destructive" : ""}
-            />
-            {getFieldError("اسم المنتج") && (
-              <p className="text-xs text-destructive mt-1">{getFieldError("اسم المنتج")}</p>
-            )}
-          </div>
-          
-          <div className="space-y-2">
-            <Label htmlFor="description">وصف المنتج/الخدمة</Label>
-            <Textarea
-              id="description"
-              name="description"
-              value={formData.description}
-              onChange={handleInputChange}
-              placeholder="وصف مختصر للمنتج أو الخدمة"
-              rows={3}
-            />
-          </div>
-          
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="unitCost">
-                تكلفة الوحدة
+        <Form>
+          <div className="grid gap-4 py-4">
+            <FormItem className="space-y-2">
+              <FormLabel htmlFor="name">
+                اسم المنتج/الخدمة
                 <span className="text-destructive"> *</span>
-              </Label>
-              <Input
-                id="unitCost"
-                name="unitCost"
-                type="number"
-                value={formData.unitCost}
-                onChange={handleInputChange}
-                min={0}
-                step={0.01}
-                className={getFieldError("تكلفة الوحدة") ? "border-destructive" : ""}
-              />
-              {getFieldError("تكلفة الوحدة") && (
-                <p className="text-xs text-destructive mt-1">{getFieldError("تكلفة الوحدة")}</p>
+              </FormLabel>
+              <FormControl>
+                <Input
+                  id="name"
+                  name="name"
+                  value={formData.name}
+                  onChange={handleInputChange}
+                  placeholder="أدخل اسم المنتج أو الخدمة"
+                  className={getFieldError("name") ? "border-destructive" : ""}
+                />
+              </FormControl>
+              {getFieldError("name") && (
+                <FormMessage>{getFieldError("name")}</FormMessage>
               )}
+            </FormItem>
+            
+            <div className="space-y-2">
+              <Label htmlFor="description">وصف المنتج/الخدمة</Label>
+              <Textarea
+                id="description"
+                name="description"
+                value={formData.description}
+                onChange={handleInputChange}
+                placeholder="وصف مختصر للمنتج أو الخدمة"
+                rows={3}
+              />
+            </div>
+            
+            <div className="grid grid-cols-2 gap-4">
+              <FormItem className="space-y-2">
+                <FormLabel htmlFor="unitCost">
+                  تكلفة الوحدة
+                  <span className="text-destructive"> *</span>
+                </FormLabel>
+                <FormControl>
+                  <Input
+                    id="unitCost"
+                    name="unitCost"
+                    type="number"
+                    value={formData.unitCost}
+                    onChange={handleInputChange}
+                    min={0}
+                    step={0.01}
+                    className={getFieldError("unitCost") ? "border-destructive" : ""}
+                  />
+                </FormControl>
+                {getFieldError("unitCost") && (
+                  <FormMessage>{getFieldError("unitCost")}</FormMessage>
+                )}
+              </FormItem>
+              
+              <FormItem className="space-y-2">
+                <FormLabel htmlFor="sellingPrice">
+                  سعر البيع
+                  <span className="text-destructive"> *</span>
+                </FormLabel>
+                <FormControl>
+                  <Input
+                    id="sellingPrice"
+                    name="sellingPrice"
+                    type="number"
+                    value={formData.sellingPrice}
+                    onChange={handleInputChange}
+                    min={0}
+                    step={0.01}
+                    className={getFieldError("sellingPrice") ? "border-destructive" : ""}
+                  />
+                </FormControl>
+                {getFieldError("sellingPrice") && (
+                  <FormMessage>{getFieldError("sellingPrice")}</FormMessage>
+                )}
+              </FormItem>
             </div>
             
             <div className="space-y-2">
-              <Label htmlFor="sellingPrice">
-                سعر البيع
-                <span className="text-destructive"> *</span>
-              </Label>
+              <Label htmlFor="profitMargin">هامش الربح (%)</Label>
               <Input
-                id="sellingPrice"
-                name="sellingPrice"
+                id="profitMargin"
+                name="profitMargin"
                 type="number"
-                value={formData.sellingPrice}
+                value={formData.profitMargin}
                 onChange={handleInputChange}
                 min={0}
+                max={100}
                 step={0.01}
-                className={getFieldError("سعر البيع") ? "border-destructive" : ""}
+                disabled
               />
-              {getFieldError("سعر البيع") && (
-                <p className="text-xs text-destructive mt-1">{getFieldError("سعر البيع")}</p>
-              )}
+              <p className="text-xs text-muted-foreground mt-1">
+                يتم حساب هامش الربح تلقائيًا بناءً على تكلفة الوحدة وسعر البيع
+              </p>
             </div>
           </div>
-          
-          <div className="space-y-2">
-            <Label htmlFor="profitMargin">هامش الربح (%)</Label>
-            <Input
-              id="profitMargin"
-              name="profitMargin"
-              type="number"
-              value={formData.profitMargin}
-              onChange={handleInputChange}
-              min={0}
-              max={100}
-              step={0.01}
-              disabled
-            />
-            <p className="text-xs text-muted-foreground mt-1">
-              يتم حساب هامش الربح تلقائيًا بناءً على تكلفة الوحدة وسعر البيع
-            </p>
-          </div>
-        </div>
+        </Form>
         <DialogFooter>
           <Button variant="outline" onClick={() => setIsOpen(false)}>
             إلغاء
