@@ -1,4 +1,3 @@
-
 import React, { createContext, useContext, ReactNode, useCallback } from 'react';
 import { BusinessInformation } from "@/types/business-info";
 import { BusinessParams, CalculationResults } from "@/utils/calculationUtils";
