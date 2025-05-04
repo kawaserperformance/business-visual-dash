@@ -8,15 +8,22 @@ import { CostTrendsChart } from "@/components/dashboard/CostTrendsChart";
 import { TargetProfitAnalysis } from "@/components/dashboard/TargetProfitAnalysis";
 import { InfoIcon } from "lucide-react";
 import { toast } from "sonner";
-import { useBreakEvenData } from "@/hooks/useBreakEvenData";
 import { BreakEvenHeader } from "@/components/dashboard/BreakEvenHeader";
 import { Link } from "react-router-dom";
 import { useBusinessContext } from "@/contexts/BusinessContext";
 import { generateCostBreakdownData } from "@/utils/calculationUtils";
+import { useBreakEvenCalculation } from "@/hooks/useBreakEvenCalculation";
+import { ErrorBoundary } from "@/components/error/ErrorBoundary";
 
 export default function BreakEven() {
   const { businessInfo } = useBusinessContext();
-  const { businessParams, results, breakEvenChartData, isUsingStoredData } = useBreakEvenData();
+  const { 
+    businessParams, 
+    results, 
+    breakEvenChartData, 
+    isUsingStoredData,
+    refreshCalculations 
+  } = useBreakEvenCalculation();
   
   const handleExportPDF = () => {
     toast.info("قريباً", {
@@ -24,12 +31,18 @@ export default function BreakEven() {
     });
   };
   
-  // إنشاء بيانات توزيع التكاليف
+  // تحسين الأداء باستخدام useMemo للبيانات المحسوبة
   const costBreakdownData = useMemo(() => {
-    return businessParams.monthlyFixedCost > 0
-      ? generateCostBreakdownData(businessParams, results)
-      : [];
+    if (businessParams.monthlyFixedCost <= 0) {
+      return [];
+    }
+    return generateCostBreakdownData(businessParams, results);
   }, [businessParams, results]);
+
+  // معالج تحديث البيانات
+  const handleRefresh = async () => {
+    refreshCalculations();
+  };
   
   return (
     <div dir="rtl" className="space-y-6 pb-10">
@@ -54,60 +67,62 @@ export default function BreakEven() {
         </div>
       </div>
       
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="col-span-1 md:col-span-3">
-          <BreakEvenChart 
-            data={breakEvenChartData} 
-            breakEvenPoint={results.breakEvenUnits}
-            results={results}
-            isUsingStoredData={isUsingStoredData}
-          />
+      <ErrorBoundary onReset={handleRefresh}>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="col-span-1 md:col-span-3">
+            <BreakEvenChart 
+              data={breakEvenChartData} 
+              breakEvenPoint={results.breakEvenUnits}
+              results={results}
+              isUsingStoredData={isUsingStoredData}
+            />
+          </div>
+          
+          <div className="col-span-1 md:col-span-3">
+            <TargetProfitAnalysis
+              businessParams={businessParams}
+              results={results}
+              updateBusinessParams={null}
+              readOnly={true}
+              isUsingStoredData={isUsingStoredData} 
+            />
+          </div>
+          
+          <div className="col-span-1 md:col-span-2">
+            <RecommendationsCard 
+              businessParams={businessParams}
+              results={results}
+              businessInfo={businessInfo}
+              isUsingStoredData={isUsingStoredData}
+            />
+          </div>
+          
+          <div>
+            <ProfitabilityChart 
+              revenue={results.totalMonthlySales} 
+              costs={results.totalMonthlyCost}
+              profit={results.monthlyProfit}
+              isUsingStoredData={isUsingStoredData}
+            />
+          </div>
+          
+          <div className="col-span-1 md:col-span-3">
+            <CostBreakdownChart 
+              data={costBreakdownData}
+              isUsingStoredData={isUsingStoredData}
+            />
+          </div>
+          
+          <div className="col-span-1 md:col-span-3">
+            <CostTrendsChart 
+              businessParams={businessParams}
+              results={results}
+              businessInfo={businessInfo}
+              isUsingStoredData={isUsingStoredData}
+            />
+          </div>
         </div>
-        
-        <div className="col-span-1 md:col-span-3">
-          <TargetProfitAnalysis
-            businessParams={businessParams}
-            results={results}
-            updateBusinessParams={null} // إزالة إمكانية التعديل
-            readOnly={true}
-            isUsingStoredData={isUsingStoredData} 
-          />
-        </div>
-        
-        <div className="col-span-1 md:col-span-2">
-          <RecommendationsCard 
-            businessParams={businessParams}
-            results={results}
-            businessInfo={businessInfo}
-            isUsingStoredData={isUsingStoredData}
-          />
-        </div>
-        
-        <div>
-          <ProfitabilityChart 
-            revenue={results.totalMonthlySales} 
-            costs={results.totalMonthlyCost}
-            profit={results.monthlyProfit}
-            isUsingStoredData={isUsingStoredData}
-          />
-        </div>
-        
-        <div className="col-span-1 md:col-span-3">
-          <CostBreakdownChart 
-            data={costBreakdownData}
-            isUsingStoredData={isUsingStoredData}
-          />
-        </div>
-        
-        <div className="col-span-1 md:col-span-3">
-          <CostTrendsChart 
-            businessParams={businessParams}
-            results={results}
-            businessInfo={businessInfo}
-            isUsingStoredData={isUsingStoredData}
-          />
-        </div>
-      </div>
+      </ErrorBoundary>
     </div>
   );
 }

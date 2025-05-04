@@ -1,5 +1,5 @@
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback, useMemo } from "react";
 import { useOutletContext } from "react-router-dom";
 import { ProductsServicesForm } from "@/components/business-info/ProductsServicesForm";
 import { BusinessInformation } from "@/types/business-info";
@@ -8,6 +8,7 @@ import { AlertCircle, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { notification } from "@/utils/notification";
 import { ErrorBoundary } from "@/components/error/ErrorBoundary";
+import { useFormErrorHandling } from "@/hooks/business/useFormErrorHandling";
 
 interface BusinessInfoContext {
   updateBusinessInfo: (field: keyof BusinessInformation, data: any) => Promise<void>;
@@ -23,41 +24,52 @@ interface BusinessInfoContext {
 
 export default function BusinessInfoProducts() {
   const { businessInfo, updateBusinessInfo, scheduleAutoSave, isLoading, refreshData } = useOutletContext<BusinessInfoContext>();
-  const [isUpdating, setIsUpdating] = useState(false);
+  const { handleOperation, isProcessing: isUpdating } = useFormErrorHandling();
   
-  // Schedule auto-save whenever this component is mounted
+  // Schedule auto-save whenever this component is mounted with debounce
   useEffect(() => {
-    scheduleAutoSave();
+    const timeoutId = setTimeout(() => {
+      scheduleAutoSave();
+    }, 200); // تأخير طفيف لمنع التشغيل المتكرر
+    
+    return () => clearTimeout(timeoutId);
   }, [scheduleAutoSave]);
   
-  // Handler for updating product services with error handling
-  const handleUpdateProductsServices = async (data: any) => {
-    try {
-      setIsUpdating(true);
-      await updateBusinessInfo('productsServices', data);
-      scheduleAutoSave();
-    } catch (error) {
-      console.error("Error updating products/services:", error);
-      notification.error("حدث خطأ أثناء تحديث بيانات المنتجات والخدمات", {
-        description: "يرجى المحاولة مرة أخرى أو التحقق من اتصال الإنترنت"
-      });
-    } finally {
-      setIsUpdating(false);
-    }
-  };
-
-  const handleRefresh = async (): Promise<void> => {
-    if (refreshData) {
-      try {
-        await refreshData();
-      } catch (error) {
-        console.error("Error refreshing data:", error);
-        notification.error("فشل في تحديث البيانات", {
-          description: "تعذر تحديث البيانات، يرجى المحاولة مرة أخرى لاحقًا."
-        });
+  // تخزين مؤقت لبيانات المنتجات لتحسين الأداء
+  const productsServices = useMemo(() => {
+    return businessInfo?.productsServices || {
+      items: [],
+      averageUnitCost: 0,
+      averageSellingPrice: 0,
+      averageProfitMargin: 0
+    };
+  }, [businessInfo?.productsServices]);
+  
+  // استخدام useCallback لمنع إعادة الإنشاء غير الضروري
+  const handleUpdateProductsServices = useCallback(async (data: any) => {
+    await handleOperation(
+      async () => {
+        await updateBusinessInfo('productsServices', data);
+        scheduleAutoSave();
+      },
+      {
+        actionName: 'تحديث بيانات المنتجات والخدمات',
+        notificationId: 'update-products-services'
       }
+    );
+  }, [updateBusinessInfo, scheduleAutoSave, handleOperation]);
+
+  const handleRefresh = useCallback(async (): Promise<void> => {
+    if (refreshData) {
+      await handleOperation(
+        refreshData,
+        {
+          actionName: 'تحديث البيانات',
+          notificationId: 'refresh-products-data'
+        }
+      );
     }
-  };
+  }, [refreshData, handleOperation]);
   
   if (isLoading) {
     return (
@@ -82,7 +94,7 @@ export default function BusinessInfoProducts() {
               variant="outline" 
               size="sm" 
               className="mt-2"
-              onClick={refreshData}>
+              onClick={handleRefresh}>
               <RefreshCw className="ml-2 h-4 w-4" />
               إعادة تحميل البيانات
             </Button>
@@ -91,14 +103,6 @@ export default function BusinessInfoProducts() {
       </Alert>
     );
   }
-
-  // تأكد من وجود كائن productsServices صحيح
-  const productsServices = businessInfo.productsServices || {
-    items: [],
-    averageUnitCost: 0,
-    averageSellingPrice: 0,
-    averageProfitMargin: 0
-  };
 
   return (
     <>
