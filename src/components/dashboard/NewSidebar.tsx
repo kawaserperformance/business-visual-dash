@@ -20,7 +20,6 @@ import { navigationConfig } from "@/components/dashboard/NavigationLinks";
 import { useAuth } from "@/contexts/AuthContext";
 import { cn } from "@/lib/utils";
 import UserProfileButton from "@/components/auth/UserProfileButton";
-import { Button } from "@/components/ui/button";
 
 export function NewSidebar() {
   const { user } = useAuth();
@@ -51,6 +50,15 @@ export function NewSidebar() {
     if (href === "/") {
       return location.pathname === "/";
     }
+    // Special case for unified business edit
+    if (href === "/unified-business-edit" && location.pathname === "/unified-business-edit") {
+      return true;
+    }
+    // Check if this is a business-info subpage
+    if (href.startsWith("/business-info") && location.pathname.startsWith("/business-info")) {
+      return href === location.pathname;
+    }
+    
     return location.pathname.startsWith(href);
   };
 

@@ -12,12 +12,14 @@ const BusinessInfoFinancial = React.lazy(() => import("@/pages/business-info/Bus
 const BusinessInfoMarketing = React.lazy(() => import("@/pages/business-info/BusinessInfoMarketing"));
 
 export const BusinessInfoRoutes = (
-  <Route path="/business-info" element={<BusinessInfoLayout />}>
-    <Route path="/business-info/summary" element={<BusinessInfoSummary />} />
-    <Route path="/business-info/basic-info" element={<BusinessInfoBasic />} />
-    <Route path="/business-info/products-services" element={<BusinessInfoProducts />} />
-    <Route path="/business-info/market-info" element={<BusinessInfoMarket />} />
-    <Route path="/business-info/financial-plan" element={<BusinessInfoFinancial />} />
-    <Route path="/business-info/marketing-strategy" element={<BusinessInfoMarketing />} />
-  </Route>
+  <>
+    <Route path="/business-info" element={<BusinessInfoLayout />}>
+      <Route path="summary" element={<BusinessInfoSummary />} />
+      <Route path="basic-info" element={<BusinessInfoBasic />} />
+      <Route path="products-services" element={<BusinessInfoProducts />} />
+      <Route path="market-info" element={<BusinessInfoMarket />} />
+      <Route path="financial-plan" element={<BusinessInfoFinancial />} />
+      <Route path="marketing-strategy" element={<BusinessInfoMarketing />} />
+    </Route>
+  </>
 );

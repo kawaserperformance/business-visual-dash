@@ -1,10 +1,10 @@
 
 import React, { useEffect, useRef, Suspense } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { Outlet, useNavigate, useLocation } from "react-router-dom";
 import { useBusinessContext } from "@/contexts/BusinessContext";
 import { useBusinessSave } from "@/hooks/business/useBusinessSave";
 import { useBusinessImportExport } from "@/hooks/business/useBusinessImportExport";
-import { useMediaQuery } from "@/hooks/use-media-query";
+import { useResponsive } from "@/hooks/use-responsive";
 import { useDebouncedNotification } from "@/hooks/useDebouncedNotification";
 import { notification, NotificationIds } from "@/utils/notification";
 import { useComponentLoadTime } from "@/hooks/use-performance";
@@ -19,7 +19,7 @@ export function BusinessInfoLayout() {
   useComponentLoadTime('BusinessInfoLayout');
   
   // استدعاء الهوكس الأساسية
-  const isMobile = useMediaQuery("(max-width: 640px)");
+  const { isMobile } = useResponsive();
   const { debouncedNotify } = useDebouncedNotification();
   
   const {

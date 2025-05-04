@@ -1,5 +1,6 @@
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, Suspense, lazy } from "react";
+import { useNavigate } from "react-router-dom";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useBusinessContext } from "@/contexts/BusinessContext";
 import { Card } from "@/components/ui/card";
@@ -7,14 +8,21 @@ import { Button } from "@/components/ui/button";
 import { Save, X, FileDown, FileUp, Search, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
-import { BasicInfoForm } from "@/components/business-info/BasicInfoForm";
-import { ProductsServicesForm } from "@/components/business-info/ProductsServicesForm";
-import { MarketInfoForm } from "@/components/business-info/MarketInfoForm";
-import { FinancialPlanForm } from "@/components/business-info/FinancialPlanForm";
-import { MarketingStrategyForm } from "@/components/business-info/MarketingStrategyForm";
 import { Input } from "@/components/ui/input";
+import { useResponsive } from "@/hooks/use-responsive";
+import { ChartSkeleton } from "@/components/ui/lazy-load";
+import { useBusinessSearch } from "@/hooks/useBusinessSearch";
+
+// Lazy load all form components
+const BasicInfoForm = lazy(() => import("@/components/business-info/BasicInfoForm").then(module => ({ default: module.BasicInfoForm })));
+const ProductsServicesForm = lazy(() => import("@/components/business-info/ProductsServicesForm").then(module => ({ default: module.ProductsServicesForm })));
+const MarketInfoForm = lazy(() => import("@/components/business-info/MarketInfoForm").then(module => ({ default: module.MarketInfoForm })));
+const FinancialPlanForm = lazy(() => import("@/components/business-info/FinancialPlanForm").then(module => ({ default: module.FinancialPlanForm })));
+const MarketingStrategyForm = lazy(() => import("@/components/business-info/MarketingStrategyForm").then(module => ({ default: module.MarketingStrategyForm })));
 
 export default function UnifiedBusinessEdit() {
+  const navigate = useNavigate();
+  const { isMobile } = useResponsive();
   const { 
     businessInfo,
     updateBusinessInfo,
@@ -28,21 +36,23 @@ export default function UnifiedBusinessEdit() {
   const [activeTab, setActiveTab] = useState("basic-info");
   const [searchTerm, setSearchTerm] = useState("");
   const [isSaving, setIsSaving] = useState(false);
+  const searchResults = useBusinessSearch(businessInfo, searchTerm);
+  const [autoSaveEnabled] = useState(true);
 
   useEffect(() => {
-    // Refresh data when the component mounts
-    if (!businessInfo) {
+    // Refresh data when the component mounts if needed
+    if (!businessInfo && !isLoading) {
       refreshData();
     }
-  }, [businessInfo, refreshData]);
+  }, [businessInfo, refreshData, isLoading]);
 
-  // Auto-save functionality
+  // Auto-save functionality with debounce
   useEffect(() => {
     let autoSaveTimeout: NodeJS.Timeout;
     
-    if (hasPendingChanges) {
+    if (autoSaveEnabled && hasPendingChanges && !isSaving) {
       autoSaveTimeout = setTimeout(() => {
-        handleSave();
+        handleSave(true);
       }, 30000); // Auto-save after 30 seconds of inactivity
     }
     
@@ -51,17 +61,21 @@ export default function UnifiedBusinessEdit() {
         clearTimeout(autoSaveTimeout);
       }
     };
-  }, [hasPendingChanges]);
+  }, [hasPendingChanges, autoSaveEnabled, isSaving]);
 
   const handleTabChange = (value: string) => {
     setActiveTab(value);
   };
 
-  const handleSave = async () => {
+  const handleSave = async (isAutoSave = false) => {
+    if (isSaving) return;
+
     setIsSaving(true);
     try {
       await saveAllData();
-      toast.success("تم حفظ بيانات النشاط التجاري");
+      if (!isAutoSave) {
+        toast.success("تم حفظ بيانات النشاط التجاري");
+      }
     } catch (error) {
       console.error("Error saving data:", error);
       toast.error("حدث خطأ أثناء حفظ البيانات");
@@ -142,10 +156,15 @@ export default function UnifiedBusinessEdit() {
     };
     input.click();
   };
+
+  const handleReturn = () => {
+    navigate('/business-info/summary');
+  };
   
+  // Loading state
   if (isLoading || !businessInfo) {
     return (
-      <div className="flex items-center justify-center h-64">
+      <div dir="rtl" className="flex items-center justify-center h-64">
         <p className="text-lg">جاري تحميل البيانات...</p>
       </div>
     );
@@ -164,6 +183,13 @@ export default function UnifiedBusinessEdit() {
           {hasPendingChanges && (
             <span className="text-amber-500 text-sm">• تم إجراء تغييرات غير محفوظة</span>
           )}
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleReturn}
+          >
+            العودة إلى الملخص
+          </Button>
           <Button
             variant="outline"
             size="sm"
@@ -194,7 +220,7 @@ export default function UnifiedBusinessEdit() {
           <Button
             variant="default"
             size="sm"
-            onClick={handleSave}
+            onClick={() => handleSave()}
             disabled={isLoading || isSaving || !hasPendingChanges}
           >
             <Save size={16} className="ml-1" />
@@ -202,6 +228,25 @@ export default function UnifiedBusinessEdit() {
           </Button>
         </div>
       </div>
+
+      {searchTerm.length > 0 && searchResults && (
+        <div className="mb-4 p-4 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-md">
+          <h3 className="font-medium mb-2">نتائج البحث:</h3>
+          {/* Display search results */}
+          {(Object.keys(searchResults) as Array<keyof typeof searchResults>).map(section => (
+            searchResults[section].length > 0 && (
+              <div key={section} className="mb-2">
+                <p className="text-sm font-medium">{getArabicSectionName(section)}:</p>
+                <ul className="text-sm list-disc list-inside">
+                  {searchResults[section].map((item) => (
+                    <li key={item} className="text-muted-foreground">{getArabicItemName(item)}</li>
+                  ))}
+                </ul>
+              </div>
+            )
+          ))}
+        </div>
+      )}
 
       <div className="mb-4 relative">
         <Search className="absolute top-3 right-3 h-4 w-4 text-muted-foreground" />
@@ -214,7 +259,7 @@ export default function UnifiedBusinessEdit() {
       </div>
 
       <Card className="bg-white dark:bg-card p-6 border border-border/50 shadow-sm">
-        <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
+        <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full" dir="rtl">
           <TabsList className="grid grid-cols-2 md:grid-cols-5 mb-6">
             <TabsTrigger value="basic-info">المعلومات الأساسية</TabsTrigger>
             <TabsTrigger value="products-services">المنتجات والخدمات</TabsTrigger>
@@ -231,39 +276,49 @@ export default function UnifiedBusinessEdit() {
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.2 }}
             >
-              <TabsContent value="basic-info" className="p-1">
-                <BasicInfoForm
-                  data={businessInfo.basicInfo}
-                  onUpdate={(data) => updateBusinessInfo('basicInfo', data)}
-                />
+              <TabsContent value="basic-info" className="p-1 focus-visible:outline-none focus-visible:ring-0">
+                <Suspense fallback={<ChartSkeleton height="450px" />}>
+                  <BasicInfoForm
+                    data={businessInfo.basicInfo}
+                    onUpdate={(data) => updateBusinessInfo('basicInfo', data)}
+                  />
+                </Suspense>
               </TabsContent>
               
-              <TabsContent value="products-services" className="p-1">
-                <ProductsServicesForm
-                  data={businessInfo.productsServices}
-                  onUpdate={(data) => updateBusinessInfo('productsServices', data)}
-                />
+              <TabsContent value="products-services" className="p-1 focus-visible:outline-none focus-visible:ring-0">
+                <Suspense fallback={<ChartSkeleton height="450px" />}>
+                  <ProductsServicesForm
+                    data={businessInfo.productsServices}
+                    onUpdate={(data) => updateBusinessInfo('productsServices', data)}
+                  />
+                </Suspense>
               </TabsContent>
               
-              <TabsContent value="market-info" className="p-1">
-                <MarketInfoForm
-                  data={businessInfo.marketInfo}
-                  onUpdate={(data) => updateBusinessInfo('marketInfo', data)}
-                />
+              <TabsContent value="market-info" className="p-1 focus-visible:outline-none focus-visible:ring-0">
+                <Suspense fallback={<ChartSkeleton height="450px" />}>
+                  <MarketInfoForm
+                    data={businessInfo.marketInfo}
+                    onUpdate={(data) => updateBusinessInfo('marketInfo', data)}
+                  />
+                </Suspense>
               </TabsContent>
               
-              <TabsContent value="financial-plan" className="p-1">
-                <FinancialPlanForm
-                  data={businessInfo.financialPlan}
-                  onUpdate={(data) => updateBusinessInfo('financialPlan', data)}
-                />
+              <TabsContent value="financial-plan" className="p-1 focus-visible:outline-none focus-visible:ring-0">
+                <Suspense fallback={<ChartSkeleton height="450px" />}>
+                  <FinancialPlanForm
+                    data={businessInfo.financialPlan}
+                    onUpdate={(data) => updateBusinessInfo('financialPlan', data)}
+                  />
+                </Suspense>
               </TabsContent>
               
-              <TabsContent value="marketing-strategy" className="p-1">
-                <MarketingStrategyForm
-                  data={businessInfo.marketingStrategy}
-                  onUpdate={(data) => updateBusinessInfo('marketingStrategy', data)}
-                />
+              <TabsContent value="marketing-strategy" className="p-1 focus-visible:outline-none focus-visible:ring-0">
+                <Suspense fallback={<ChartSkeleton height="450px" />}>
+                  <MarketingStrategyForm
+                    data={businessInfo.marketingStrategy}
+                    onUpdate={(data) => updateBusinessInfo('marketingStrategy', data)}
+                  />
+                </Suspense>
               </TabsContent>
             </motion.div>
           </AnimatePresence>
@@ -281,7 +336,7 @@ export default function UnifiedBusinessEdit() {
               <X size={18} /> إلغاء التغييرات
             </Button>
             <Button 
-              onClick={handleSave} 
+              onClick={() => handleSave()} 
               className="gap-1 bg-primary hover:bg-primary/90"
               disabled={isSaving}
             >
@@ -298,4 +353,26 @@ export default function UnifiedBusinessEdit() {
       )}
     </div>
   );
+}
+
+// Helper functions for search results display
+function getArabicSectionName(section: string): string {
+  const sectionNames: Record<string, string> = {
+    basicInfo: "المعلومات الأساسية",
+    productsServices: "المنتجات والخدمات",
+    marketInfo: "بيانات السوق",
+    financialPlan: "التخطيط المالي",
+    marketingStrategy: "استراتيجية التسويق"
+  };
+  return sectionNames[section] || section;
+}
+
+function getArabicItemName(item: string): string {
+  const itemNames: Record<string, string> = {
+    basicInfo: "معلومات أساسية",
+    products: "منتجات",
+    competitors: "منافسون",
+    marketInfo: "بيانات السوق"
+  };
+  return itemNames[item] || item;
 }

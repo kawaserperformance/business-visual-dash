@@ -1,8 +1,10 @@
+
 import React from "react";
 import { Routes, Route } from "react-router-dom";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
 import { BusinessInfoRoutes } from "./BusinessInfoRoutes";
+import { BusinessProvider } from "@/contexts/BusinessContext";
 
 // Import your pages here - using React.lazy for code splitting
 const Index = React.lazy(() => import("@/pages/Index"));
@@ -30,93 +32,36 @@ export default function AppRoutes() {
       <Routes>
         <Route path="/auth" element={<Auth />} />
         
-        {/* Protected Routes */}
-        <Route path="/" element={
-          <ProtectedRoute>
-            <DashboardLayout><Index /></DashboardLayout>
-          </ProtectedRoute>
-        } />
-        
-        <Route path="/costs" element={
-          <ProtectedRoute>
-            <DashboardLayout><Costs /></DashboardLayout>
-          </ProtectedRoute>
-        } />
-        
-        {/* Business Info Routes */}
-        <Route element={
-          <ProtectedRoute>
-            <DashboardLayout>
-              {/* Adding children prop */}
-              <React.Suspense fallback={<div className="p-4 text-center">جاري تحميل البيانات...</div>} />
-            </DashboardLayout>
-          </ProtectedRoute>
-        }>
-          {BusinessInfoRoutes}
+        {/* Protected Routes - All wrapped in single BusinessProvider */}
+        <Route element={<BusinessProvider />}>
+          {/* Dashboard Layout */}
+          <Route element={<ProtectedRoute><DashboardLayout /></ProtectedRoute>}>
+            {/* Main pages */}
+            <Route path="/" element={<Index />} />
+            <Route path="/costs" element={<Costs />} />
+            <Route path="/settings" element={<Settings />} />
+            
+            {/* Business Info Routes */}
+            {BusinessInfoRoutes}
+            
+            {/* Analysis pages */}
+            <Route path="/break-even" element={<BreakEven />} />
+            <Route path="/marketing" element={<Marketing />} />
+            <Route path="/ad-budget-allocation" element={<AdBudgetAllocation />} />
+            
+            {/* Management pages */}
+            <Route path="/business-rules" element={<BusinessRules />} />
+            <Route path="/inventory" element={<Inventory />} />
+            <Route path="/data-relationships" element={<DataRelationships />} />
+            
+            {/* Business Edit */}
+            <Route path="/unified-business-edit" element={<UnifiedBusinessEdit />} />
+            
+            {/* Additional pages */}
+            <Route path="/about" element={<About />} />
+            <Route path="/contact" element={<Contact />} />
+          </Route>
         </Route>
-        
-        <Route path="/settings" element={
-          <ProtectedRoute>
-            <DashboardLayout><Settings /></DashboardLayout>
-          </ProtectedRoute>
-        } />
-        
-        {/* New Added Routes - All wrapped with DashboardLayout for consistency */}
-        <Route path="/break-even" element={
-          <ProtectedRoute>
-            <DashboardLayout><BreakEven /></DashboardLayout>
-          </ProtectedRoute>
-        } />
-        
-        <Route path="/marketing" element={
-          <ProtectedRoute>
-            <DashboardLayout><Marketing /></DashboardLayout>
-          </ProtectedRoute>
-        } />
-        
-        <Route path="/ad-budget-allocation" element={
-          <ProtectedRoute>
-            <DashboardLayout><AdBudgetAllocation /></DashboardLayout>
-          </ProtectedRoute>
-        } />
-        
-        <Route path="/business-rules" element={
-          <ProtectedRoute>
-            <DashboardLayout><BusinessRules /></DashboardLayout>
-          </ProtectedRoute>
-        } />
-        
-        <Route path="/inventory" element={
-          <ProtectedRoute>
-            <DashboardLayout><Inventory /></DashboardLayout>
-          </ProtectedRoute>
-        } />
-        
-        <Route path="/data-relationships" element={
-          <ProtectedRoute>
-            <DashboardLayout><DataRelationships /></DashboardLayout>
-          </ProtectedRoute>
-        } />
-        
-        {/* Add the new Unified Business Edit route */}
-        <Route path="/unified-business-edit" element={
-          <ProtectedRoute>
-            <DashboardLayout><UnifiedBusinessEdit /></DashboardLayout>
-          </ProtectedRoute>
-        } />
-        
-        {/* New Kawaser Brand Pages */}
-        <Route path="/about" element={
-          <ProtectedRoute>
-            <DashboardLayout><About /></DashboardLayout>
-          </ProtectedRoute>
-        } />
-        
-        <Route path="/contact" element={
-          <ProtectedRoute>
-            <DashboardLayout><Contact /></DashboardLayout>
-          </ProtectedRoute>
-        } />
         
         {/* 404 Page */}
         <Route path="*" element={<NotFound />} />

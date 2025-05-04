@@ -1,171 +1,105 @@
-
-import React, { useState, useEffect } from "react";
+import React from "react";
 import { BasicInfo } from "@/types/business-info";
-import { Card, CardContent } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
+import { CardContent } from "@/components/ui/card";
+import { FormInputField } from "@/components/dashboard/inputs/FormInputField";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { FormHeader } from "./form-sections/FormHeader";
-import { BusinessDetailsSection } from "./form-sections/BusinessDetailsSection";
-import { ContactInfoSection } from "./form-sections/ContactInfoSection";
-import { calculateBasicInfoCompletion } from "./form-utils/completionCalculator";
+import { calculateBasicInfoCompletion } from "./form-utils/basicInfoCalculator";
 import { useBusinessForm } from "@/hooks/business/useBusinessForm";
-import { Button } from "@/components/ui/button";
-import { Save, RotateCcw, AlertCircle, CheckCircle2, Clock } from "lucide-react";
-import { toast } from "sonner";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { cn } from "@/lib/utils";
 
 interface BasicInfoFormProps {
   data: BasicInfo;
   onUpdate: (data: Partial<BasicInfo>) => void;
   onFieldChange?: () => void;
-  isOnline?: boolean;
-  isUpdating?: boolean;
 }
 
-export const BasicInfoForm: React.FC<BasicInfoFormProps> = ({ 
-  data, 
-  onUpdate, 
-  onFieldChange,
-  isOnline = true,
-  isUpdating = false
-}) => {
-  const [showDebug, setShowDebug] = useState(false);
-  const [saveAttempted, setSaveAttempted] = useState(false);
-  const [lastSaveStatus, setLastSaveStatus] = useState<'success' | 'error' | null>(null);
-  const [saveTimestamp, setSaveTimestamp] = useState<Date | null>(null);
-  
-  // Add debug mode to track form changes
-  const { 
-    formData, 
-    handleInputChange, 
-    handleNumberChange, 
-    handleSubmit,
-    resetForm,
-    pendingChanges
-  } = useBusinessForm<BasicInfo>({
+export const BasicInfoForm: React.FC<BasicInfoFormProps> = ({ data, onUpdate, onFieldChange }) => {
+  const { formData, updateField } = useBusinessForm<BasicInfo>({
     initialData: data,
     onUpdate,
-    onFieldChange,
-    debugMode: showDebug
+    onFieldChange
   });
   
+  // Update function to handle the onFieldChange callback
+  const handleUpdate = (updateData: Partial<BasicInfo>) => {
+    onUpdate(updateData);
+    
+    if (onFieldChange) {
+      onFieldChange();
+    }
+  };
+
   // Calculate completion percentage
   const completionPercentage = calculateBasicInfoCompletion(formData);
 
-  // Monitor save status
-  useEffect(() => {
-    if (saveAttempted && !isUpdating) {
-      setLastSaveStatus('success');
-      setSaveAttempted(false);
-      setSaveTimestamp(new Date());
-    }
-  }, [isUpdating, saveAttempted]);
-
-  // Format timestamp to readable format
-  const formatTimestamp = (timestamp: Date | null): string => {
-    if (!timestamp) return '';
-    return new Intl.DateTimeFormat('ar-SA', {
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit'
-    }).format(timestamp);
-  };
-
-  // Handle save with visual feedback
-  const onSave = () => {
-    setSaveAttempted(true);
-    try {
-      const result = handleSubmit();
-      if (!result) {
-        setLastSaveStatus('error');
-      } else {
-        toast.success("تم حفظ المعلومات الأساسية", {
-          description: "تم تطبيق التغييرات بنجاح",
-          icon: <CheckCircle2 className="h-4 w-4" />
-        });
-      }
-    } catch (error) {
-      console.error("Error during save:", error);
-      setLastSaveStatus('error');
-      toast.error("حدث خطأ أثناء حفظ البيانات");
-    }
-  };
-
   return (
-    <Card className="animate-fade-in border-primary/10 shadow-md">
+    <>
       <FormHeader 
-        title="المعلومات الأساسية للنشاط التجاري"
+        title="المعلومات الأساسية" 
         completionPercentage={completionPercentage}
+        tooltipText="نسبة اكتمال معلومات النشاط الأساسية"
       />
-      
-      {!isOnline && (
-        <Alert variant="warning" className="mx-6 mt-2">
-          <AlertCircle className="h-4 w-4" />
-          <AlertDescription>
-            أنت حالياً غير متصل بالإنترنت. سيتم حفظ التغييرات محلياً فقط حتى استعادة الاتصال.
-          </AlertDescription>
-        </Alert>
-      )}
-      
-      <CardContent className="space-y-6 pt-6">
-        <BusinessDetailsSection 
-          data={formData}
-          onChange={handleInputChange}
-          onNumberChange={handleNumberChange}
-        />
-
-        <Separator className="my-6" />
-        
-        <ContactInfoSection 
-          data={formData}
-          onChange={handleInputChange}
-        />
-        
-        <div className="flex flex-wrap justify-between items-center pt-6 gap-4">
-          <div className="flex items-center space-x-2 rtl:space-x-reverse text-sm text-muted-foreground">
-            {saveTimestamp && (
-              <div className="flex items-center">
-                <Clock className="h-3 w-3 mr-1 rtl:ml-1" />
-                <span>آخر حفظ: {formatTimestamp(saveTimestamp)}</span>
-              </div>
-            )}
-          </div>
+      <CardContent className="space-y-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <FormInputField
+            id="businessName"
+            name="businessName"
+            label="اسم النشاط التجاري"
+            value={formData.businessName || ""}
+            onChange={(e) => updateField('businessName', e.target.value)}
+          />
           
-          <div className="flex items-center gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={resetForm}
-              disabled={isUpdating}
-              className="border-primary/20 hover:border-primary/40 hover:bg-primary/5"
-            >
-              <RotateCcw className="w-4 h-4 ml-2" />
-              إعادة تعيين
-            </Button>
-            
-            <Button
-              onClick={onSave}
-              disabled={isUpdating || !pendingChanges}
-              className={cn(
-                pendingChanges ? 'animate-pulse bg-primary hover:bg-primary/90' : '',
-                'transition-all duration-300'
-              )}
-            >
-              <Save className="w-4 h-4 ml-2" />
-              {isUpdating ? 'جاري الحفظ...' : 'حفظ التغييرات'}
-            </Button>
+          <FormInputField
+            id="industry"
+            name="industry"
+            label="نوع الصناعة"
+            value={formData.industry || ""}
+            onChange={(e) => updateField('industry', e.target.value)}
+          />
+          
+          <FormInputField
+            id="businessType"
+            name="businessType"
+            label="نوع العمل"
+            value={formData.businessType || ""}
+            onChange={(e) => updateField('businessType', e.target.value)}
+          />
+          
+          <FormInputField
+            id="location"
+            name="location"
+            label="الموقع"
+            value={formData.location || ""}
+            onChange={(e) => updateField('location', e.target.value)}
+          />
+
+          <div>
+            <Label htmlFor="foundedYear">سنة التأسيس</Label>
+            <Input
+              type="number"
+              id="foundedYear"
+              name="foundedYear"
+              value={formData.foundedYear || ""}
+              onChange={(e) => updateField('foundedYear', e.target.value)}
+              className="text-left"
+              dir="ltr"
+            />
           </div>
         </div>
         
-        {showDebug && (
-          <div className="mt-4 p-2 bg-slate-50 rounded-md text-xs">
-            <div>Debug mode: ON</div>
-            <div>Completion: {completionPercentage}%</div>
-            <div>Pending changes: {pendingChanges ? 'YES' : 'NO'}</div>
-            <div>Online status: {isOnline ? 'Online' : 'Offline'}</div>
-          </div>
-        )}
+        <div>
+          <Label htmlFor="description">وصف النشاط التجاري</Label>
+          <Textarea
+            id="description"
+            name="description"
+            value={formData.description || ""}
+            onChange={(e) => updateField('description', e.target.value)}
+            className="resize-none"
+          />
+        </div>
       </CardContent>
-    </Card>
+    </>
   );
 };
