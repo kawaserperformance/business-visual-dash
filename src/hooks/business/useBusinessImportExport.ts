@@ -27,20 +27,32 @@ export const useBusinessImportExport = () => {
       // Create a virtual link and trigger a download
       const exportLink = document.createElement("a");
       exportLink.setAttribute("href", dataUri);
-      exportLink.setAttribute("download", `business_data_${new Date().toISOString().slice(0, 10)}.json`);
+      
+      // Add timestamp to filename for better organization
+      const date = new Date();
+      const timestamp = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+      const businessName = businessInfo.basicInfo?.businessName 
+        ? `_${businessInfo.basicInfo.businessName.replace(/\s+/g, '_')}` 
+        : '';
+        
+      exportLink.setAttribute("download", `business_data${businessName}_${timestamp}.json`);
       document.body.appendChild(exportLink);
       
       exportLink.click();
       document.body.removeChild(exportLink);
       
-      toast.success("تم تصدير البيانات بنجاح");
+      toast.success("تم تصدير البيانات بنجاح", {
+        description: "تم حفظ ملف البيانات على جهازك"
+      });
     } catch (error) {
       console.error("Error exporting business data:", error);
-      toast.error("حدث خطأ أثناء تصدير البيانات");
+      toast.error("حدث خطأ أثناء تصدير البيانات", {
+        description: "يرجى المحاولة مرة أخرى لاحقاً"
+      });
     }
   }, [businessInfo]);
 
-  // Import business data from JSON file
+  // Import business data from JSON file with enhanced validation and feedback
   const handleImport = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     
@@ -55,26 +67,49 @@ export const useBusinessImportExport = () => {
         const content = e.target?.result as string;
         const importedData = JSON.parse(content) as BusinessInformation;
         
-        // Basic validation that the imported data matches our expected format
-        if (!importedData || !importedData.basicInfo || !importedData.financialPlan) {
-          throw new Error("Invalid data format");
+        // Enhanced validation of imported data
+        const validateData = () => {
+          if (!importedData) return "البيانات المستوردة غير صالحة";
+          if (!importedData.basicInfo) return "لا توجد معلومات أساسية في الملف";
+          if (!importedData.financialPlan) return "لا توجد خطة مالية في الملف";
+          if (!importedData.productsServices) return "لا توجد بيانات منتجات/خدمات في الملف";
+          if (!importedData.marketingStrategy) return "لا توجد استراتيجية تسويق في الملف";
+          return null;
+        };
+        
+        const validationError = validateData();
+        if (validationError) {
+          toast.error("الملف المستورد غير صالح", { 
+            description: validationError
+          });
+          return;
         }
         
-        // Instead of directly using setBusinessInfo, we'll update the entire businessInfo object
-        // through our context's updateBusinessInfo method
+        // Show confirmation toast with business name
+        const businessName = importedData.basicInfo.businessName || "غير معروف";
+        toast.success(`تم استيراد بيانات لنشاط "${businessName}" بنجاح`, {
+          description: "تم تحديث جميع بيانات النشاط التجاري"
+        });
+        
+        // Update each section of the business info
         Object.keys(importedData).forEach((key) => {
           updateBusinessInfo(key as keyof BusinessInformation, importedData[key as keyof BusinessInformation]);
         });
-        
-        toast.success("تم استيراد البيانات بنجاح");
       } catch (error) {
         console.error("Error importing business data:", error);
-        toast.error("حدث خطأ أثناء استيراد الملف، تأكد من صحة التنسيق");
+        toast.error("حدث خطأ أثناء استيراد الملف", { 
+          description: "تأكد من صحة تنسيق الملف وسلامة البيانات"
+        });
+      } finally {
+        // Reset the file input to allow selecting the same file again
+        if (event.target) event.target.value = '';
       }
     };
     
     reader.onerror = () => {
-      toast.error("تعذر قراءة الملف");
+      toast.error("تعذر قراءة الملف", {
+        description: "يرجى التحقق من الملف وصلاحياته"
+      });
     };
     
     reader.readAsText(file);

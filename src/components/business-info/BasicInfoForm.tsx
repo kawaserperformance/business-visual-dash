@@ -9,7 +9,7 @@ import { ContactInfoSection } from "./form-sections/ContactInfoSection";
 import { calculateBasicInfoCompletion } from "./form-utils/completionCalculator";
 import { useBusinessForm } from "@/hooks/business/useBusinessForm";
 import { Button } from "@/components/ui/button";
-import { Save, RotateCcw, AlertCircle } from "lucide-react";
+import { Save, RotateCcw, AlertCircle, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 
@@ -65,6 +65,11 @@ export const BasicInfoForm: React.FC<BasicInfoFormProps> = ({
       const result = handleSubmit();
       if (!result) {
         setLastSaveStatus('error');
+      } else {
+        toast.success("تم حفظ المعلومات الأساسية", {
+          description: "تم تطبيق التغييرات بنجاح",
+          icon: <CheckCircle2 className="h-4 w-4" />
+        });
       }
     } catch (error) {
       console.error("Error during save:", error);
@@ -81,7 +86,7 @@ export const BasicInfoForm: React.FC<BasicInfoFormProps> = ({
       />
       
       {!isOnline && (
-        <Alert variant="destructive" className="mx-6 mt-2">
+        <Alert variant="warning" className="mx-6 mt-2">
           <AlertCircle className="h-4 w-4" />
           <AlertDescription>
             أنت حالياً غير متصل بالإنترنت. سيتم حفظ التغييرات محلياً فقط حتى استعادة الاتصال.

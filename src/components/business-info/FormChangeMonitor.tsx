@@ -101,7 +101,7 @@ export const FormChangeMonitor: React.FC<FormChangeMonitorProps> = ({
     return () => {
       if (toastId) toast.dismiss(toastId);
     };
-  }, [pendingChanges, isOnline, autoSaveEnabled, lastSaveTime, timeSinceLastSave]);
+  }, [pendingChanges, isOnline, autoSaveEnabled, lastSaveTime, timeSinceLastSave, toastId]);
   
   // This component doesn't render anything directly
   return null;
