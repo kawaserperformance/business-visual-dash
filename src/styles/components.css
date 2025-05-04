@@ -2,38 +2,40 @@
 @tailwind components;
 
 @layer components {
-  /* تحسين أنماط البطاقات الزجاجية */
+  /* تحسين أنماط البطاقات الزجاجية مع تباين ألوان أفضل */
   .glass-card {
-    @apply bg-white/80 dark:bg-gray-800/80 backdrop-blur-md 
-           border border-white/20 dark:border-gray-700/30 
+    @apply bg-white/90 dark:bg-gray-800/90 backdrop-blur-md 
+           border border-gray-200/50 dark:border-gray-700/50 
            rounded-xl shadow-lg transition-all;
-    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.08);
   }
 
-  /* تأثيرات تمرير المؤشر للبطاقات */
+  /* تأثيرات تمرير المؤشر للبطاقات مع تحسين ظهور التفاعل */
   .card-hover {
-    @apply transition-all duration-300 hover:shadow-xl 
-           hover:bg-white/90 dark:hover:bg-gray-800/90 
-           hover:border-primary/30;
+    @apply transition-all duration-300 hover:shadow-md 
+           hover:bg-white dark:hover:bg-gray-800/95
+           hover:border-primary/40 scale-100 hover:scale-[1.01];
   }
 
-  /* أنماط بطاقات لوحة المعلومات */
+  /* أنماط بطاقات لوحة المعلومات مع تباين ألوان محسن */
   .dashboard-card {
-    @apply border bg-card text-card-foreground shadow-sm rounded-lg overflow-hidden;
+    @apply border shadow-sm rounded-lg overflow-hidden
+           bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100;
   }
 
   .dashboard-card-header {
-    @apply p-3 sm:p-4 md:p-6 pb-2;
+    @apply p-3 sm:p-4 md:p-6 pb-2 border-b border-gray-100 dark:border-gray-700/50;
   }
 
   .dashboard-card-title {
-    @apply text-sm sm:text-base md:text-lg font-bold;
+    @apply text-sm sm:text-base md:text-lg font-bold text-gray-900 dark:text-white;
   }
 
-  /* أنماط النموذج المتجاوبة */
+  /* أنماط النموذج المتجاوبة مع تباين أفضل للمستخدم */
   .form-input {
-    @apply bg-white/90 dark:bg-gray-800/60 border border-border/50 
-           focus:border-primary focus:ring-primary rounded-md;
+    @apply bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700
+           focus:border-primary focus:ring-primary/30 rounded-md
+           text-gray-900 dark:text-gray-100;
   }
 
   /* تحسينات الحركة والتحولات */
@@ -43,47 +45,47 @@
   
   /* حاويات متجاوبة */
   .container-fluid {
-    @apply w-full px-4 sm:px-6 md:px-8;
+    @apply w-full px-3 sm:px-4 md:px-6 lg:px-8;
   }
   
-  /* فواصل متجاوبة */
+  /* فواصل متجاوبة محسنة للشاشات الصغيرة */
   .responsive-p {
-    @apply p-2 sm:p-4 md:p-6;
+    @apply p-2 sm:p-3 md:p-4 lg:p-6;
   }
   
   .responsive-m {
-    @apply m-2 sm:m-4 md:p-6;
+    @apply m-2 sm:m-3 md:m-4 lg:p-6;
   }
   
   .responsive-py {
-    @apply py-2 sm:py-4 md:py-6;
+    @apply py-2 sm:py-3 md:py-4 lg:py-6;
   }
   
   .responsive-px {
-    @apply px-2 sm:px-4 md:px-6;
+    @apply px-2 sm:px-3 md:px-4 lg:px-6;
   }
 
-  /* أنماط العناوين المتسقة */
+  /* أنماط العناوين المتسقة بتباين عالي */
   .heading-primary {
-    @apply text-xl md:text-2xl lg:text-3xl font-bold text-foreground;
+    @apply text-xl md:text-2xl lg:text-3xl font-bold text-gray-900 dark:text-white;
   }
   
   .heading-secondary {
-    @apply text-lg md:text-xl lg:text-2xl font-semibold text-foreground;
+    @apply text-lg md:text-xl lg:text-2xl font-semibold text-gray-800 dark:text-gray-100;
   }
   
   .heading-tertiary {
-    @apply text-base md:text-lg font-medium text-foreground;
+    @apply text-base md:text-lg font-medium text-gray-800 dark:text-gray-200;
   }
 
-  /* أنماط النصوص الوصفية */
+  /* أنماط النصوص الوصفية مع تباين محسن للقراءة */
   .text-description {
-    @apply text-sm text-muted-foreground leading-relaxed;
+    @apply text-sm leading-relaxed text-gray-600 dark:text-gray-300;
   }
   
   /* شريط التقدم المحسن */
   .progress-enhanced {
-    @apply h-2 rounded-full overflow-hidden bg-muted/30;
+    @apply h-2 rounded-full overflow-hidden bg-gray-200 dark:bg-gray-700;
   }
   
   .progress-enhanced-bar {
@@ -92,11 +94,11 @@
   
   /* أنماط البطاقة المتجاوبة */
   .responsive-card {
-    @apply border rounded-lg overflow-hidden bg-card;
+    @apply border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden bg-white dark:bg-gray-800;
   }
   
   .responsive-card-header {
-    @apply p-3 sm:p-4 md:p-6 border-b bg-muted/10;
+    @apply p-3 sm:p-4 md:p-6 border-b border-gray-100 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/60;
   }
   
   .responsive-card-body {
@@ -104,34 +106,34 @@
   }
   
   .responsive-card-footer {
-    @apply p-3 sm:p-4 border-t bg-muted/10;
+    @apply p-3 sm:p-4 border-t border-gray-100 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/60;
   }
   
-  /* تحسينات تباين الألوان */
+  /* تحسينات تباين الألوان للنصوص */
   .high-contrast-text {
     @apply text-gray-900 dark:text-gray-50;
   }
   
   .enhanced-text {
-    @apply font-medium text-gray-900 dark:text-gray-100;
+    @apply font-medium text-gray-900 dark:text-white;
   }
   
   .caption-text {
-    @apply text-xs text-gray-500 dark:text-gray-400;
+    @apply text-xs text-gray-600 dark:text-gray-300;
   }
   
   /* تحسينات تباين النص على خلفيات مختلفة */
   .text-on-primary {
-    @apply text-primary-foreground;
+    @apply text-white dark:text-gray-900;
   }
   
   .text-on-secondary {
-    @apply text-secondary-foreground;
+    @apply text-white dark:text-gray-900;
   }
   
-  /* أنماط تحميل */
+  /* أنماط تحميل محسنة */
   .skeleton {
-    @apply animate-pulse bg-muted/50 rounded;
+    @apply animate-pulse bg-gray-200 dark:bg-gray-700 rounded;
   }
   
   /* تحسينات مساحات القراءة للنصوص */
@@ -151,15 +153,16 @@
   
   /* تحسين الرسوم البيانية */
   .chart-container {
-    @apply rounded-lg overflow-hidden border border-border/50 p-1 sm:p-2;
+    @apply rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700 p-1 sm:p-2
+           bg-white dark:bg-gray-800;
   }
   
   .chart-container-flat {
-    @apply rounded-lg bg-muted/20 p-1 sm:p-2;
+    @apply rounded-lg bg-gray-100 dark:bg-gray-800/50 p-1 sm:p-2;
   }
   
   .chart-title {
-    @apply text-sm sm:text-base font-medium mb-2 text-foreground;
+    @apply text-sm sm:text-base font-medium mb-2 text-gray-800 dark:text-gray-200;
   }
   
   /* تحسينات التفاعلية */
@@ -173,5 +176,87 @@
   
   .interactive-element:active {
     @apply ring-2 ring-primary/70 scale-[0.98];
+  }
+
+  /* تحسين أنماط التحميل */
+  .skeleton-wrapper {
+    @apply w-full overflow-hidden;
+  }
+
+  /* شرائط التحميل المتدفقة */
+  .skeleton-shimmer {
+    @apply relative overflow-hidden before:absolute before:inset-0
+           before:translate-x-[-100%] before:animate-[shimmer_2s_infinite]
+           before:bg-gradient-to-r before:from-transparent before:via-white/10 before:to-transparent;
+  }
+
+  /* وضع التحميل للبطاقات */
+  .skeleton-card {
+    @apply rounded-lg border border-gray-200 dark:border-gray-700 p-4 animate-pulse;
+  }
+
+  /* تحسين واجهة المطبوعات للشاشات الصغيرة */
+  @media print {
+    .print-column {
+      @apply flex-col;
+    }
+    
+    .print-hidden {
+      @apply hidden;
+    }
+    
+    .print-full-width {
+      @apply w-full;
+    }
+  }
+
+  /* تحسينات إضافية للشاشات الصغيرة */
+  .mobile-stack {
+    @apply flex-col sm:flex-row;
+  }
+  
+  .mobile-compact {
+    @apply p-2 sm:p-4;
+  }
+  
+  .mobile-center {
+    @apply text-center sm:text-left;
+  }
+
+  /* تحسينات بصرية لعناصر التفاعل */
+  .btn-highlight {
+    @apply ring-offset-background transition-colors focus-visible:outline-none 
+           focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2;
+  }
+
+  /* أنماط النصوص المحسنة للقراءة */
+  .text-reading {
+    @apply text-base leading-7 text-gray-700 dark:text-gray-300;
+  }
+
+  /* تصميم الجداول المحسن للتباين والوضوح */
+  .table-enhanced {
+    @apply w-full text-sm text-left divide-y divide-gray-200 dark:divide-gray-700;
+  }
+  
+  .table-enhanced thead {
+    @apply bg-gray-50 dark:bg-gray-800/70 text-gray-600 dark:text-gray-200;
+  }
+  
+  .table-enhanced th {
+    @apply px-4 py-3 font-medium;
+  }
+  
+  .table-enhanced td {
+    @apply px-4 py-3 border-t border-gray-100 dark:border-gray-700;
+  }
+  
+  .table-enhanced tbody tr {
+    @apply hover:bg-gray-50 dark:hover:bg-gray-800/70;
+  }
+
+  /* مكون متجاوب للشاشات الصغيرة */
+  .responsive-grid {
+    @apply grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4;
   }
 }

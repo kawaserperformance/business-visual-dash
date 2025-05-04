@@ -1,7 +1,7 @@
 
 @tailwind utilities;
 
-/* تعديلات التخطيط المتجاوبة */
+/* تعديلات التخطيط المتجاوبة محسنة */
 @media (max-width: 640px) {
   .responsive-p {
     padding: 0.75rem;
@@ -16,19 +16,21 @@
   }
   
   h1 {
-    font-size: 1.5rem;
+    font-size: 1.35rem;
+    line-height: 1.3;
   }
   
   h2 {
-    font-size: 1.25rem;
+    font-size: 1.15rem;
+    line-height: 1.3;
   }
   
   .dashboard-card-header {
-    padding: 0.75rem;
+    padding: 0.65rem;
   }
   
   .dashboard-card-title {
-    font-size: 1rem;
+    font-size: 0.95rem;
   }
 
   #root {
@@ -55,15 +57,34 @@
   .sm-p {
     padding: 0.5rem !important;
   }
+
+  /* تحسينات خاصة للشاشات الصغيرة جدًا */
+  .xs-compact {
+    font-size: 0.75rem !important;
+    padding: 0.25rem !important;
+  }
+  
+  .xs-stack > * {
+    width: 100% !important;
+    margin-bottom: 0.5rem !important;
+  }
+  
+  /* تحسين عرض الجداول على الشاشات الصغيرة */
+  .table-responsive {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
 }
 
 @media (min-width: 641px) and (max-width: 1024px) {
   .responsive-p {
-    padding: 1rem;
+    padding: 0.85rem;
   }
   
   .responsive-m {
-    margin: 1rem;
+    margin: 0.85rem;
   }
   
   .responsive-text {
@@ -71,19 +92,29 @@
   }
   
   h1 {
-    font-size: 1.75rem;
+    font-size: 1.65rem;
   }
   
   h2 {
-    font-size: 1.5rem;
+    font-size: 1.4rem;
   }
   
   .dashboard-card-header {
-    padding: 1rem;
+    padding: 0.875rem;
   }
   
   .dashboard-card-title {
-    font-size: 1.125rem;
+    font-size: 1.05rem;
+  }
+  
+  /* تحسينات الجداول على الأجهزة اللوحية */
+  .md-compact-table th,
+  .md-compact-table td {
+    padding: 0.5rem !important;
+  }
+  
+  .md-hide-low {
+    display: none !important;
   }
 }
 
@@ -95,25 +126,26 @@
   text-align: center;
 }
 
-/* الصور المرنة */
+/* الصور المرنة مع تحسين الأداء */
 img {
   max-width: 100%;
   height: auto;
   content-visibility: auto;
 }
 
-/* مساعد للتخطيط المرن */
+/* مساعد للتخطيط المرن محسن للشاشات الصغيرة */
 .fluid-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
-  gap: clamp(0.5rem, 3vw, 1.5rem);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: clamp(0.5rem, 3vw, 1.25rem);
 }
 
-/* تخطيطات مرنة */
+/* تخطيطات مرنة محسنة */
 .fluid-content {
+  width: 100%;
   max-width: min(100%, 1200px);
   margin-inline: auto;
-  padding-inline: clamp(1rem, 5vw, 2rem);
+  padding-inline: clamp(0.75rem, 4vw, 2rem);
 }
 
 /* تحسينات أداء للرسوم المتحركة */
@@ -126,14 +158,14 @@ img {
   }
 }
 
-/* تحسين سرعة التحميل للرسوم المتحركة */
+/* تحسين سرعة التحميل للرسوم المتحركة مع تحسن الأداء */
 .animate-fade-in {
-  animation: fadeIn 0.3s ease-in-out;
+  animation: fadeIn 0.25s ease-in-out;
   will-change: opacity;
 }
 
 .animate-content-fade {
-  animation: fadeIn 0.2s ease-out;
+  animation: fadeIn 0.15s ease-out;
   will-change: opacity;
 }
 
@@ -162,4 +194,70 @@ img {
   .bg-image {
     background-image: none !important;
   }
+}
+
+/* تحسين التخطيطات المتقدمة */
+.grid-auto-fit {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: clamp(0.5rem, 2vw, 1.5rem);
+}
+
+.grid-auto-fill {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: clamp(0.5rem, 2vw, 1.5rem);
+}
+
+/* تحسين تجربة المستخدم على الشاشات الصغيرة */
+@media (max-width: 640px) {
+  /* تحسين تفاعل أزرار اللمس */
+  button, 
+  [role="button"],
+  input[type="button"],
+  input[type="submit"],
+  input[type="reset"],
+  .touch-target {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  
+  /* تحسين المسافات في النماذج */
+  .form-row {
+    margin-bottom: 1rem;
+  }
+  
+  .form-label {
+    margin-bottom: 0.35rem;
+    font-weight: 500;
+  }
+  
+  /* تحسين الأعمدة المتراصة */
+  .stack-on-mobile {
+    flex-direction: column !important;
+  }
+  
+  .stack-on-mobile > * {
+    width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    margin-bottom: 1rem;
+  }
+  
+  .stack-on-mobile > *:last-child {
+    margin-bottom: 0;
+  }
+}
+
+/* تحسين تجربة الجداول على الشاشات الصغيرة */
+.responsive-table-container {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin-bottom: 1rem;
+}
+
+/* تنسيق كبير للنصوص والعناوين مع تباين محسن */
+.text-gradient {
+  @apply bg-clip-text text-transparent bg-gradient-to-br from-gray-900 to-gray-600 dark:from-white dark:to-gray-400;
 }

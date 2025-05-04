@@ -1,11 +1,12 @@
 
 import { cn } from "@/lib/utils"
+import React from "react";
 
 interface SkeletonProps extends React.HTMLAttributes<HTMLDivElement> {
   className?: string;
   children?: React.ReactNode;
   loading?: boolean;
-  variant?: "default" | "card" | "text" | "circular";
+  variant?: "default" | "card" | "text" | "circular" | "chart";
 }
 
 function Skeleton({
@@ -26,6 +27,7 @@ function Skeleton({
     card: "rounded-xl",
     text: "h-4 w-full rounded",
     circular: "rounded-full",
+    chart: "rounded-xl h-64"
   };
   
   return (
@@ -74,7 +76,7 @@ function SkeletonText({
   )
 }
 
-function SkeletonCard({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
+function SkeletonCard({ className, contentLines = 3, ...props }: React.HTMLAttributes<HTMLDivElement> & { contentLines?: number }) {
   return (
     <Skeleton 
       variant="card"
@@ -83,7 +85,7 @@ function SkeletonCard({ className, ...props }: React.HTMLAttributes<HTMLDivEleme
     >
       <div className="space-y-4">
         <SkeletonText lines={1} className="w-2/5 h-6" />
-        <SkeletonText lines={3} />
+        <SkeletonText lines={contentLines} />
         <Skeleton className="h-10 w-28" />
       </div>
     </Skeleton>
@@ -99,10 +101,43 @@ function SkeletonButton({ className, ...props }: React.HTMLAttributes<HTMLDivEle
   )
 }
 
+function SkeletonChart({ className, height = "16rem", ...props }: React.HTMLAttributes<HTMLDivElement> & { height?: string | number }) {
+  return (
+    <Skeleton 
+      variant="chart"
+      className={cn("w-full", className)}
+      style={{ height }}
+      {...props}
+    />
+  )
+}
+
+function SkeletonTable({ rows = 5, columns = 4, className, ...props }: React.HTMLAttributes<HTMLDivElement> & { rows?: number, columns?: number }) {
+  return (
+    <div className={cn("w-full space-y-3", className)} {...props}>
+      <div className="flex space-x-3">
+        {Array.from({ length: columns }).map((_, i) => (
+          <Skeleton key={i} className="h-8 flex-1" />
+        ))}
+      </div>
+      
+      {Array.from({ length: rows }).map((_, i) => (
+        <div key={i} className="flex space-x-3">
+          {Array.from({ length: columns }).map((_, j) => (
+            <Skeleton key={j} className="h-6 flex-1" />
+          ))}
+        </div>
+      ))}
+    </div>
+  )
+}
+
 export { 
   Skeleton,
   SkeletonAvatar,
   SkeletonText,
   SkeletonCard,
-  SkeletonButton
+  SkeletonButton,
+  SkeletonChart,
+  SkeletonTable
 }
