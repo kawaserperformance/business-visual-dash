@@ -1,4 +1,3 @@
-
 import React from "react";
 import { Routes, Route } from "react-router-dom";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
@@ -19,6 +18,7 @@ const AdBudgetAllocation = React.lazy(() => import("@/pages/AdBudgetAllocation")
 const BusinessRules = React.lazy(() => import("@/pages/BusinessRules"));
 const Inventory = React.lazy(() => import("@/pages/Inventory"));
 const DataRelationships = React.lazy(() => import("@/pages/DataRelationships"));
+const UnifiedBusinessEdit = React.lazy(() => import("@/pages/UnifiedBusinessEdit"));
 
 // Import new Kawaser pages
 const About = React.lazy(() => import("@/pages/About"));
@@ -95,6 +95,13 @@ export default function AppRoutes() {
         <Route path="/data-relationships" element={
           <ProtectedRoute>
             <DashboardLayout><DataRelationships /></DashboardLayout>
+          </ProtectedRoute>
+        } />
+        
+        {/* Add the new Unified Business Edit route */}
+        <Route path="/unified-business-edit" element={
+          <ProtectedRoute>
+            <DashboardLayout><UnifiedBusinessEdit /></DashboardLayout>
           </ProtectedRoute>
         } />
         
