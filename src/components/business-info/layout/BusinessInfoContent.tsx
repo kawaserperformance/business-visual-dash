@@ -9,6 +9,7 @@ import { BusinessSidebar } from "@/components/business-info/navigation/BusinessS
 import { BusinessLoadingSkeleton } from "@/components/business-info/layout/BusinessLoadingSkeleton";
 import { getCompletionData } from "./CompletionCalculator";
 import { useComponentLoadTime } from "@/hooks/use-performance";
+import { motion } from "framer-motion";
 
 interface BusinessInfoContentProps {
   businessInfo: BusinessInformation;
@@ -24,6 +25,11 @@ interface BusinessInfoContentProps {
   refreshData: () => Promise<void>;
   isMobile: boolean;
 }
+
+const contentVariants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.5 } }
+};
 
 export const BusinessInfoContent: React.FC<BusinessInfoContentProps> = ({
   businessInfo,
@@ -59,7 +65,12 @@ export const BusinessInfoContent: React.FC<BusinessInfoContentProps> = ({
   }, [location.pathname, navigate]);
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <motion.div 
+      className="space-y-6"
+      initial="hidden"
+      animate="visible"
+      variants={contentVariants}
+    >
       <BusinessInfoHeader 
         onSave={handleSave} 
         onExport={handleExport}
@@ -79,15 +90,22 @@ export const BusinessInfoContent: React.FC<BusinessInfoContentProps> = ({
 
       <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
         {/* القائمة الجانبية للتنقل */}
-        <BusinessSidebar 
-          currentSection={currentSection}
-          sectionsCompletion={completionData.sections}
-          isMobile={isMobile}
-        />
+        <div className="md:col-span-3 lg:col-span-3">
+          <BusinessSidebar 
+            currentSection={currentSection}
+            sectionsCompletion={completionData.sections}
+            isMobile={isMobile}
+          />
+        </div>
         
         {/* محتوى الصفحة الرئيسي */}
-        <Card className={`md:col-span-9 ${isMobile ? 'p-2' : 'p-6'}`}>
-          <div className="animate-content-fade">
+        <Card className={`md:col-span-9 lg:col-span-9 ${isMobile ? 'p-2' : 'p-6'} border border-border/50 shadow-sm bg-white dark:bg-card`}>
+          <motion.div 
+            className="animate-content-fade"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.5, delay: 0.2 }}
+          >
             <Suspense fallback={<BusinessLoadingSkeleton />}>
               <Outlet context={{ 
                 updateBusinessInfo, 
@@ -98,9 +116,9 @@ export const BusinessInfoContent: React.FC<BusinessInfoContentProps> = ({
                 isLoading 
               }} />
             </Suspense>
-          </div>
+          </motion.div>
         </Card>
       </div>
-    </div>
+    </motion.div>
   );
 };

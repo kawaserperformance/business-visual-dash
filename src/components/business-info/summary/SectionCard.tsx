@@ -1,72 +1,94 @@
 
 import React from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { BusinessInformation } from "@/types/business-info";
-import { Separator } from "@/components/ui/separator";
-import { Layers, ArrowRightCircle } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
+import { Link } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface SectionCardProps {
-  section: keyof BusinessInformation;
+  section: string;
   title: string;
   icon: React.ReactNode;
-  content: React.ReactNode;
-  relationships: Record<string, string[]>;
+  content: React.ReactNode | null;
+  relationships?: { [key: string]: any };
+  className?: string;
 }
 
-export const SectionCard: React.FC<SectionCardProps> = ({ 
-  section, 
-  title, 
-  icon, 
-  content, 
-  relationships 
+export const SectionCard: React.FC<SectionCardProps> = ({
+  section,
+  title,
+  icon,
+  content,
+  relationships,
+  className
 }) => {
-  const relatedSections = relationships[section] || [];
+  // Check if this section has any relationships with other sections
+  const hasRelationships = relationships && relationships[section] && relationships[section].length > 0;
   
-  // Map section keys to readable names
-  const sectionNames: Record<string, string> = {
-    'basicInfo': 'المعلومات الأساسية',
-    'productsServices': 'المنتجات والخدمات',
-    'marketInfo': 'معلومات السوق',
-    'financialPlan': 'الخطة المالية',
-    'marketingStrategy': 'استراتيجية التسويق'
+  // Section route mapping
+  const sectionRoutes: { [key: string]: string } = {
+    basicInfo: "/business-info/basic-info",
+    productsServices: "/business-info/products-services",
+    marketInfo: "/business-info/market-info",
+    marketingStrategy: "/business-info/marketing-strategy",
+    financialPlan: "/business-info/financial-plan"
   };
   
+  // Route for this section
+  const route = sectionRoutes[section] || "/business-info";
+
   return (
-    <Card className="hover:shadow-md transition-shadow duration-300 hover:border-primary/20">
-      <CardHeader className="pb-2">
-        <CardTitle className="text-base flex items-center">
-          {icon}
-          {title}
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
-        {content}
+    <Card 
+      className={cn(
+        "relative overflow-hidden transition-all duration-300 hover:shadow-brand", 
+        "border border-border/50 hover:border-primary/30",
+        "bg-white dark:bg-card",
+        className
+      )}
+    >
+      <Link to={route} className="block p-4">
+        {/* Section title with icon */}
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="text-lg font-semibold text-custom-navy dark:text-white">{title}</h3>
+          <ArrowRight className="h-5 w-5 text-primary transform transition-transform group-hover:translate-x-1 rtl:rotate-180" />
+        </div>
         
-        {relatedSections.length > 0 && (
-          <>
-            <Separator className="my-2" />
-            <div className="mt-3">
-              <p className="text-xs text-muted-foreground mb-2 flex items-center">
-                <Layers className="inline mr-1 h-3 w-3" />
-                العلاقات والتأثيرات:
-              </p>
-              <div className="flex flex-wrap gap-1">
-                {relatedSections.map(relatedSection => (
-                  <Badge 
-                    key={`${section}-${relatedSection}`}
-                    variant="outline"
-                    className="text-xs py-0 hover:bg-primary/10 transition-colors cursor-default flex items-center"
-                  >
-                    <ArrowRightCircle className="h-3 w-3 ml-1" />
-                    {sectionNames[relatedSection]}
-                  </Badge>
-                ))}
-              </div>
-            </div>
-          </>
+        {/* Content */}
+        <div className="flex items-center gap-4">
+          {icon}
+        </div>
+        
+        {content && (
+          <div className="mt-4">
+            {content}
+          </div>
         )}
-      </CardContent>
+        
+        {/* Relationship indicator */}
+        {hasRelationships && (
+          <div className="mt-4 pt-3 border-t border-border/30 text-xs text-muted-foreground">
+            <span>يرتبط مع: </span>
+            {relationships[section].map((rel: string, idx: number) => (
+              <span key={rel} className="inline-flex items-center">
+                <span className="text-primary font-medium">
+                  {rel === "basicInfo" && "المعلومات الأساسية"}
+                  {rel === "productsServices" && "المنتجات والخدمات"}
+                  {rel === "marketInfo" && "بيانات السوق"}
+                  {rel === "marketingStrategy" && "استراتيجية التسويق"}
+                  {rel === "financialPlan" && "الخطة المالية"}
+                </span>
+                {idx < relationships[section].length - 1 && <span className="mx-1">،</span>}
+              </span>
+            ))}
+          </div>
+        )}
+        
+        {/* Decorative element */}
+        <div 
+          className="absolute bottom-0 left-0 h-1 bg-primary transition-all duration-300 w-0 group-hover:w-full rounded-b-sm" 
+          style={{ width: "30%" }}
+        />
+      </Link>
     </Card>
   );
 };

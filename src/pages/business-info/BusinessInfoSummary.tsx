@@ -7,6 +7,7 @@ import { BusinessLoadingSkeleton } from "@/components/business-info/layout/Busin
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { AlertCircle, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { motion } from "framer-motion";
 
 interface BusinessInfoContext {
   updateBusinessInfo: (field: keyof BusinessInformation, data: any) => Promise<void>;
@@ -48,12 +49,16 @@ export default function BusinessInfoSummary() {
   }
 
   return (
-    <>
-      <h2 className="text-2xl font-bold mb-6 text-center">ملخص بيانات النشاط التجاري</h2>
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.5 }}
+    >
+      <h2 className="text-2xl font-bold mb-6 text-center text-custom-navy">ملخص بيانات النشاط التجاري</h2>
       <BusinessInfoSummaryComponent 
         businessInfo={businessInfo}
         updateBusinessInfo={updateBusinessInfo}
       />
-    </>
+    </motion.div>
   );
 }
