@@ -11,12 +11,12 @@ import { z } from "zod";
 
 // نموذج التحقق من صحة البيانات
 const financialFormSchema = z.object({
-  monthlyFixedCost: z.number().min(0, "يجب أن تكون التكلفة الثابتة صفر أو أكثر"),
-  monthlyVariableCost: z.number().min(0, "يجب أن تكون التكلفة المتغيرة صفر أو أكثر"),
-  monthlyVolume: z.number().min(0, "يجب أن يكون حجم المبيعات صفر أو أكثر"),
-  unitPrice: z.number().min(0, "يجب أن يكون سعر الوحدة صفر أو أكثر"),
-  initialInvestment: z.number().min(0, "يجب أن يكون الاستثمار المبدئي صفر أو أكثر"),
-  marketingBudget: z.number().min(0, "يجب أن تكون ميزانية التسويق صفر أو أكثر")
+  monthlyFixedCost: z.coerce.number().min(0, "يجب أن تكون التكلفة الثابتة صفر أو أكثر"),
+  monthlyVariableCost: z.coerce.number().min(0, "يجب أن تكون التكلفة المتغيرة صفر أو أكثر"),
+  monthlyVolume: z.coerce.number().min(0, "يجب أن يكون حجم المبيعات صفر أو أكثر"),
+  unitPrice: z.coerce.number().min(0, "يجب أن يكون سعر الوحدة صفر أو أكثر"),
+  initialInvestment: z.coerce.number().min(0, "يجب أن يكون الاستثمار المبدئي صفر أو أكثر"),
+  marketingBudget: z.coerce.number().min(0, "يجب أن تكون ميزانية التسويق صفر أو أكثر")
 });
 
 type FinancialFormValues = z.infer<typeof financialFormSchema>;
@@ -51,7 +51,17 @@ export function FinancialInputs({ onSubmit, initialData }: FinancialInputsProps)
   // معالجة تقديم النموذج
   const handleFormSubmit = (data: FinancialFormValues) => {
     try {
-      onSubmit(data);
+      // Ensure all values are numbers before submitting
+      const numericData = {
+        monthlyFixedCost: Number(data.monthlyFixedCost),
+        monthlyVariableCost: Number(data.monthlyVariableCost),
+        monthlyVolume: Number(data.monthlyVolume),
+        unitPrice: Number(data.unitPrice),
+        initialInvestment: Number(data.initialInvestment),
+        marketingBudget: Number(data.marketingBudget)
+      };
+
+      onSubmit(numericData);
       toast({
         title: "تم حفظ البيانات",
         description: "تم حفظ البيانات المالية بنجاح",
@@ -64,12 +74,6 @@ export function FinancialInputs({ onSubmit, initialData }: FinancialInputsProps)
         variant: "destructive",
       });
     }
-  };
-
-  // تحويل القيمة إلى رقم
-  const toNumber = (value: string): number => {
-    const parsedValue = parseFloat(value);
-    return isNaN(parsedValue) ? 0 : parsedValue;
   };
 
   return (
@@ -89,9 +93,7 @@ export function FinancialInputs({ onSubmit, initialData }: FinancialInputsProps)
                   step="100"
                   min="0"
                   placeholder="أدخل التكلفة الثابتة الشهرية"
-                  {...register("monthlyFixedCost", {
-                    setValueAs: toNumber,
-                  })}
+                  {...register("monthlyFixedCost")}
                 />
                 {errors.monthlyFixedCost && (
                   <p className="text-sm text-red-500">{errors.monthlyFixedCost.message}</p>
@@ -109,9 +111,7 @@ export function FinancialInputs({ onSubmit, initialData }: FinancialInputsProps)
                   step="1"
                   min="0"
                   placeholder="أدخل تكلفة الوحدة المتغيرة"
-                  {...register("monthlyVariableCost", {
-                    setValueAs: toNumber,
-                  })}
+                  {...register("monthlyVariableCost")}
                 />
                 {errors.monthlyVariableCost && (
                   <p className="text-sm text-red-500">{errors.monthlyVariableCost.message}</p>
@@ -129,9 +129,7 @@ export function FinancialInputs({ onSubmit, initialData }: FinancialInputsProps)
                   step="10"
                   min="0"
                   placeholder="أدخل حجم المبيعات الشهرية"
-                  {...register("monthlyVolume", {
-                    setValueAs: toNumber,
-                  })}
+                  {...register("monthlyVolume")}
                 />
                 {errors.monthlyVolume && (
                   <p className="text-sm text-red-500">{errors.monthlyVolume.message}</p>
@@ -149,9 +147,7 @@ export function FinancialInputs({ onSubmit, initialData }: FinancialInputsProps)
                   step="1"
                   min="0"
                   placeholder="أدخل سعر الوحدة"
-                  {...register("unitPrice", {
-                    setValueAs: toNumber,
-                  })}
+                  {...register("unitPrice")}
                 />
                 {errors.unitPrice && (
                   <p className="text-sm text-red-500">{errors.unitPrice.message}</p>
@@ -172,9 +168,7 @@ export function FinancialInputs({ onSubmit, initialData }: FinancialInputsProps)
                       step="1000"
                       min="0"
                       placeholder="أدخل الاستثمار المبدئي"
-                      {...register("initialInvestment", {
-                        setValueAs: toNumber,
-                      })}
+                      {...register("initialInvestment")}
                     />
                     {errors.initialInvestment && (
                       <p className="text-sm text-red-500">{errors.initialInvestment.message}</p>
@@ -192,9 +186,7 @@ export function FinancialInputs({ onSubmit, initialData }: FinancialInputsProps)
                       step="100"
                       min="0"
                       placeholder="أدخل ميزانية التسويق"
-                      {...register("marketingBudget", {
-                        setValueAs: toNumber,
-                      })}
+                      {...register("marketingBudget")}
                     />
                     {errors.marketingBudget && (
                       <p className="text-sm text-red-500">{errors.marketingBudget.message}</p>
@@ -225,4 +217,3 @@ export function FinancialInputs({ onSubmit, initialData }: FinancialInputsProps)
     </form>
   );
 }
-

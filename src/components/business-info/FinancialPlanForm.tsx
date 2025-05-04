@@ -64,6 +64,14 @@ export const FinancialPlanForm: React.FC<FinancialPlanFormProps> = ({
   // Calculate completion percentage
   const completionPercentage = calculateFinancialPlanCompletion(formData);
 
+  // Handle the form submission from FinancialInputs
+  const handleFinancialInputSubmit = (formData: any) => {
+    onUpdate(formData);
+    if (onFieldChange) {
+      onFieldChange();
+    }
+  };
+
   return (
     <Card>
       <FormHeader 
@@ -73,9 +81,8 @@ export const FinancialPlanForm: React.FC<FinancialPlanFormProps> = ({
       />
       <CardContent>
         <FinancialInputs 
-          data={formData} 
-          onInputChange={handleInputChange}
-          getFieldError={getFieldError}
+          onSubmit={handleFinancialInputSubmit}
+          initialData={formData}
         />
       </CardContent>
     </Card>
