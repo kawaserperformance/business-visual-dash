@@ -3,7 +3,7 @@ import React, { createContext, useContext, ReactNode } from "react";
 import { useTheme } from "@/components/theme-provider";
 import { Tooltip } from "recharts";
 
-// Export for use in other components
+// تحديد نظام ألوان محسن مع تباين أفضل للوضوح
 export const chartColors = {
   primary: ["#3b82f6", "#60a5fa", "#93c5fd"],
   secondary: ["#0ea5e9", "#38bdf8", "#7dd3fc"],
@@ -13,7 +13,7 @@ export const chartColors = {
   danger: ["#ef4444", "#f87171", "#fca5a5"],
 };
 
-// Define gradient colors
+// Define gradient colors with improved contrast
 const gradients = {
   blue: ["#3b82f6", "#93c5fd"],
   teal: ["#0d9488", "#5eead4"],
@@ -89,7 +89,7 @@ export const ModernChartContainer: React.FC<{
   );
 };
 
-// Custom tooltip component
+// Custom tooltip component with improved contrast
 export interface CustomTooltipProps {
   active?: boolean;
   payload?: any[];

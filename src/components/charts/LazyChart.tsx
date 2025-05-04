@@ -1,6 +1,7 @@
 
 import React, { useState, Suspense, lazy, ComponentType } from 'react';
 import { Loader } from 'lucide-react';
+import { Skeleton } from '@/components/ui/skeleton';
 
 interface LazyChartProps {
   componentPath: string;
@@ -10,6 +11,10 @@ interface LazyChartProps {
   fallback?: React.ReactNode;
 }
 
+/**
+ * مكون LazyChart محسّن لتحميل المخططات بكفاءة
+ * يدعم المكون التحميل الكسول للملفات وإظهار حالة التحميل
+ */
 export const LazyChart = ({
   componentPath,
   props,
@@ -22,10 +27,11 @@ export const LazyChart = ({
 
   // استخدام lazy لتحميل المكون ديناميكيًا عند الحاجة فقط
   const DynamicChart = lazy(() => {
-    return import(`../${componentPath}`)
+    // لاحظ أن هذا التنسيق يحل مشكلة 'default' is missing
+    return import(`../dashboard/${componentPath.split('/').pop()}`)
       .then(module => {
         setIsLoaded(true);
-        return module;
+        return { default: module[componentPath.split('/').pop() || ''] };
       })
       .catch(error => {
         console.error(`فشل في تحميل المكون: ${componentPath}`, error);
@@ -67,13 +73,18 @@ export const LazyChart = ({
   );
 
   return (
-    <Suspense fallback={fallback || DefaultLoader}>
-      <DynamicChart {...props} />
-    </Suspense>
+    <div className={className}>
+      <Suspense fallback={fallback || DefaultLoader}>
+        <DynamicChart {...props} />
+      </Suspense>
+    </div>
   );
 };
 
-// مكون مساعد لتحميل المخططات مع إدارة الأداء
+/**
+ * مكون مساعد لتحميل المخططات مع إدارة الأداء
+ * يستخدم IntersectionObserver لتحميل المكون فقط عند ظهوره في الشاشة
+ */
 export const PerformanceChart = <P extends object>({
   component: Component,
   props,
@@ -124,14 +135,47 @@ export const PerformanceChart = <P extends object>({
       {isVisible ? (
         <Component {...props} />
       ) : (
-        <div 
-          className="w-full h-full flex items-center justify-center bg-muted/20 rounded-lg"
-        >
-          <div className="text-center">
+        <Skeleton className="w-full h-full rounded-lg">
+          <div className="flex items-center justify-center h-full">
             <p className="text-sm text-muted-foreground">جاري تحميل المخطط...</p>
           </div>
-        </div>
+        </Skeleton>
       )}
     </div>
   );
 };
+
+/**
+ * مكون ChartSkeleton محسّن لعرض هيكل تحميل للمخططات
+ * يدعم أحجامًا مختلفة ويظهر أيضًا عنوان المخطط
+ */
+export const ChartSkeleton = ({ 
+  height = "300px", 
+  width = "100%", 
+  hasTitle = true,
+  titleWidth = "33%",
+  className = ""
+}: { 
+  height?: string; 
+  width?: string; 
+  hasTitle?: boolean;
+  titleWidth?: string;
+  className?: string;
+}) => (
+  <div className={`animate-pulse space-y-2 ${className}`} style={{ width }}>
+    {hasTitle && (
+      <Skeleton className="h-6 w-1/3" style={{ width: titleWidth }} />
+    )}
+    <Skeleton
+      className="rounded-lg"
+      style={{ height, width }}
+    >
+      <div className="h-full flex items-center justify-center">
+        <div className="text-center">
+          <Loader className="h-8 w-8 mx-auto mb-2 animate-spin text-muted-foreground/30" />
+          <p className="text-sm text-muted-foreground/50">جاري تحميل البيانات...</p>
+        </div>
+      </div>
+    </Skeleton>
+  </div>
+);
