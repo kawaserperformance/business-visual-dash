@@ -40,15 +40,15 @@ export function TargetGrowthAnalysis({
     },
     {
       title: "هامش المساهمة للوحدة",
-      value: formatCurrency(results.contributionMarginPerUnit),
-      subtitle: `${((results.contributionMarginPerUnit / results.sellingPrice) * 100).toFixed(1)}% من سعر البيع`
+      value: formatCurrency(results.contributionMargin),
+      subtitle: `${((results.contributionMargin / results.sellingPrice) * 100).toFixed(1)}% من سعر البيع`
     },
     {
       title: "التكاليف الثابتة الشهرية",
       value: formatCurrency(fixedCosts),
       subtitle: `يشمل ${formatCurrency(results.fixedMarketingCost)} تكاليف تسويق ثابتة`
     }
-  ], [targetProfitMetrics, results.contributionMarginPerUnit, results.sellingPrice, fixedCosts, results.fixedMarketingCost]);
+  ], [targetProfitMetrics, results.contributionMargin, results.sellingPrice, fixedCosts, results.fixedMarketingCost]);
 
   return (
     <div className="space-y-4">
@@ -57,7 +57,7 @@ export function TargetGrowthAnalysis({
         <div>
           <h3 className="font-medium text-blue-800 dark:text-blue-300">النمو المطلوب لتحقيق الهدف</h3>
           <p className="text-sm text-muted-foreground">
-            لتحقيق الربح المستهدف البالغ {formatCurrency(targetProfitMetrics.targetProfitUnits * results.contributionMarginPerUnit - fixedCosts)} شهرياً، يجب:
+            لتحقيق الربح المستهدف البالغ {formatCurrency(targetProfitMetrics.targetProfitUnits * results.contributionMargin - fixedCosts)} شهرياً، يجب:
           </p>
         </div>
       </div>

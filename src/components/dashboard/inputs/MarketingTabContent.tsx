@@ -32,10 +32,10 @@ export function MarketingTabContent({ localParams, handleInputChange }: Marketin
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
       <FormInputField
-        id="marketingCosts.advertisingCostPercentage"
-        name="marketingCosts.advertisingCostPercentage"
+        id="marketingCosts.advertisingCostPercent"
+        name="marketingCosts.advertisingCostPercent"
         label="نسبة الإعلانات من المبيعات (%)"
-        value={localParams.marketingCosts.advertisingCostPercentage}
+        value={localParams.marketingCosts.advertisingCostPercent}
         onChange={handleInputChange}
         min="0"
         helperText="النسبة المئوية من المبيعات (مثال: 10 تعني 10%)"
@@ -46,7 +46,7 @@ export function MarketingTabContent({ localParams, handleInputChange }: Marketin
         name="marketingCosts.advertisingTaxRate"
         label="معدل ضريبة الإعلانات (%)"
         value={localParams.marketingCosts.advertisingTaxRate * 100}
-        onChange={handleTaxRateChange}
+        onChange={handleTaxRateChange} // Use the custom handler for this field
         min="0"
         max="100"
         step="0.1"

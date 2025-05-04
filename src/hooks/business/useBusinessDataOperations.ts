@@ -28,152 +28,98 @@ export const useBusinessDataOperations = ({
   setLastSyncedAt,
   setHasPendingChanges
 }: UseBusinessDataOperationsProps) => {
-  
-  // Get local business info from localStorage
-  const getLocalBusinessInfo = useCallback((userId: string): BusinessInformation | null => {
-    try {
-      const localData = localStorage.getItem(`business_info_${userId}`);
-      if (localData) {
-        return JSON.parse(localData);
-      }
-    } catch (error) {
-      console.error("Error reading local business info:", error);
+  // Business data fetching from Supabase
+  const fetchBusinessInfo = useCallback(async () => {
+    if (!userId) {
+      return null;
     }
-    return null;
-  }, []);
-  
-  // Refresh data from server or local storage
-  const refreshData = useCallback(async () => {
+
     try {
       setIsLoading(true);
+      const data = await getBusinessInfo(userId);
       
-      if (!userId) {
-        console.log("No authenticated user, using default data");
-        if (!businessInfo) {
-          const defaultInfo = initializeDefaultBusinessInfo();
-          
-          // Sync business params if provided
-          if (updateBusinessParams) {
-            const financialPlan = defaultInfo.financialPlan;
-            const marketingStrategy = defaultInfo.marketingStrategy;
-            const productsServices = defaultInfo.productsServices;
-            
-            updateBusinessParams({
-              monthlyUnits: financialPlan.expectedMonthlyUnits || 1000,
-              unitDirectCost: productsServices.averageUnitCost || 3500,
-              monthlyFixedCost: financialPlan.monthlyFixedCost || 60000,
-              profitMargin: (productsServices.averageProfitMargin / 100) || 0.3,
-              variableCostMargin: (financialPlan.monthlyVariableCostMargin / 100) || 0.1,
-              marketingCosts: {
-                advertisingCostPercentage: marketingStrategy?.advertisingCostPercentage || 10,
-                advertisingTaxRate: 0.14,
-                contentProductionCost: marketingStrategy?.contentProductionCost || 15000,
-                influencerCost: marketingStrategy?.influencerMarketingCost || 30000,
-                marketingTeamCost: marketingStrategy?.marketingTeamCost || 25000,
-              }
-            });
-          }
-        }
+      if (data) {
+        setBusinessInfo(data);
         
-        setIsLoading(false);
-        return;
-      }
-      
-      // Try to get data from server first
-      const serverData = await getBusinessInfo(userId);
-      
-      // If server data not available, try to get from local storage
-      const finalData = serverData || getLocalBusinessInfo(userId);
-      
-      if (finalData) {
-        setBusinessInfo(finalData);
-        
-        // Sync business params if provided
+        // Sync business params with fetched data
         if (updateBusinessParams) {
-          const financialPlan = finalData.financialPlan;
-          const marketingStrategy = finalData.marketingStrategy;
-          const productsServices = finalData.productsServices;
-          
-          updateBusinessParams({
-            monthlyUnits: financialPlan.expectedMonthlyUnits || 1000,
-            unitDirectCost: productsServices.averageUnitCost || 3500,
-            monthlyFixedCost: financialPlan.monthlyFixedCost || 60000,
-            profitMargin: (productsServices.averageProfitMargin / 100) || 0.3,
-            variableCostMargin: (financialPlan.monthlyVariableCostMargin / 100) || 0.1,
+          const params = {
+            monthlyUnits: data.financialPlan.monthlyUnits || 1000,
+            unitDirectCost: data.productsServices.averageUnitCost || 3500,
+            monthlyFixedCost: data.financialPlan.monthlyFixedCost || 60000,
+            profitMarginPercent: data.productsServices.averageProfitMargin || 30,
+            variableCostPercent: data.financialPlan.monthlyVariableCostPercent || 10,
             marketingCosts: {
-              advertisingCostPercentage: marketingStrategy?.advertisingCostPercentage || 10,
-              advertisingTaxRate: 0.14,
-              contentProductionCost: marketingStrategy?.contentProductionCost || 15000,
-              influencerCost: marketingStrategy?.influencerMarketingCost || 30000,
-              marketingTeamCost: marketingStrategy?.marketingTeamCost || 25000,
+              advertisingCostPercent: data.marketingStrategy.advertisingCostPercent || 10,
+              advertisingTaxRate: data.marketingStrategy.advertisingTaxRate || 0.15,
+              contentProductionCost: data.marketingStrategy.contentProductionCost || 15000,
+              influencerCost: data.marketingStrategy.influencerMarketingCost || 30000,
+              marketingTeamCost: data.marketingStrategy.marketingTeamCost || 25000,
             }
-          });
+          };
+          
+          updateBusinessParams(params);
         }
         
-        if (setLastSyncedAt) {
-          setLastSyncedAt(new Date());
+        return data;
+      } else {
+        // Initialize with default business info
+        const defaultInfo = initializeDefaultBusinessInfo();
+        setBusinessInfo(defaultInfo);
+        return defaultInfo;
+      }
+    } catch (error) {
+      console.error("Error fetching business info:", error);
+      notification.error({
+        title: "خطأ في جلب البيانات",
+        message: "تعذر جلب بيانات النشاط التجاري من الخادم."
+      });
+      
+      // Initialize with default business info
+      const defaultInfo = initializeDefaultBusinessInfo();
+      setBusinessInfo(defaultInfo);
+      return defaultInfo;
+    } finally {
+      setIsLoading(false);
+    }
+  }, [userId, setIsLoading, setBusinessInfo, updateBusinessParams, initializeDefaultBusinessInfo]);
+
+  // Sync with backend
+  const syncWithBackend = useCallback(async (lastSyncedAt: Date | null = null) => {
+    if (!userId || !businessInfo) return null;
+    
+    try {
+      setIsLoading(true);
+      const result = await syncBusinessInfo(userId, businessInfo, lastSyncedAt);
+      
+      if (result && result.data) {
+        // Update local state with synced data
+        setBusinessInfo(result.data);
+        
+        // Update last synced time
+        if (setLastSyncedAt && result.synced_at) {
+          setLastSyncedAt(new Date(result.synced_at));
         }
         
+        // Reset pending changes flag
         if (setHasPendingChanges) {
           setHasPendingChanges(false);
         }
         
-        notification.success("تم تحميل البيانات", {
-          description: "تم تحميل بيانات النشاط التجاري بنجاح"
-        });
-      } else if (!businessInfo) {
-        // Initialize default data if no data found
-        const defaultInfo = initializeDefaultBusinessInfo();
-        
-        if (updateBusinessParams) {
-          const financialPlan = defaultInfo.financialPlan;
-          const marketingStrategy = defaultInfo.marketingStrategy;
-          const productsServices = defaultInfo.productsServices;
-          
-          updateBusinessParams({
-            monthlyUnits: financialPlan.expectedMonthlyUnits || 1000,
-            unitDirectCost: productsServices.averageUnitCost || 3500,
-            monthlyFixedCost: financialPlan.monthlyFixedCost || 60000,
-            profitMargin: (productsServices.averageProfitMargin / 100) || 0.3,
-            variableCostMargin: (financialPlan.monthlyVariableCostMargin / 100) || 0.1,
-            marketingCosts: {
-              advertisingCostPercentage: marketingStrategy?.advertisingCostPercentage || 10,
-              advertisingTaxRate: 0.14,
-              contentProductionCost: marketingStrategy?.contentProductionCost || 15000,
-              influencerCost: marketingStrategy?.influencerMarketingCost || 30000,
-              marketingTeamCost: marketingStrategy?.marketingTeamCost || 25000,
-            }
-          });
-        }
-        
-        notification.info("تم تهيئة البيانات الافتراضية", {
-          description: "لم نتمكن من العثور على بيانات محفوظة"
-        });
+        return result.data;
       }
     } catch (error) {
-      console.error("Error loading business data:", error);
-      notification.error("خطأ في تحميل البيانات", {
-        description: "لم نتمكن من تحميل البيانات المحفوظة."
+      console.error("Error syncing business info:", error);
+      notification.error({
+        title: "خطأ في المزامنة",
+        message: "تعذر مزامنة البيانات مع الخادم. سيتم حفظ التغييرات محلياً."
       });
-      
-      // Initialize default info if error occurs and no existing data
-      if (!businessInfo) {
-        initializeDefaultBusinessInfo();
-      }
     } finally {
       setIsLoading(false);
     }
-  }, [
-    userId, 
-    setBusinessInfo, 
-    businessInfo, 
-    setIsLoading, 
-    initializeDefaultBusinessInfo, 
-    updateBusinessParams,
-    setLastSyncedAt,
-    setHasPendingChanges,
-    getLocalBusinessInfo
-  ]);
+    
+    return null;
+  }, [userId, businessInfo, setIsLoading, setBusinessInfo, setLastSyncedAt, setHasPendingChanges]);
 
-  return { refreshData };
+  return { fetchBusinessInfo, syncWithBackend };
 };

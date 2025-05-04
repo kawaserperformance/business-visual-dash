@@ -25,15 +25,16 @@ export const defaultBusinessParams: BusinessParams = {
   monthlyUnits: 1000,
   unitDirectCost: 3500,
   monthlyFixedCost: 60000,
-  profitMargin: 0.3,
-  variableCostMargin: 0.1,
+  profitMarginPercent: 30,
+  variableCostPercent: 10,
+  initialInvestment: 500000,
   funnelDistribution: {
     tofu: 50,
     mofu: 30,
     bofu: 20
   },
   marketingCosts: {
-    advertisingCostPercentage: 10,
+    advertisingCostPercent: 10,
     advertisingTaxRate: 0.14,
     contentProductionCost: 15000,
     influencerCost: 30000,

@@ -36,7 +36,7 @@ function TargetProfitAnalysisComponent({
   
   // Target profit calculations
   const targetProfitMetrics = useMemo(() => {
-    const contributionMargin = results.contributionMarginPerUnit || 1;
+    const contributionMargin = results.contributionMargin || 1;
     
     const targetProfitUnits = (fixedCosts + targetProfit) / contributionMargin;
     const targetProfitRevenue = targetProfitUnits * results.sellingPrice;
@@ -51,7 +51,7 @@ function TargetProfitAnalysisComponent({
       unitsIncrease,
       percentageIncrease
     };
-  }, [businessParams.monthlyUnits, fixedCosts, results.contributionMarginPerUnit, results.sellingPrice, targetProfit]);
+  }, [businessParams.monthlyUnits, fixedCosts, results.contributionMargin, results.sellingPrice, targetProfit]);
   
   // Handle target profit change
   const handleTargetProfitChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {

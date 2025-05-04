@@ -42,12 +42,12 @@ export const MarketingBudgetInputs: React.FC<MarketingBudgetInputsProps> = ({
         </div>
         
         <div className="space-y-2">
-          <Label htmlFor="advertisingCostPercentage">نسبة تكلفة الإعلانات من الإيرادات (%)</Label>
+          <Label htmlFor="advertisingCostPercent">نسبة تكلفة الإعلانات من الإيرادات (%)</Label>
           <Input
-            id="advertisingCostPercentage"
-            name="advertisingCostPercentage"
+            id="advertisingCostPercent"
+            name="advertisingCostPercent"
             type="number"
-            value={data.advertisingCostPercentage}
+            value={data.advertisingCostPercent}
             onChange={handleInputChange}
             min={0}
             max={100}

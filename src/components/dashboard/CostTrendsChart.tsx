@@ -43,11 +43,11 @@ export function CostTrendsChart({
       
       // حساب المتغيرات المالية
       const revenue = monthlyUnits * results.sellingPrice;
-      const variableCost = monthlyUnits * businessParams.unitDirectCost * (1 + businessParams.variableCostMargin);
+      const variableCost = monthlyUnits * businessParams.unitDirectCost * (1 + businessParams.variableCostPercent / 100);
       const fixedCost = businessParams.monthlyFixedCost;
       
       // حساب الإعلانات (نسبة من الإيرادات)
-      const advertisingCost = revenue * (businessParams.marketingCosts.advertisingCostPercentage / 100);
+      const advertisingCost = revenue * (businessParams.marketingCosts.advertisingCostPercent / 100);
       
       // إجمالي تكاليف التسويق
       const marketingCost = advertisingCost + 
@@ -75,7 +75,7 @@ export function CostTrendsChart({
     businessParams.monthlyFixedCost, 
     businessParams.monthlyUnits,
     businessParams.unitDirectCost,
-    businessParams.variableCostMargin,
+    businessParams.variableCostPercent,
     businessParams.marketingCosts,
     results.sellingPrice,
     revenueGrowth

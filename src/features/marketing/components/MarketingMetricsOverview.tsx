@@ -17,7 +17,7 @@ export const MarketingMetricsOverview: React.FC<MarketingMetricsOverviewProps> =
       />
       <OverviewCard
         title="تكلفة الإعلانات"
-        value={results.totalAdvertisingCost}
+        value={results.variableMarketingCost} // Changed to available property
         type="default"
       />
       <OverviewCard

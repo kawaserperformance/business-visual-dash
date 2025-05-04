@@ -27,7 +27,7 @@ export const MarketingStrategySummary: React.FC<MarketingStrategySummaryProps> =
       <div className="space-y-2">
         <p className="text-sm">ميزانية التسويق: <span className="font-semibold">{formatCurrency(marketingStrategy.marketingBudget || 0)}</span></p>
         <p className="text-sm">عدد القنوات: <span className="font-semibold">{channelsCount}</span></p>
-        <p className="text-sm">نسبة الإعلانات: <span className="font-semibold">{marketingStrategy.advertisingCostPercentage || 0}%</span></p>
+        <p className="text-sm">نسبة الإعلانات: <span className="font-semibold">{marketingStrategy.advertisingCostPercent || 0}%</span></p>
       </div>
     );
   };

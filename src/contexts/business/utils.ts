@@ -32,13 +32,13 @@ export const syncBusinessInfoWithParams = (businessInfo: BusinessInformation | n
   try {
     return {
       // Extract parameters from business info
-      monthlyUnits: businessInfo.financialPlan.expectedMonthlyUnits || 1000,
+      monthlyUnits: businessInfo.financialPlan.monthlyUnits || 1000,
       unitDirectCost: businessInfo.productsServices.averageUnitCost || 3500,
       monthlyFixedCost: businessInfo.financialPlan.monthlyFixedCost || 60000,
-      profitMargin: (businessInfo.productsServices.averageProfitMargin || 30) / 100,
-      variableCostMargin: (businessInfo.financialPlan.monthlyVariableCostMargin || 10) / 100,
+      profitMarginPercent: businessInfo.productsServices.averageProfitMargin || 30,
+      variableCostPercent: businessInfo.financialPlan.monthlyVariableCostPercent || 10,
       marketingCosts: {
-        advertisingCostPercentage: businessInfo.marketingStrategy.advertisingCostPercentage || 10,
+        advertisingCostPercent: businessInfo.marketingStrategy.advertisingCostPercent || 10,
         advertisingTaxRate: businessInfo.marketingStrategy.advertisingTaxRate || 0.15,
         contentProductionCost: businessInfo.marketingStrategy.contentProductionCost || 15000,
         influencerCost: businessInfo.marketingStrategy.influencerMarketingCost || 30000,

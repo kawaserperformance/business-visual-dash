@@ -31,27 +31,27 @@ export function ProductionTabContent({ localParams, handleInputChange }: Product
       />
       
       <FormInputField
-        id="profitMargin"
-        name="profitMargin"
+        id="profitMarginPercent"
+        name="profitMarginPercent"
         label="هامش الربح المتوقع"
-        value={localParams.profitMargin}
+        value={localParams.profitMarginPercent}
         onChange={handleInputChange}
         min="0"
-        max="1"
-        step="0.01"
-        helperText="قيمة بين 0 و 1 (مثال: 0.3 تعني 30%)"
+        max="100"
+        step="1"
+        helperText="قيمة بين 0 و 100 (مثال: 30 تعني 30%)"
       />
       
       <FormInputField
-        id="variableCostMargin"
-        name="variableCostMargin"
+        id="variableCostPercent"
+        name="variableCostPercent"
         label="هامش التكلفة المتغيرة لإنتاج كل قطعة جديدة"
-        value={localParams.variableCostMargin}
+        value={localParams.variableCostPercent}
         onChange={handleInputChange}
         min="0"
-        max="1"
-        step="0.01"
-        helperText="قيمة بين 0 و 1 (مثال: 0.1 تعني 10%)"
+        max="100"
+        step="1"
+        helperText="قيمة بين 0 و 100 (مثال: 10 تعني 10%)"
       />
     </div>
   );

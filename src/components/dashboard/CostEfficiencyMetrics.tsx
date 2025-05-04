@@ -56,7 +56,7 @@ export function CostEfficiencyMetrics({ businessParams, results }: CostEfficienc
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 md:gap-3">
         <div className="bg-gray-50 dark:bg-gray-800 p-2 md:p-3 rounded-lg border">
           <p className="text-xs md:text-sm text-muted-foreground">تكلفة الوحدة الإجمالية</p>
-          <p className="font-bold text-base md:text-lg">{formatCurrency(results.unitCostWithVariableMargin)} ريال</p>
+          <p className="font-bold text-base md:text-lg">{formatCurrency(results.unitCostWithVariable)} ريال</p>
         </div>
         
         <div className="bg-gray-50 dark:bg-gray-800 p-2 md:p-3 rounded-lg border">
@@ -66,7 +66,7 @@ export function CostEfficiencyMetrics({ businessParams, results }: CostEfficienc
         
         <div className="bg-gray-50 dark:bg-gray-800 p-2 md:p-3 rounded-lg border">
           <p className="text-xs md:text-sm text-muted-foreground">هامش المساهمة للوحدة</p>
-          <p className="font-bold text-base md:text-lg">{formatCurrency(results.contributionMarginPerUnit)} ريال</p>
+          <p className="font-bold text-base md:text-lg">{formatCurrency(results.contributionMargin)} ريال</p>
         </div>
         
         <div className="bg-gray-50 dark:bg-gray-800 p-2 md:p-3 rounded-lg border">
@@ -95,11 +95,11 @@ export function CostEfficiencyMetrics({ businessParams, results }: CostEfficienc
           </p>
         </div>
 
-        {results.marginOfSafetyPercentage !== undefined && (
+        {results.marginOfSafetyPercent !== undefined && (
           <div className="bg-green-50 dark:bg-green-900/10 p-2 md:p-3 rounded-lg border border-green-100 dark:border-green-900">
             <p className="text-xs md:text-sm text-muted-foreground">هامش الأمان</p>
-            <p className={`font-bold text-base md:text-lg ${results.marginOfSafetyPercentage > 30 ? 'text-green-600' : results.marginOfSafetyPercentage > 15 ? 'text-yellow-600' : 'text-red-600'}`}>
-              {results.marginOfSafetyPercentage.toFixed(1)}%
+            <p className={`font-bold text-base md:text-lg ${results.marginOfSafetyPercent > 30 ? 'text-green-600' : results.marginOfSafetyPercent > 15 ? 'text-yellow-600' : 'text-red-600'}`}>
+              {results.marginOfSafetyPercent.toFixed(1)}%
             </p>
           </div>
         )}

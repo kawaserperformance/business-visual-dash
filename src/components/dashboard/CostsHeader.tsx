@@ -71,7 +71,7 @@ export function CostsHeader({ isUsingStoredData, businessInfo }: CostsHeaderProp
           </div>
           <div>
             <p className="text-sm text-muted-foreground">هامش الأمان</p>
-            <p className="text-xl font-bold">{(results.marginOfSafetyPercentage || 0).toFixed(1)}%</p>
+            <p className="text-xl font-bold">{(results.marginOfSafetyPercent || 0).toFixed(1)}%</p>
             <p className="text-xs text-muted-foreground">
               {formatCurrency(results.marginOfSafetyRevenue || 0)} ريال
             </p>

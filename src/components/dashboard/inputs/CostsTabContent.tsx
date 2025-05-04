@@ -42,10 +42,10 @@ export function CostsTabContent({ localParams, handleInputChange }: CostsTabCont
       />
       
       <FormInputField
-        id="marketingCosts.advertisingCostPercentage"
-        name="marketingCosts.advertisingCostPercentage"
+        id="marketingCosts.advertisingCostPercent"
+        name="marketingCosts.advertisingCostPercent"
         label="نسبة تكلفة الإعلان من المبيعات"
-        value={localParams.marketingCosts.advertisingCostPercentage}
+        value={localParams.marketingCosts.advertisingCostPercent}
         onChange={handleInputChange}
         min="0"
         max="100"
