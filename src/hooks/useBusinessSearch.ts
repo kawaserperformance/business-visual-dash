@@ -80,7 +80,7 @@ export const useBusinessSearch = (
     const financialPlan = businessInfo.financialPlan;
     if (
       financialPlan.initialInvestment?.toString().includes(term) ||
-      financialPlan.monthlyFixedCosts?.toString().includes(term) ||
+      financialPlan.monthlyFixedCost?.toString().includes(term) ||
       financialPlan.revenueStreams?.some(stream => 
         stream.name?.toLowerCase().includes(term) ||
         stream.description?.toLowerCase().includes(term)

@@ -1,3 +1,4 @@
+
 import React from "react";
 import { BasicInfo } from "@/types/business-info";
 import { CardContent } from "@/components/ui/card";
@@ -13,9 +14,17 @@ interface BasicInfoFormProps {
   data: BasicInfo;
   onUpdate: (data: Partial<BasicInfo>) => void;
   onFieldChange?: () => void;
+  isOnline?: boolean;
+  isUpdating?: boolean;
 }
 
-export const BasicInfoForm: React.FC<BasicInfoFormProps> = ({ data, onUpdate, onFieldChange }) => {
+export const BasicInfoForm: React.FC<BasicInfoFormProps> = ({ 
+  data, 
+  onUpdate, 
+  onFieldChange,
+  isOnline = true,
+  isUpdating = false
+}) => {
   const { formData, updateField } = useBusinessForm<BasicInfo>({
     initialData: data,
     onUpdate,

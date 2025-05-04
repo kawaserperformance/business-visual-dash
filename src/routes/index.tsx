@@ -35,7 +35,13 @@ export default function AppRoutes() {
         {/* Protected Routes - All wrapped in single BusinessProvider */}
         <Route element={<BusinessProvider />}>
           {/* Dashboard Layout */}
-          <Route element={<ProtectedRoute><DashboardLayout /></ProtectedRoute>}>
+          <Route element={
+            <ProtectedRoute>
+              <DashboardLayout>
+                <Outlet />
+              </DashboardLayout>
+            </ProtectedRoute>
+          }>
             {/* Main pages */}
             <Route path="/" element={<Index />} />
             <Route path="/costs" element={<Costs />} />
