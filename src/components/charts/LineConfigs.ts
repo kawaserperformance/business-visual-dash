@@ -1,63 +1,66 @@
 
-/**
- * Types and configuration helpers for chart lines
- */
+export type LineType = "monotone" | "linear" | "step" | "stepBefore" | "stepAfter";
 
-import { chartCurrencyFormatter } from "@/utils/formatting/formatters";
-
-export type LineDataConfig = {
+export interface LineDataConfig {
   dataKey: string;
-  color?: string;
   name?: string;
-  type?: "monotone" | "linear" | "step" | "basis";
+  color?: string;
+  colorKey?: string;
   strokeWidth?: number;
-  dot?: boolean | { r?: number; strokeWidth?: number; fill?: string };
-  activeDot?: boolean | { r?: number; strokeWidth?: number };
+  type?: LineType;
   isArea?: boolean;
   opacity?: number;
-  colorIndex?: number;
-};
+  fill?: string;
+  strokeDasharray?: string;
+  dot?: boolean | object;
+  activeDot?: boolean | object;
+}
+
+export interface LineConfigOptions {
+  isSmallScreen: boolean;
+  index: number;
+  colors: any;
+}
 
 /**
- * Adjusts line configuration based on screen size
+ * يعيد تكوينًا محسنًا لخط الرسم البياني بناءً على حجم الشاشة
  */
-export const getResponsiveLineConfig = (
-  line: LineDataConfig, 
-  isSmallScreen: boolean, 
-  colors: any, 
-  index: number
-) => {
-  const colorIndex = line.colorIndex !== undefined ? line.colorIndex : index;
-  const colorKey = Object.keys(colors.gradients)[colorIndex % Object.keys(colors.gradients).length] as keyof typeof colors.gradients;
-  const lineColor = line.color || colors.gradients[colorKey][0];
+export function getResponsiveLineConfig(line: LineDataConfig, isSmallScreen: boolean, colors: any, index: number) {
+  const defaultColors = [
+    colors.primary[0],
+    colors.secondary[0],
+    colors.accent[0],
+    colors.success[0],
+    colors.warning[0],
+  ];
+
+  // تحديد اللون إما من التكوين أو من الألوان الافتراضية
+  const lineColor = line.color || defaultColors[index % defaultColors.length];
   
-  // Scale down certain values for small screens
-  const strokeWidth = isSmallScreen ? (line.strokeWidth || 2) * 0.75 : (line.strokeWidth || 2);
-  const dotRadius = isSmallScreen ? 2 : 4;
-  const activeDotRadius = isSmallScreen ? 4 : 6;
+  // تحديد سمك الخط بناءً على حجم الشاشة
+  const strokeWidth = line.strokeWidth 
+    ? isSmallScreen ? Math.max(1, line.strokeWidth - 0.5) : line.strokeWidth
+    : isSmallScreen ? 1.5 : 2;
   
-  // Fix the spread types errors by using proper types
-  const dotConfig = line.dot === false ? false : 
-    (typeof line.dot === 'object' ? 
-      { r: dotRadius, strokeWidth: 2, fill: "#fff", ...line.dot } : 
-      { r: dotRadius, strokeWidth: 2, fill: "#fff" });
-      
-  const activeDotConfig = line.activeDot === false ? false : 
-    (typeof line.activeDot === 'object' ? 
-      { r: activeDotRadius, strokeWidth: 0, ...line.activeDot } : 
-      { r: activeDotRadius, strokeWidth: 0 });
+  // تكوين النقاط على الخط
+  const dotConfig = isSmallScreen
+    ? false
+    : line.dot !== undefined
+      ? line.dot
+      : { r: 3, strokeWidth: 1, fill: "#fff", stroke: lineColor };
+  
+  // تكوين النقاط النشطة (عند التحويم)
+  const activeDotConfig = isSmallScreen
+    ? { r: 4, strokeWidth: 1, fill: "#fff", stroke: lineColor }
+    : line.activeDot !== undefined
+      ? line.activeDot
+      : { r: 5, strokeWidth: 1, fill: "#fff", stroke: lineColor };
   
   return {
-    colorKey,
+    colorKey: line.colorKey || `line-${index}`,
     lineColor,
     strokeWidth,
     dotConfig,
     activeDotConfig
   };
-};
-
-export const getDefaultProps = () => ({
-  formatter: chartCurrencyFormatter,
-  xAxisDataKey: "name",
-  colorScheme: "primary" as const,
-});
+}
