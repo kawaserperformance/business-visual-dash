@@ -65,13 +65,17 @@ export function useGuidedInputForm() {
       // Update business params with local values
       updateBusinessParams(localParams);
       
-      // Show success notification
-      notification.success("تم حفظ البيانات", "تم تحديث معلمات النشاط التجاري بنجاح");
+      // Show success notification with correct parameter structure
+      notification.success("تم حفظ البيانات", {
+        description: "تم تحديث معلمات النشاط التجاري بنجاح"
+      });
       
       // Navigate to dashboard
       navigate('/dashboard');
     } catch (error) {
-      notification.error("خطأ في حفظ البيانات", "حدث خطأ أثناء تحديث معلمات النشاط التجاري");
+      notification.error("خطأ في حفظ البيانات", {
+        description: "حدث خطأ أثناء تحديث معلمات النشاط التجاري"
+      });
     }
   };
   
