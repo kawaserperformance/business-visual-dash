@@ -7,6 +7,7 @@ import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { AlertCircle, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { notification } from "@/utils/notification";
+import { ErrorBoundary } from "@/components/error/ErrorBoundary";
 
 interface BusinessInfoContext {
   updateBusinessInfo: (field: keyof BusinessInformation, data: any) => Promise<void>;
@@ -42,6 +43,19 @@ export default function BusinessInfoProducts() {
       });
     } finally {
       setIsUpdating(false);
+    }
+  };
+
+  const handleRefresh = async (): Promise<void> => {
+    if (refreshData) {
+      try {
+        await refreshData();
+      } catch (error) {
+        console.error("Error refreshing data:", error);
+        notification.error("فشل في تحديث البيانات", {
+          description: "تعذر تحديث البيانات، يرجى المحاولة مرة أخرى لاحقًا."
+        });
+      }
     }
   };
   
@@ -92,11 +106,13 @@ export default function BusinessInfoProducts() {
       <p className="text-muted-foreground mb-6">
         أدخل معلومات المنتجات والخدمات التي يقدمها نشاطك التجاري. هذه البيانات تؤثر على تحليلات التكاليف والأرباح.
       </p>
-      <ProductsServicesForm 
-        data={productsServices}
-        onUpdate={handleUpdateProductsServices}
-        onFieldChange={scheduleAutoSave}
-      />
+      <ErrorBoundary onReset={handleRefresh}>
+        <ProductsServicesForm 
+          data={productsServices}
+          onUpdate={handleUpdateProductsServices}
+          onFieldChange={scheduleAutoSave}
+        />
+      </ErrorBoundary>
     </>
   );
 }
