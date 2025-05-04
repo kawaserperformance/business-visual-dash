@@ -5,6 +5,7 @@ import { BusinessParams, CalculationResults } from "@/utils/calculationUtils";
 import { TargetProfitForm } from "./TargetProfitForm";
 import { TargetProfitSummary } from "./TargetProfitSummary";
 import { TargetGrowthAnalysis } from "./TargetGrowthAnalysis";
+import { motion } from "framer-motion";
 
 interface TargetProfitAnalysisProps {
   businessParams: BusinessParams;
@@ -66,31 +67,53 @@ function TargetProfitAnalysisComponent({
   }, [updateBusinessParams, targetProfit]);
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>تحليل الربح المستهدف</CardTitle>
+    <Card className="overflow-hidden border-border/50 hover:shadow-brand transition-all duration-300">
+      <CardHeader className="bg-gradient-to-r from-white to-gray-50 dark:from-gray-800 dark:to-gray-900 border-b border-border/30">
+        <CardTitle className="text-xl font-semibold text-custom-navy dark:text-white">تحليل الربح المستهدف</CardTitle>
       </CardHeader>
-      <CardContent>
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+      <CardContent className="p-4 md:p-6">
+        <motion.div 
+          className="grid grid-cols-1 md:grid-cols-5 gap-4"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.4 }}
+        >
           <div className={`${readOnly ? "md:col-span-5" : "md:col-span-2"}`}>
             <div className="flex flex-col space-y-4">
               {!readOnly && (
-                <TargetProfitForm 
-                  targetProfit={targetProfit}
-                  onTargetProfitChange={handleTargetProfitChange}
-                  onApplyTargetProfit={handleApplyTargetProfit}
-                />
+                <motion.div
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.5 }}
+                >
+                  <TargetProfitForm 
+                    targetProfit={targetProfit}
+                    onTargetProfitChange={handleTargetProfitChange}
+                    onApplyTargetProfit={handleApplyTargetProfit}
+                  />
+                </motion.div>
               )}
 
-              <TargetProfitSummary 
-                targetProfit={targetProfit}
-                targetProfitUnits={targetProfitMetrics.targetProfitUnits}
-                targetProfitRevenue={targetProfitMetrics.targetProfitRevenue}
-              />
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.2 }}
+              >
+                <TargetProfitSummary 
+                  targetProfit={targetProfit}
+                  targetProfitUnits={targetProfitMetrics.targetProfitUnits}
+                  targetProfitRevenue={targetProfitMetrics.targetProfitRevenue}
+                />
+              </motion.div>
             </div>
           </div>
 
-          <div className="md:col-span-3 bg-muted/30 rounded-lg p-4">
+          <motion.div 
+            className="md:col-span-3 bg-muted/30 rounded-lg p-4 shadow-sm"
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.5, delay: 0.3 }}
+          >
             <TargetGrowthAnalysis 
               businessParams={businessParams}
               results={results}
@@ -98,8 +121,8 @@ function TargetProfitAnalysisComponent({
               fixedCosts={fixedCosts}
               isUsingStoredData={isUsingStoredData}
             />
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       </CardContent>
     </Card>
   );

@@ -1,5 +1,4 @@
 
-
 @import url('https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700&display=swap');
 
 @tailwind base;
@@ -97,6 +96,33 @@
     animation: float 3s ease-in-out infinite;
   }
   
+  /* Hover animations */
+  .hover-lift {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  
+  .hover-lift:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+  }
+  
+  .hover-glow {
+    transition: all 0.3s ease;
+  }
+  
+  .hover-glow:hover {
+    box-shadow: 0 0 15px rgba(41, 228, 92, 0.5);
+  }
+  
+  .hover-scale {
+    transition: transform 0.3s ease;
+  }
+  
+  .hover-scale:hover {
+    transform: scale(1.05);
+  }
+  
+  /* Animation Keyframes */
   @keyframes fadeIn {
     from {
       opacity: 0;
@@ -160,6 +186,22 @@
     }
   }
   
+  /* تأثيرات دخول العناصر على الصفحة */
+  @keyframes fadeInSlide {
+    0% {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0px);
+    }
+  }
+  
+  .fade-in-slide {
+    animation: fadeInSlide 0.6s ease-out forwards;
+  }
+  
   /* Glass card effect */
   .glass-card {
     @apply bg-white/80 dark:bg-card/80 backdrop-blur-sm border border-white/20 dark:border-white/10 shadow-lg;
@@ -191,5 +233,32 @@
   /* Transition utilities */
   .transition-smooth {
     @apply transition-all duration-300 ease-in-out;
+  }
+  
+  /* Custom Gradients */
+  .bg-gradient-brand {
+    @apply bg-gradient-to-r from-primary to-green-400;
+  }
+  
+  .bg-gradient-navy {
+    @apply bg-gradient-to-r from-custom-navy to-blue-800;
+  }
+  
+  .bg-gradient-card {
+    @apply bg-gradient-to-br from-white to-gray-50;
+  }
+  
+  .bg-gradient-sidebar {
+    @apply bg-gradient-to-b from-custom-navy via-blue-900 to-custom-navy;
+  }
+
+  /* Pulse animation */
+  @keyframes pulse {
+    0%, 100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.5;
+    }
   }
 }

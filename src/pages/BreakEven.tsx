@@ -9,6 +9,7 @@ import { InfoIcon, Loader } from "lucide-react";
 import { toast } from "sonner";
 import { LazyChart } from "@/components/charts/LazyChart";
 import { BusinessLoadingSkeleton } from "@/components/business-info/layout/BusinessLoadingSkeleton";
+import { motion } from "framer-motion";
 
 // مكون مُحسّن لعرض حالة التحميل للمخططات
 const ChartSkeleton = ({ height = "300px", title = "" }: { height?: string; title?: string }) => (
@@ -27,6 +28,22 @@ const ChartSkeleton = ({ height = "300px", title = "" }: { height?: string; titl
     </div>
   </div>
 );
+
+const container = {
+  hidden: { opacity: 0 },
+  show: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1,
+      delayChildren: 0.3
+    }
+  }
+};
+
+const item = {
+  hidden: { opacity: 0, y: 20 },
+  show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 100 } }
+};
 
 export default function BreakEven() {
   const { businessInfo } = useBusinessContext();
@@ -58,21 +75,27 @@ export default function BreakEven() {
   }
   
   return (
-    <div dir="rtl" className="space-y-6 pb-10">
+    <motion.div 
+      dir="rtl" 
+      className="space-y-6 pb-10"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.5 }}
+    >
       <BreakEvenHeader 
         onExportPDF={handleExportPDF} 
         isUsingStoredData={isUsingStoredData}
         businessInfo={businessInfo}
       />
       
-      <div className="bg-blue-50/80 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-lg p-4 mb-4">
+      <div className="bg-blue-50/80 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-lg p-4 mb-4 shadow-sm hover:shadow-md transition-all duration-300">
         <div className="flex gap-3 items-start">
-          <InfoIcon className="text-blue-500 shrink-0 mt-1" />
+          <InfoIcon className="text-primary shrink-0 mt-1" />
           <div>
-            <h3 className="font-bold text-blue-800 dark:text-blue-300">صفحة تقارير فقط</h3>
-            <p className="text-blue-700 dark:text-blue-400 text-sm">
+            <h3 className="font-bold text-custom-navy dark:text-blue-300">صفحة تقارير فقط</h3>
+            <p className="text-muted-foreground text-sm">
               هذه الصفحة تعرض تقارير وتحليلات نقطة التعادل فقط. لتعديل البيانات، يرجى الانتقال إلى{" "}
-              <Link to="/business-info" className="font-semibold underline underline-offset-2 text-primary hover:text-primary/80">
+              <Link to="/business-info" className="font-semibold underline underline-offset-2 text-primary hover:text-primary/80 transition-colors">
                 صفحة بيانات النشاط
               </Link>.
             </p>
@@ -81,9 +104,14 @@ export default function BreakEven() {
       </div>
       
       <ErrorBoundary onReset={handleRefresh}>
-        <div className="grid grid-cols-1 gap-4 sm:gap-6">
+        <motion.div 
+          className="grid grid-cols-1 gap-4 sm:gap-6"
+          variants={container}
+          initial="hidden"
+          animate="show"
+        >
           {/* مخطط نقطة التعادل الرئيسي - يحتل عرض الشاشة كاملاً */}
-          <div>
+          <motion.div variants={item}>
             <LazyChart
               componentPath="BreakEvenChart"
               props={{
@@ -94,12 +122,12 @@ export default function BreakEven() {
               }}
               height="400px"
               fallback={<ChartSkeleton height="400px" title="تحليل نقطة التعادل" />}
-              className="glass-card"
+              className="glass-card hover:shadow-brand transition-all duration-300"
             />
-          </div>
+          </motion.div>
           
           {/* تحليل الربح المستهدف - يحتل عرض الشاشة كاملاً */}
-          <div>
+          <motion.div variants={item}>
             <LazyChart
               componentPath="target-profit/TargetProfitAnalysis"
               props={{
@@ -111,13 +139,13 @@ export default function BreakEven() {
               }}
               height="auto"
               fallback={<ChartSkeleton height="300px" title="تحليل الربح المستهدف" />}
-              className="glass-card"
+              className="glass-card hover:shadow-brand transition-all duration-300"
             />
-          </div>
+          </motion.div>
           
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
             {/* التوصيات - يأخذ 2/3 من العرض في الشاشات المتوسطة والكبيرة */}
-            <div className="md:col-span-2">
+            <motion.div variants={item} className="md:col-span-2">
               <LazyChart
                 componentPath="RecommendationsCard"
                 props={{
@@ -128,12 +156,12 @@ export default function BreakEven() {
                 }}
                 height="250px"
                 fallback={<ChartSkeleton height="250px" title="التوصيات" />}
-                className="glass-card"
+                className="glass-card hover:shadow-brand transition-all duration-300"
               />
-            </div>
+            </motion.div>
             
             {/* مخطط الربحية - يأخذ 1/3 من العرض في الشاشات المتوسطة والكبيرة */}
-            <div>
+            <motion.div variants={item}>
               <LazyChart
                 componentPath="ProfitabilityChart"
                 props={{
@@ -144,13 +172,13 @@ export default function BreakEven() {
                 }}
                 height="250px"
                 fallback={<ChartSkeleton height="250px" title="الربحية" />}
-                className="glass-card"
+                className="glass-card hover:shadow-brand transition-all duration-300"
               />
-            </div>
+            </motion.div>
           </div>
           
           {/* مخطط توزيع التكاليف - يحتل عرض الشاشة كاملاً */}
-          <div>
+          <motion.div variants={item}>
             <LazyChart
               componentPath="CostBreakdownChart"
               props={{
@@ -163,12 +191,12 @@ export default function BreakEven() {
               }}
               height="300px"
               fallback={<ChartSkeleton height="300px" title="تحليل التكاليف" />}
-              className="glass-card"
+              className="glass-card hover:shadow-brand transition-all duration-300"
             />
-          </div>
+          </motion.div>
           
           {/* مخططات اتجاهات التكاليف - يحتل عرض الشاشة كاملاً */}
-          <div>
+          <motion.div variants={item}>
             <LazyChart
               componentPath="CostTrendsChart"
               props={{
@@ -179,11 +207,11 @@ export default function BreakEven() {
               }}
               height="300px"
               fallback={<ChartSkeleton height="300px" title="اتجاهات التكاليف" />}
-              className="glass-card"
+              className="glass-card hover:shadow-brand transition-all duration-300"
             />
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       </ErrorBoundary>
-    </div>
+    </motion.div>
   );
 }

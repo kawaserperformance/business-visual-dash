@@ -1,100 +1,64 @@
 
-import { useMemo, useCallback, useState, useEffect, useRef } from 'react';
-import { BusinessParams, CalculationResults, generateBreakEvenChartData } from '@/utils/calculationUtils';
-import { useBusinessContext } from '@/contexts/BusinessContext';
+import { useState, useEffect, useCallback } from "react";
+import { generateBreakEvenChartData } from "@/utils/calculationUtils";
+import { useBusinessContext } from "@/contexts/BusinessContext";
+import { toast } from "sonner";
 
-/**
- * Hook مخصص لحسابات نقطة التعادل مع تخزين مؤقت للنتائج وتحسينات الأداء
- */
 export const useBreakEvenCalculation = () => {
   const { 
     businessInfo, 
-    businessParams: contextParams, 
-    calculationResults: contextResults,
-    syncBusinessInfoWithParams,
-    isLoading: contextIsLoading 
+    businessParams, 
+    calculationResults: results,
+    syncBusinessInfoWithParams
   } = useBusinessContext();
   
-  const [lastUpdateTimestamp, setLastUpdateTimestamp] = useState<number>(Date.now());
-  // استخدام useRef لتتبع حالات الحساب السابقة ومنع العمليات المتكررة
-  const prevParamsRef = useRef<BusinessParams | null>(null);
-  const calculationsInProgress = useRef<boolean>(false);
-  const [isLoading, setIsLoading] = useState<boolean>(contextIsLoading || false);
+  const [isLoading, setIsLoading] = useState(true);
   
-  // تحقق من وجود بيانات النشاط المحفوظة واستخدامها مع تخزين مؤقت للنتيجة
-  const isUsingStoredData = useMemo(() => {
-    if (!businessInfo) return false;
-    
-    return !!(businessInfo.financialPlan?.monthlyFixedCost > 0 && 
-           businessInfo.productsServices?.averageUnitCost > 0);
-  }, [businessInfo]);
+  // استخدام معلومات النشاط التجاري المحفوظة لتحديد استخدام البيانات
+  const isUsingStoredData = businessInfo !== null && 
+                            businessInfo.financialPlan.monthlyFixedCost > 0 && 
+                            businessInfo.productsServices.averageUnitCost > 0;
   
-  // تحسين تزامن المعلمات باستخدام تقنية مقارنة سريعة لتجنب الحسابات المتكررة
-  const syncedBusinessParams = useMemo(() => {
-    // التحقق من تغيير البيانات بالفعل قبل المزامنة
-    if (businessInfo && isUsingStoredData) {
-      // مقارنة سريعة قبل التزامن الكامل
-      if (prevParamsRef.current && 
-          prevParamsRef.current.monthlyFixedCost === contextParams.monthlyFixedCost &&
-          prevParamsRef.current.unitDirectCost === contextParams.unitDirectCost &&
-          prevParamsRef.current.monthlyUnits === contextParams.monthlyUnits) {
-        return prevParamsRef.current;
-      }
-      
-      const params = syncBusinessInfoWithParams(businessInfo);
-      prevParamsRef.current = params;
-      return params;
-    }
-    
-    prevParamsRef.current = contextParams;
-    return contextParams;
-  }, [businessInfo, contextParams, syncBusinessInfoWithParams, isUsingStoredData]);
-
-  // تنقية النتائج من سياق الأعمال - ضمان استقرار المرجع
-  const results = useMemo(() => {
-    return contextResults;
-  }, [contextResults]);
-
-  // توليد بيانات المخطط البياني مع تخزين مؤقت وتحسين الأداء
-  const breakEvenChartData = useMemo(() => {
-    // تجنب حسابات غير ضرورية عند عدم وجود بيانات كافية
-    if (!syncedBusinessParams || !syncedBusinessParams.monthlyFixedCost || 
-        syncedBusinessParams.monthlyFixedCost <= 0 || !syncedBusinessParams.unitDirectCost || 
-        syncedBusinessParams.unitDirectCost <= 0) {
-      return [];
-    }
-    
-    return generateBreakEvenChartData(syncedBusinessParams, results);
-  }, [syncedBusinessParams, results]);
-
-  // تحسين مزود إعادة حساب النتائج 
+  // توليد بيانات المخطط البياني لنقطة التعادل
+  const breakEvenChartData = generateBreakEvenChartData(
+    isUsingStoredData ? syncBusinessInfoWithParams(businessInfo) : businessParams, 
+    results
+  );
+  
+  // تحديث البيانات عند تغيير معلومات النشاط التجاري
   const refreshCalculations = useCallback(() => {
     setIsLoading(true);
-    calculationsInProgress.current = true;
-    console.log('جاري إعادة الحسابات...');
-    
-    // استخدام setTimeout لتجنب انسداد واجهة المستخدم
     setTimeout(() => {
-      setLastUpdateTimestamp(Date.now());
-      calculationsInProgress.current = false;
+      try {
+        if (businessInfo) {
+          syncBusinessInfoWithParams(businessInfo);
+          toast.success("تم تحديث البيانات", {
+            id: "refresh-data",
+            description: "تم تحديث جميع الحسابات بنجاح"
+          });
+        }
+      } catch (error) {
+        console.error("Error refreshing calculations:", error);
+        toast.error("حدث خطأ أثناء تحديث البيانات", {
+          id: "refresh-data"
+        });
+      } finally {
+        setIsLoading(false);
+      }
+    }, 600); // تأخير قصير لإظهار حالة التحميل
+  }, [businessInfo, syncBusinessInfoWithParams]);
+  
+  // تحميل البيانات عند بدء عرض الصفحة
+  useEffect(() => {
+    let timer = setTimeout(() => {
       setIsLoading(false);
-    }, 300);
-  }, []);
-
-  // تزامن حالة التحميل مع السياق
-  useEffect(() => {
-    setIsLoading(contextIsLoading || calculationsInProgress.current);
-  }, [contextIsLoading]);
-
-  // تنظيف عند إلغاء تحميل المكون
-  useEffect(() => {
-    return () => {
-      calculationsInProgress.current = false;
-    };
+    }, 800);
+    
+    return () => clearTimeout(timer);
   }, []);
 
   return {
-    businessParams: syncedBusinessParams,
+    businessParams: isUsingStoredData ? syncBusinessInfoWithParams(businessInfo) : businessParams,
     results,
     breakEvenChartData,
     isUsingStoredData,
