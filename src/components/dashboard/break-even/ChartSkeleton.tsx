@@ -8,6 +8,8 @@ interface ChartSkeletonProps {
   className?: string;
   error?: boolean;
   errorMessage?: string;
+  isRetrying?: boolean;
+  onRetry?: () => void;
 }
 
 export const ChartSkeleton = ({ 
@@ -15,7 +17,9 @@ export const ChartSkeleton = ({
   title = "", 
   className = "",
   error = false,
-  errorMessage = "حدث خطأ أثناء تحميل البيانات"
+  errorMessage = "حدث خطأ أثناء تحميل البيانات",
+  isRetrying = false,
+  onRetry
 }: ChartSkeletonProps) => (
   <div className={`animate-pulse space-y-2 w-full ${className}`}>
     {title && (
@@ -31,6 +35,23 @@ export const ChartSkeleton = ({
             <AlertCircle className="h-8 w-8 mx-auto mb-2 text-destructive/70" />
             <p className="text-sm text-muted-foreground">{errorMessage}</p>
             <p className="text-xs text-muted-foreground mt-1">تحقق من مدخلات البيانات وحاول مجدداً</p>
+            
+            {onRetry && (
+              <button 
+                onClick={onRetry} 
+                className="mt-3 px-4 py-1 text-xs rounded-md bg-primary/20 hover:bg-primary/30 text-primary transition-colors"
+                disabled={isRetrying}
+              >
+                {isRetrying ? (
+                  <>
+                    <Loader className="inline-block h-3 w-3 mr-1 animate-spin" />
+                    جاري إعادة المحاولة...
+                  </>
+                ) : (
+                  'إعادة المحاولة'
+                )}
+              </button>
+            )}
           </>
         ) : (
           <>

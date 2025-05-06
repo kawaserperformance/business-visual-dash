@@ -4,6 +4,8 @@ import { generateBreakEvenChartData } from "@/utils/calculationUtils";
 import { useBusinessContext } from "@/contexts/BusinessContext";
 import { notification } from "@/utils/notification";
 import { BusinessParams, CalculationResults } from "@/utils/calculationUtils";
+import { useFormValidation } from "@/hooks/business/useFormValidation";
+import { useFormErrorHandling } from "@/hooks/business/useFormErrorHandling";
 
 /**
  * هوك محسن للتعامل مع حسابات وبيانات نقطة التعادل مع دعم للتحقق من الصحة ومعالجة الأخطاء
@@ -13,19 +15,38 @@ export const useBreakEvenData = () => {
     businessInfo,
     businessParams,
     calculationResults: results,
-    syncBusinessInfoWithParams
+    syncBusinessInfoWithParams,
+    updateBusinessParams,
+    saveAllData
   } = useBusinessContext();
   
+  // استخدام هوك التحقق من البيانات لإدارة الأخطاء بطريقة مركزية
+  const { 
+    errors: validationErrors, 
+    validateField,
+    validateForm, 
+    resetValidation,
+    hasErrors 
+  } = useFormValidation();
+  
+  // استخدام هوك إدارة الأخطاء لتوحيد التعامل مع الأخطاء
+  const { 
+    isProcessing, 
+    error,
+    handleOperation, 
+    clearError 
+  } = useFormErrorHandling();
+  
   // حالات الخطأ والتحميل
-  const [validationErrors, setValidationErrors] = useState<string[]>([]);
-  const [isProcessing, setIsProcessing] = useState<boolean>(false);
   const [hasError, setHasError] = useState<boolean>(false);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [isEditMode, setIsEditMode] = useState<boolean>(false);
   
   // استخدام معلومات النشاط التجاري المحفوظة لتحديث businessParams
   const isUsingStoredData = useMemo(() => {
     return businessInfo !== null && 
-           businessInfo.financialPlan.monthlyFixedCost > 0 && 
-           businessInfo.productsServices.averageUnitCost > 0;
+           businessInfo.financialPlan?.monthlyFixedCost > 0 && 
+           businessInfo.productsServices?.averageUnitCost > 0;
   }, [businessInfo]);
   
   // استخدام useMemo لتجنب الحسابات المتكررة والتحديثات غير الضرورية
@@ -36,30 +57,74 @@ export const useBreakEvenData = () => {
     return businessParams;
   }, [businessInfo, businessParams, syncBusinessInfoWithParams, isUsingStoredData]);
 
-  // التحقق من صحة البيانات قبل توليد البيانات
+  /**
+   * التحقق من صحة البيانات قبل توليد البيانات
+   * دالة متكاملة للتحقق من عدة معاملات في وقت واحد
+   */
   const validateParams = useCallback((params: BusinessParams): boolean => {
-    const errors: string[] = [];
+    resetValidation();
     
-    if (params.monthlyFixedCost <= 0) {
-      errors.push("يجب أن تكون التكاليف الثابتة الشهرية أكبر من صفر");
-    }
+    const validationRules = {
+      'monthlyFixedCost': { 
+        value: params.monthlyFixedCost, 
+        rules: { 
+          required: true, 
+          min: 0, 
+          message: "يجب أن تكون التكاليف الثابتة الشهرية أكبر من صفر" 
+        },
+        label: "التكاليف الثابتة الشهرية"
+      },
+      'unitDirectCost': { 
+        value: params.unitDirectCost, 
+        rules: { 
+          required: true, 
+          min: 0, 
+          message: "يجب أن تكون تكلفة الوحدة أكبر من صفر" 
+        },
+        label: "تكلفة الوحدة"
+      },
+      'profitMarginPercent': { 
+        value: params.profitMarginPercent, 
+        rules: { 
+          required: true, 
+          min: 0, 
+          max: 100, 
+          message: "يجب أن تكون نسبة هامش الربح بين 0 و 100" 
+        },
+        label: "هامش الربح"
+      },
+      'monthlyUnits': { 
+        value: params.monthlyUnits, 
+        rules: { 
+          required: true, 
+          min: 0, 
+          message: "يجب أن يكون عدد الوحدات الشهرية أكبر من صفر" 
+        },
+        label: "عدد الوحدات الشهرية"
+      },
+      'variableCostPercent': { 
+        value: params.variableCostPercent, 
+        rules: { 
+          min: 0, 
+          max: 100, 
+          message: "يجب أن تكون نسبة التكاليف المتغيرة بين 0 و 100" 
+        },
+        label: "التكاليف المتغيرة"
+      },
+      'marketingCosts.advertisingCostPercent': { 
+        value: params.marketingCosts.advertisingCostPercent, 
+        rules: { 
+          min: 0, 
+          max: 100, 
+          message: "يجب أن تكون نسبة تكلفة الإعلانات بين 0 و 100" 
+        },
+        label: "نسبة تكلفة الإعلان"
+      },
+    };
     
-    if (params.unitDirectCost <= 0) {
-      errors.push("يجب أن تكون تكلفة الوحدة أكبر من صفر");
-    }
-    
-    if (params.profitMarginPercent < 0 || params.profitMarginPercent > 100) {
-      errors.push("يجب أن تكون نسبة هامش الربح بين 0 و 100");
-    }
-    
-    if (params.monthlyUnits <= 0) {
-      errors.push("يجب أن يكون عدد الوحدات الشهرية أكبر من صفر");
-    }
-    
-    // تخزين الأخطاء وإعادة حالة التحقق
-    setValidationErrors(errors);
-    return errors.length === 0;
-  }, []);
+    // استخدام validateForm لتنفيذ جميع قواعد التحقق
+    return validateForm(validationRules);
+  }, [validateForm, resetValidation]);
   
   // توليد بيانات المخطط البياني لنقطة التعادل مع معالجة الأخطاء
   const breakEvenChartData = useMemo(() => {
@@ -84,59 +149,93 @@ export const useBreakEvenData = () => {
       return [];
     }
   }, [syncedBusinessParams, results, validateParams]);
-
-  // دالة محسنة لتحديث المعلمات مع التحقق من الصحة
-  const updateParams = useCallback(async (updatedParams: BusinessParams) => {
-    setIsProcessing(true);
-    
-    try {
-      // التحقق من صحة البيانات قبل التحديث
-      if (!validateParams(updatedParams)) {
-        // عرض أول خطأ في الإشعارات
-        if (validationErrors.length > 0) {
-          notification.error("خطأ في البيانات المدخلة", {
-            description: validationErrors[0]
+  
+  // تبديل وضع التعديل
+  const toggleEditMode = useCallback(() => {
+    // إعادة تعيين الأخطاء عند تبديل وضع التعديل
+    resetValidation();
+    clearError();
+    setIsEditMode(prev => !prev);
+  }, [resetValidation, clearError]);
+  
+  // تحديث البيانات مع تحسين رسائل المستخدم
+  const refreshCalculations = useCallback(() => {
+    return handleOperation(async () => {
+      setIsLoading(true);
+      
+      try {
+        if (businessInfo) {
+          syncBusinessInfoWithParams(businessInfo);
+          notification.success("تم تحديث البيانات بنجاح", {
+            description: "تم تحديث جميع الحسابات"
           });
         }
-        return false;
+        setHasError(false);
+        return true;
+      } finally {
+        setIsLoading(false);
       }
-      
-      // هنا يمكن إضافة المزيد من العمليات مثل حفظ البيانات في قاعدة البيانات
-      
-      // نجاح التحديث
-      notification.success("تم تحديث البيانات", {
-        description: "تم تحديث حسابات نقطة التعادل بنجاح"
-      });
-      
-      return true;
-    } catch (error) {
-      console.error("خطأ في تحديث بيانات نقطة التعادل:", error);
-      
-      notification.error("فشل تحديث البيانات", {
-        description: "حدث خطأ أثناء تحديث البيانات. يرجى المحاولة مرة أخرى."
-      });
-      
-      return false;
-    } finally {
-      setIsProcessing(false);
-    }
-  }, [validateParams, validationErrors]);
-
-  // عرض الأخطاء في واجهة المستخدم
-  const getFirstValidationError = useCallback(() => {
-    return validationErrors.length > 0 ? validationErrors[0] : null;
-  }, [validationErrors]);
+    }, { actionName: 'تحديث الحسابات', notificationId: 'refresh-data' });
+  }, [businessInfo, syncBusinessInfoWithParams, handleOperation]);
   
+  // حفظ التغييرات مع إدارة أفضل للخطأ
+  const saveChanges = useCallback(async (params: BusinessParams) => {
+    return handleOperation(async () => {
+      setIsLoading(true);
+      
+      try {
+        // التحقق من صحة البيانات قبل الحفظ
+        if (!validateParams(params)) {
+          // إذا كانت هناك أخطاء في التحقق، أظهرها للمستخدم
+          notification.error("خطأ في البيانات المدخلة", {
+            description: "يرجى تصحيح الأخطاء قبل حفظ البيانات."
+          });
+          return false;
+        }
+        
+        updateBusinessParams(params);
+        await saveAllData();
+        setIsEditMode(false);
+        setHasError(false);
+        return true;
+      } finally {
+        setIsLoading(false);
+      }
+    }, { 
+      actionName: 'حفظ البيانات', 
+      notificationId: 'save-changes',
+      // إظهار إشعار النجاح فقط عند نجاح العملية
+      silent: false 
+    });
+  }, [updateBusinessParams, saveAllData, validateParams, handleOperation]);
+  
+  // تحسين تحميل البيانات عند بدء عرض الصفحة
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setIsLoading(false);
+    }, 800);
+    
+    return () => clearTimeout(timer);
+  }, []);
+
+  // تحويل أخطاء التحقق إلى مصفوفة من النصوص
+  const validationErrorsList = useMemo(() => {
+    return Object.values(validationErrors);
+  }, [validationErrors]);
+
   return {
     businessParams: syncedBusinessParams,
     results,
     breakEvenChartData,
     isUsingStoredData,
+    refreshCalculations,
+    isLoading,
+    isEditMode,
     isProcessing,
+    toggleEditMode,
+    saveChanges,
     hasError,
-    validationErrors,
-    validateParams,
-    updateParams,
-    getFirstValidationError
+    validationErrors: validationErrorsList,
+    validateParams
   };
 };
