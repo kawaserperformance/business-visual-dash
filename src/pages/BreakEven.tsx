@@ -1,6 +1,5 @@
 
 import React from "react";
-import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { useBusinessContext } from "@/contexts/BusinessContext";
 import { useBreakEvenData } from "@/hooks/useBreakEvenData";
 import { ErrorBoundary } from "@/components/error/ErrorBoundary";
@@ -11,6 +10,7 @@ import { BreakEvenEditMode } from "@/components/dashboard/break-even/BreakEvenEd
 import { BreakEvenViewMode } from "@/components/dashboard/break-even/BreakEvenViewMode";
 import { InfoAlert } from "@/components/dashboard/break-even/InfoAlert";
 import { BreakEvenHeader } from "@/components/dashboard/BreakEvenHeader";
+import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 
 export default function BreakEven() {
   const { businessInfo } = useBusinessContext();

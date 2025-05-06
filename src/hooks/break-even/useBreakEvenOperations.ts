@@ -1,8 +1,7 @@
 
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import { BusinessParams } from "@/utils/calculationUtils";
 import { notification } from "@/utils/notification";
-import { useFormErrorHandling } from "@/hooks/business/useFormErrorHandling";
 
 /**
  * هوك لعمليات نقطة التعادل مثل التحديث والحفظ
@@ -13,13 +12,49 @@ export const useBreakEvenOperations = (
   validateParams: (params: BusinessParams) => boolean,
   setHasError: (hasError: boolean) => void
 ) => {
-  // استخدام هوك إدارة الأخطاء لتوحيد التعامل مع الأخطاء
-  const { 
-    isProcessing, 
-    error,
-    handleOperation, 
-    clearError 
-  } = useFormErrorHandling();
+  const [isProcessing, setIsProcessing] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
+  
+  // مساعد لمعالجة العمليات مع إدارة الحالة
+  const handleOperation = useCallback(async (operation: () => Promise<any>, options: {
+    actionName: string;
+    notificationId?: string;
+    silent?: boolean;
+  }) => {
+    const { actionName, notificationId, silent = false } = options;
+    
+    setIsProcessing(true);
+    setError(null);
+    
+    try {
+      if (!silent && notificationId) {
+        notification.info(`جاري ${actionName}...`, { id: notificationId });
+      }
+      
+      const result = await operation();
+      
+      if (!silent && notificationId) {
+        notification.success(`تم ${actionName} بنجاح`, { id: notificationId });
+      }
+      
+      return result;
+    } catch (err) {
+      console.error(`خطأ في ${actionName}:`, err);
+      const errorMessage = err instanceof Error ? err.message : `فشل في ${actionName}`;
+      setError(errorMessage);
+      
+      if (!silent && notificationId) {
+        notification.error(`فشل في ${actionName}`, { 
+          id: notificationId,
+          description: errorMessage 
+        });
+      }
+      
+      return false;
+    } finally {
+      setIsProcessing(false);
+    }
+  }, []);
   
   // تحديث البيانات مع تحسين رسائل المستخدم
   const refreshCalculations = useCallback(() => {
@@ -62,6 +97,11 @@ export const useBreakEvenOperations = (
       silent: false 
     });
   }, [updateBusinessParams, saveAllData, validateParams, handleOperation, setHasError]);
+
+  // مسح رسائل الخطأ
+  const clearError = useCallback(() => {
+    setError(null);
+  }, []);
 
   return {
     isProcessing,

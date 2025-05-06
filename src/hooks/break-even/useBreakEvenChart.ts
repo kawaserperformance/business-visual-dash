@@ -1,7 +1,6 @@
 
 import { useMemo, useState } from "react";
-import { BusinessParams, CalculationResults } from "@/utils/calculationUtils";
-import { generateBreakEvenChartData } from "@/utils/calculationUtils";
+import { BusinessParams, CalculationResults, generateBreakEvenChartData } from "@/utils/calculationUtils";
 import { notification } from "@/utils/notification";
 
 /**

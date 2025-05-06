@@ -1,96 +1,70 @@
 
-import { useCallback } from "react";
+import { useState, useCallback } from "react";
 import { BusinessParams } from "@/utils/calculationUtils";
-import { useFormValidation } from "@/hooks/business/useFormValidation";
+import { notification } from "@/utils/notification";
 
 /**
  * هوك للتحقق من صحة بيانات نقطة التعادل
  */
 export const useBreakEvenValidation = () => {
-  // استخدام هوك التحقق من البيانات لإدارة الأخطاء بطريقة مركزية
-  const { 
-    errors: validationErrors, 
-    validateField,
-    validateForm, 
-    resetValidation,
-    hasErrors 
-  } = useFormValidation();
-
-  /**
-   * التحقق من صحة البيانات قبل توليد البيانات
-   * دالة متكاملة للتحقق من عدة معاملات في وقت واحد
-   */
+  const [validationErrors, setValidationErrors] = useState<string[]>([]);
+  const [hasErrors, setHasErrors] = useState<boolean>(false);
+  
+  // وظيفة التحقق من صحة المعلمات
   const validateParams = useCallback((params: BusinessParams): boolean => {
-    resetValidation();
+    const errors: string[] = [];
     
-    const validationRules = {
-      'monthlyFixedCost': { 
-        value: params.monthlyFixedCost, 
-        rules: { 
-          required: true, 
-          min: 0, 
-          message: "يجب أن تكون التكاليف الثابتة الشهرية أكبر من صفر" 
-        },
-        label: "التكاليف الثابتة الشهرية"
-      },
-      'unitDirectCost': { 
-        value: params.unitDirectCost, 
-        rules: { 
-          required: true, 
-          min: 0, 
-          message: "يجب أن تكون تكلفة الوحدة أكبر من صفر" 
-        },
-        label: "تكلفة الوحدة"
-      },
-      'profitMarginPercent': { 
-        value: params.profitMarginPercent, 
-        rules: { 
-          required: true, 
-          min: 0, 
-          max: 100, 
-          message: "يجب أن تكون نسبة هامش الربح بين 0 و 100" 
-        },
-        label: "هامش الربح"
-      },
-      'monthlyUnits': { 
-        value: params.monthlyUnits, 
-        rules: { 
-          required: true, 
-          min: 0, 
-          message: "يجب أن يكون عدد الوحدات الشهرية أكبر من صفر" 
-        },
-        label: "عدد الوحدات الشهرية"
-      },
-      'variableCostPercent': { 
-        value: params.variableCostPercent, 
-        rules: { 
-          min: 0, 
-          max: 100, 
-          message: "يجب أن تكون نسبة التكاليف المتغيرة بين 0 و 100" 
-        },
-        label: "التكاليف المتغيرة"
-      },
-      'marketingCosts.advertisingCostPercent': { 
-        value: params.marketingCosts.advertisingCostPercent, 
-        rules: { 
-          min: 0, 
-          max: 100, 
-          message: "يجب أن تكون نسبة تكلفة الإعلانات بين 0 و 100" 
-        },
-        label: "نسبة تكلفة الإعلان"
-      },
-    };
+    // التحقق من القيم السالبة
+    if (params.monthlyUnits < 0) {
+      errors.push("عدد الوحدات يجب أن يكون أكبر من صفر");
+    }
     
-    // استخدام validateForm لتنفيذ جميع قواعد التحقق
-    return validateForm(validationRules);
-  }, [validateForm, resetValidation]);
-
-  // تحويل أخطاء التحقق إلى مصفوفة من النصوص
-  const validationErrorsList = Object.values(validationErrors);
+    if (params.monthlyFixedCost < 0) {
+      errors.push("التكاليف الثابتة يجب أن تكون أكبر من أو تساوي صفر");
+    }
+    
+    if (params.unitDirectCost < 0) {
+      errors.push("تكلفة الوحدة يجب أن تكون أكبر من صفر");
+    }
+    
+    if (params.profitMarginPercent < 0 || params.profitMarginPercent > 100) {
+      errors.push("هامش الربح يجب أن يكون بين 0% و 100%");
+    }
+    
+    if (params.variableCostPercent < 0 || params.variableCostPercent > 100) {
+      errors.push("نسبة التكاليف المتغيرة يجب أن تكون بين 0% و 100%");
+    }
+    
+    // التحقق من منطقية تكاليف التسويق
+    const { marketingCosts } = params;
+    if (marketingCosts.advertisingCostPercent < 0 || marketingCosts.advertisingCostPercent > 100) {
+      errors.push("نسبة تكاليف الإعلان يجب أن تكون بين 0% و 100%");
+    }
+    
+    // تحديث حالة الأخطاء
+    setValidationErrors(errors);
+    setHasErrors(errors.length > 0);
+    
+    // إذا كانت هناك أخطاء، اعرض إشعارًا
+    if (errors.length > 0) {
+      notification.error("خطأ في البيانات", {
+        description: errors[0],
+      });
+      return false;
+    }
+    
+    return true;
+  }, []);
+  
+  // إعادة تعيين حالة التحقق
+  const resetValidation = useCallback(() => {
+    setValidationErrors([]);
+    setHasErrors(false);
+  }, []);
 
   return {
     validateParams,
-    validationErrors: validationErrorsList,
+    validationErrors,
     resetValidation,
     hasErrors
   };
