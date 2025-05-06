@@ -14,7 +14,6 @@ const Auth = React.lazy(() => import("@/pages/Auth"));
 const NotFound = React.lazy(() => import("@/pages/NotFound"));
 
 // Import additional pages
-const BreakEven = React.lazy(() => import("@/pages/BreakEven"));
 const Marketing = React.lazy(() => import("@/pages/Marketing"));
 const AdBudgetAllocation = React.lazy(() => import("@/pages/AdBudgetAllocation"));
 const BusinessRules = React.lazy(() => import("@/pages/BusinessRules"));
@@ -51,7 +50,6 @@ export default function AppRoutes() {
             {BusinessInfoRoutes}
             
             {/* Analysis pages */}
-            <Route path="/break-even" element={<BreakEven />} />
             <Route path="/marketing" element={<Marketing />} />
             <Route path="/ad-budget-allocation" element={<AdBudgetAllocation />} />
             

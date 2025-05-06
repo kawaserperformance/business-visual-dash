@@ -28,47 +28,25 @@ export function useToast() {
       type = 'info';
     }
     
+    const notificationOptions: NotificationOptions = {
+      id,
+      description: title ? description : undefined,
+      action: action ? {
+        label: action.altText || action.label,
+        onClick: action.onClick,
+      } : undefined,
+      ...props
+    };
+    
     // Create toast with Sonner through our notification utility
     if (type === 'success') {
-      notification.success(title || description, {
-        id,
-        description: title ? description : undefined,
-        action: action ? {
-          label: action.altText || action.label,
-          onClick: action.onClick,
-        } : undefined,
-        ...props
-      });
+      notification.success(title || description, notificationOptions);
     } else if (type === 'error') {
-      notification.error(title || description, {
-        id,
-        description: title ? description : undefined,
-        action: action ? {
-          label: action.altText || action.label,
-          onClick: action.onClick,
-        } : undefined,
-        ...props
-      });
+      notification.error(title || description, notificationOptions);
     } else if (type === 'warning') {
-      notification.warning(title || description, {
-        id,
-        description: title ? description : undefined,
-        action: action ? {
-          label: action.altText || action.label,
-          onClick: action.onClick,
-        } : undefined,
-        ...props
-      });
+      notification.warning(title || description, notificationOptions);
     } else {
-      notification.info(title || description, {
-        id,
-        description: title ? description : undefined,
-        action: action ? {
-          label: action.altText || action.label,
-          onClick: action.onClick,
-        } : undefined,
-        ...props
-      });
+      notification.info(title || description, notificationOptions);
     }
     
     return {

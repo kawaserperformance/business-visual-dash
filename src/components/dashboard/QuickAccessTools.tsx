@@ -1,16 +1,10 @@
 
 import React from "react";
 import { QuickAccessCard } from "./QuickAccessCard";
-import { ChartBar, ChartPie, Calculator, BarChart } from "lucide-react";
+import { ChartPie, Calculator, BarChart } from "lucide-react";
 
 export function QuickAccessTools() {
   const tools = [
-    {
-      icon: ChartBar,
-      title: "نقطة التعادل",
-      description: "حساب نقطة التعادل لمشروعك ومعرفة متى ستبدأ بتحقيق الأرباح",
-      link: "/break-even"
-    },
     {
       icon: ChartPie,
       title: "تحليل التكاليف",
@@ -32,7 +26,7 @@ export function QuickAccessTools() {
   ];
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
       {tools.map((tool) => (
         <QuickAccessCard
           key={tool.title}

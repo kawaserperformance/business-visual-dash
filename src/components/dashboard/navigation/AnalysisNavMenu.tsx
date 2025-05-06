@@ -20,7 +20,6 @@ interface AnalysisNavMenuProps {
 
 export const AnalysisNavMenu: React.FC<AnalysisNavMenuProps> = ({ items, isActiveRoute }) => {
   const isAnalysisActive = 
-    isActiveRoute("/break-even") || 
     isActiveRoute("/marketing") || 
     isActiveRoute("/ad-budget-allocation");
 
