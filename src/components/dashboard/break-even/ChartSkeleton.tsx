@@ -18,7 +18,7 @@ export const ChartSkeleton = ({
       <div className="h-6 bg-muted/50 rounded-md w-1/3"></div>
     )}
     <div 
-      className="w-full rounded-lg bg-muted/30 flex items-center justify-center" 
+      className="w-full rounded-lg bg-muted/30 flex items-center justify-center border border-muted" 
       style={{ height }}
     >
       <div className="text-center">
