@@ -1,5 +1,5 @@
 
-import { useMemo, useState, useCallback } from "react";
+import { useMemo, useState, useCallback, useEffect } from "react";
 import { generateBreakEvenChartData } from "@/utils/calculationUtils";
 import { useBusinessContext } from "@/contexts/BusinessContext";
 import { notification } from "@/utils/notification";
