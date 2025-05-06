@@ -1,74 +1,132 @@
 
-import React, { useMemo } from "react";
+import React, { useState } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CostsHeader } from "@/components/dashboard/CostsHeader";
-import { CostsReportView } from "@/components/dashboard/CostsReportView";
+import { CostBreakdownChart } from "@/components/dashboard/CostBreakdownChart";
+import { MarketingCostsChart } from "@/components/dashboard/MarketingCostsChart";
+import { RecommendationsCard } from "@/components/dashboard/RecommendationsCard";
+import { CostEfficiencyMetrics } from "@/components/dashboard/CostEfficiencyMetrics";
+import { useBusinessData } from "@/hooks/business/useBusinessData";
 import { useCostsData } from "@/hooks/useCostsData";
-import { Button } from "@/components/ui/button";
-import { InfoIcon } from "lucide-react";
-import { Link } from "react-router-dom";
-import { useBusinessContext } from "@/contexts/BusinessContext";
+import { calculateBusinessMetrics } from "@/utils/calculationUtils";
 
-export default function Costs() {
-  const {
-    businessInfo,
-    businessParams,
-    calculationResults: results,
-    syncBusinessInfoWithParams
-  } = useBusinessContext();
+const Costs: React.FC = () => {
+  const [activeTab, setActiveTab] = useState<string>("overview");
+  const { businessParams } = useBusinessData();
   
-  // استخدام معلومات النشاط التجاري المحفوظة لتحديث businessParams
-  const syncedBusinessParams = useMemo(() => {
-    if (businessInfo) {
-      return syncBusinessInfoWithParams(businessInfo);
-    }
-    return businessParams;
-  }, [businessInfo, businessParams, syncBusinessInfoWithParams]);
+  // حساب النتائج باستخدام معلمات الأعمال
+  const calculationResults = businessParams
+    ? calculateBusinessMetrics(businessParams)
+    : null;
 
-  // استخدام الـ hook لحساب بيانات التكاليف بناء على المعلومات المُستخرجة من بيانات النشاط التجاري
+  // استخدام hook تحليل التكاليف
   const {
     costBreakdownData,
     marketingCostData,
-    sensitivityScenarios
-  } = useCostsData(syncedBusinessParams, results);
-
-  // تحديد ما إذا كنا نستخدم بيانات مخزنة أم لا
-  const isUsingStoredData = useMemo(() => {
-    return businessInfo !== null && 
-           businessInfo.financialPlan.monthlyFixedCost > 0 && 
-           businessInfo.productsServices.averageUnitCost > 0;
-  }, [businessInfo]);
+    recommendations,
+    additionalAnalytics,
+  } = useCostsData(
+    businessParams ?? {} as any,
+    calculationResults ?? {} as any
+  );
 
   return (
-    <div dir="rtl" className="space-y-6 pb-10">
-      <CostsHeader 
-        isUsingStoredData={isUsingStoredData}
-        businessInfo={businessInfo}
-      />
+    <div className="container mx-auto py-6 space-y-6">
+      <CostsHeader />
       
-      <div className="bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-lg p-4 mb-4">
-        <div className="flex gap-3 items-start">
-          <InfoIcon className="text-blue-500 shrink-0 mt-1" />
-          <div>
-            <h3 className="font-bold text-blue-800 dark:text-blue-300">صفحة تقارير التكاليف</h3>
-            <p className="text-blue-700 dark:text-blue-400 text-sm">
-              هذه الصفحة تعرض تقارير وتحليلات التكاليف المستندة إلى بيانات النشاط التجاري. لتعديل البيانات، يرجى الانتقال إلى{" "}
-              <Link to="/business-info" className="font-semibold underline underline-offset-2">
-                صفحة بيانات النشاط
-              </Link>.
-            </p>
+      <Tabs defaultValue="overview" value={activeTab} onValueChange={setActiveTab}>
+        <TabsList className="grid w-full max-w-md grid-cols-3">
+          <TabsTrigger value="overview">نظرة عامة</TabsTrigger>
+          <TabsTrigger value="breakdown">تفاصيل التكاليف</TabsTrigger>
+          <TabsTrigger value="recommendations">توصيات</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="overview" className="space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <CostBreakdownChart data={costBreakdownData} />
+            <MarketingCostsChart data={marketingCostData} />
           </div>
-        </div>
-      </div>
-      
-      <CostsReportView 
-        businessParams={syncedBusinessParams}
-        costBreakdownData={costBreakdownData}
-        marketingCostData={marketingCostData}
-        sensitivityScenarios={sensitivityScenarios}
-        results={results}
-        isUsingStoredData={isUsingStoredData}
-      />
+          <CostEfficiencyMetrics 
+            metrics={additionalAnalytics} 
+            calculationResults={calculationResults} 
+          />
+        </TabsContent>
+
+        <TabsContent value="breakdown" className="space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>تفاصيل مصادر التكلفة</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="overflow-x-auto">
+                  <table className="min-w-full divide-y divide-gray-200">
+                    <thead>
+                      <tr>
+                        <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">المصدر</th>
+                        <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">القيمة</th>
+                        <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">النسبة</th>
+                      </tr>
+                    </thead>
+                    <tbody className="bg-white divide-y divide-gray-200">
+                      {costBreakdownData.map((item, index) => (
+                        <tr key={index}>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{item.name}</td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{item.value.toLocaleString()} ر.س</td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                            {calculationResults ? 
+                              `${(item.value / calculationResults.totalMonthlyCost * 100).toFixed(1)}%` : 
+                              '0%'}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </CardContent>
+            </Card>
+            
+            <Card>
+              <CardHeader>
+                <CardTitle>تفاصيل تكاليف التسويق</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="overflow-x-auto">
+                  <table className="min-w-full divide-y divide-gray-200">
+                    <thead>
+                      <tr>
+                        <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">البند</th>
+                        <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">القيمة</th>
+                        <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">النسبة</th>
+                      </tr>
+                    </thead>
+                    <tbody className="bg-white divide-y divide-gray-200">
+                      {marketingCostData.map((item, index) => (
+                        <tr key={index}>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{item.name}</td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{item.value.toLocaleString()} ر.س</td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                            {calculationResults && calculationResults.totalMarketingCost ? 
+                              `${(item.value / calculationResults.totalMarketingCost * 100).toFixed(1)}%` : 
+                              '0%'}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="recommendations" className="space-y-6">
+          <RecommendationsCard recommendations={recommendations} />
+        </TabsContent>
+      </Tabs>
     </div>
   );
-}
+};
+
+export default Costs;

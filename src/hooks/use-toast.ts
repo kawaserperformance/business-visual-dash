@@ -1,88 +1,64 @@
 
-import * as React from "react";
-import { toast as sonnerToast } from "sonner";
-import { notification, NotificationOptions } from "@/utils/notification";
+import { useToast as useToastShadcn } from "@/components/ui/use-toast";
 
-export type ToastProps = React.ComponentPropsWithoutRef<typeof sonnerToast>;
+type ToastType = "info" | "success" | "warning" | "error";
 
-export interface ToastActionElement {
-  altText: string;
-  onClick: () => void;
-  label: string;
+interface ToastOptions {
+  title?: string;
+  description?: string;
+  duration?: number;
+  icon?: React.ReactNode;
+  action?: React.ReactNode;
 }
 
-// Compatibility layer with the old toast system
-export function useToast() {
-  const [toasts, setToasts] = React.useState<any[]>([]);
+export const useToast = () => {
+  const { toast } = useToastShadcn();
 
-  // This is a compatibility hook for any components still using the old toast system
-  // We're providing a similar API but using Sonner under the hood
-  const toast = React.useCallback(({ title, description, variant, action, ...props }: any) => {
-    const id = props.id || String(Date.now());
+  const showToast = (type: ToastType, options: ToastOptions) => {
+    let variant: "default" | "destructive" = "default";
     
-    // Map variant to notification type
-    let type: 'success' | 'error' | 'warning' | 'info' = 'info';
-    if (variant === 'destructive') {
-      type = 'error';
-    } else if (variant === 'default') {
-      type = 'info';
-    }
-    
-    const notificationOptions: NotificationOptions = {
-      id,
-      description: title ? description : undefined,
-      action: action ? {
-        label: action.altText || action.label,
-        onClick: action.onClick,
-      } : undefined,
-      ...props
-    };
-    
-    // Create toast with Sonner through our notification utility
     switch(type) {
-      case 'success':
-        notification.success(title || description, notificationOptions);
+      case "error":
+        variant = "destructive";
         break;
-      case 'error':
-        notification.error(title || description, notificationOptions);
-        break;
-      case 'warning':
-        notification.warning(title || description, notificationOptions);
-        break;
+      case "info":
+      case "success":
+      case "warning":
       default:
-        notification.info(title || description, notificationOptions);
+        variant = "default";
+        break;
     }
     
-    return {
-      id,
-      dismiss: () => sonnerToast.dismiss(id),
-      update: (props: any) => {
-        sonnerToast.dismiss(id);
-        toast({
-          ...props,
-          id
-        });
-      }
-    };
-  }, []);
-  
-  const dismiss = React.useCallback((toastId?: string) => {
-    if (toastId) {
-      sonnerToast.dismiss(toastId);
-    } else {
-      sonnerToast.dismiss();
-    }
-  }, []);
+    toast({
+      variant,
+      title: options.title,
+      description: options.description,
+      duration: options.duration || 5000,
+      action: options.action,
+    });
+  };
+
+  const success = (options: ToastOptions) => {
+    showToast("success", options);
+  };
+
+  const warning = (options: ToastOptions) => {
+    showToast("warning", options);
+  };
+
+  const info = (options: ToastOptions) => {
+    showToast("info", options);
+  };
+
+  const error = (options: ToastOptions) => {
+    showToast("error", options);
+  };
 
   return {
+    success,
+    warning,
+    info,
+    error,
     toast,
-    dismiss,
-    toasts,
   };
-}
-
-// Export direct access to the toast function for convenience
-export const toast = (props: any) => {
-  const { toast } = useToast();
-  return toast(props);
 };
