@@ -4,7 +4,12 @@ import { DownloadIcon, Edit, Save, X, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { BusinessInformation } from '@/types/business-info';
 import { cn } from '@/lib/utils';
-import { Tooltip } from '@/components/ui/tooltip';
+import { 
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger
+} from '@/components/ui/tooltip';
 
 interface BreakEvenHeaderProps {
   onExportPDF: () => void;
@@ -67,16 +72,23 @@ export function BreakEvenHeader({
         ) : (
           <>
             {onRefresh && (
-              <Tooltip content="تحديث البيانات">
-                <Button
-                  variant="outline"
-                  size="icon"
-                  onClick={onRefresh}
-                  className="h-9 w-9"
-                >
-                  <RefreshCw size={18} />
-                </Button>
-              </Tooltip>
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      onClick={onRefresh}
+                      className="h-9 w-9"
+                    >
+                      <RefreshCw size={18} />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    تحديث البيانات
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
             )}
             
             {onToggleEditMode && (

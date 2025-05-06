@@ -32,13 +32,14 @@ export function BreakEvenEditMode({
       return;
     }
 
-    if (params.sellingPrice <= 0) {
-      toast.error("سعر البيع يجب أن يكون أكبر من صفر");
+    if (params.unitDirectCost <= 0) {
+      toast.error("تكلفة الوحدة يجب أن تكون أكبر من صفر");
       return;
     }
 
-    if (params.unitDirectCost <= 0) {
-      toast.error("تكلفة الوحدة يجب أن تكون أكبر من صفر");
+    // التحقق من صحة قيمة هامش الربح
+    if (params.profitMarginPercent <= 0) {
+      toast.error("هامش الربح يجب أن يكون أكبر من صفر");
       return;
     }
 
