@@ -1,11 +1,10 @@
 
-import React, { useState } from "react";
+import React from "react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { CostsInputView } from "@/components/dashboard/CostsInputView";
 import { BusinessParams } from "@/utils/calculationUtils";
 import { Save, X } from "lucide-react";
-import { toast } from "sonner";
 
 interface BreakEvenEditModeProps {
   businessParams: BusinessParams;
@@ -18,35 +17,6 @@ export function BreakEvenEditMode({
   onSave, 
   onCancel 
 }: BreakEvenEditModeProps) {
-  const [params, setParams] = useState<BusinessParams>(businessParams);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
-  const handleUpdateParams = (updatedParams: BusinessParams) => {
-    setParams(updatedParams);
-  };
-
-  const handleSave = () => {
-    // التحقق من صحة البيانات قبل الحفظ
-    if (params.monthlyFixedCost <= 0) {
-      toast.error("التكاليف الثابتة يجب أن تكون أكبر من صفر");
-      return;
-    }
-
-    if (params.unitDirectCost <= 0) {
-      toast.error("تكلفة الوحدة يجب أن تكون أكبر من صفر");
-      return;
-    }
-
-    // التحقق من صحة قيمة هامش الربح
-    if (params.profitMarginPercent <= 0) {
-      toast.error("هامش الربح يجب أن يكون أكبر من صفر");
-      return;
-    }
-
-    setIsSubmitting(true);
-    onSave(params);
-  };
-
   return (
     <motion.div
       key="edit-mode"
@@ -58,8 +28,8 @@ export function BreakEvenEditMode({
     >
       <h2 className="text-xl font-semibold text-custom-navy dark:text-white mb-4">تعديل بيانات نقطة التعادل</h2>
       <CostsInputView 
-        businessParams={params} 
-        onUpdateParams={handleUpdateParams} 
+        businessParams={businessParams} 
+        onUpdateParams={onSave} 
       />
       
       <div className="flex justify-end gap-2 mt-6">
@@ -67,14 +37,12 @@ export function BreakEvenEditMode({
           variant="outline" 
           onClick={onCancel} 
           className="gap-1"
-          disabled={isSubmitting}
         >
           <X size={18} /> إلغاء
         </Button>
         <Button 
-          onClick={handleSave} 
+          onClick={() => onSave(businessParams)} 
           className="gap-1 bg-primary hover:bg-primary/90"
-          disabled={isSubmitting}
         >
           <Save size={18} /> حفظ التغييرات
         </Button>

@@ -5,7 +5,6 @@ import { LazyChart } from "@/components/charts/LazyChart";
 import { ChartSkeleton } from "./ChartSkeleton";
 import { BusinessParams, CalculationResults } from "@/utils/calculationUtils";
 import { BusinessInformation } from "@/types/business-info";
-import { Loader2 } from "lucide-react";
 
 interface BreakEvenViewModeProps {
   businessParams: BusinessParams;
@@ -30,7 +29,7 @@ export function BreakEvenViewMode({
       opacity: 1,
       transition: {
         staggerChildren: 0.1,
-        delayChildren: 0.2
+        delayChildren: 0.3
       }
     }
   };
@@ -39,16 +38,6 @@ export function BreakEvenViewMode({
     hidden: { opacity: 0, y: 20 },
     show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 100 } }
   };
-
-  // معالجة حالة الخطأ في البيانات
-  if (!businessParams || !results) {
-    return (
-      <div className="flex flex-col items-center justify-center h-60">
-        <Loader2 className="h-8 w-8 animate-spin mb-2 text-primary" />
-        <p className="text-muted-foreground">جاري تحميل البيانات...</p>
-      </div>
-    );
-  }
 
   return (
     <motion.div 

@@ -1,15 +1,9 @@
 
 import React from 'react';
-import { DownloadIcon, Edit, Save, X, RefreshCw } from 'lucide-react';
+import { DownloadIcon, Edit, Save, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { BusinessInformation } from '@/types/business-info';
 import { cn } from '@/lib/utils';
-import { 
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger
-} from '@/components/ui/tooltip';
 
 interface BreakEvenHeaderProps {
   onExportPDF: () => void;
@@ -19,7 +13,6 @@ interface BreakEvenHeaderProps {
   onToggleEditMode?: () => void;
   onSaveChanges?: () => void;
   onCancelEdit?: () => void;
-  onRefresh?: () => void;
 }
 
 export function BreakEvenHeader({ 
@@ -29,8 +22,7 @@ export function BreakEvenHeader({
   isEditMode = false,
   onToggleEditMode,
   onSaveChanges,
-  onCancelEdit,
-  onRefresh
+  onCancelEdit
 }: BreakEvenHeaderProps) {
   // استخراج اسم النشاط التجاري من بيانات المشروع
   const businessName = businessInfo?.basicInfo?.businessName || "نشاطك التجاري";
@@ -49,7 +41,7 @@ export function BreakEvenHeader({
         </p>
       </div>
       
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex items-center gap-2">
         {isEditMode ? (
           <>
             <Button
@@ -71,26 +63,6 @@ export function BreakEvenHeader({
           </>
         ) : (
           <>
-            {onRefresh && (
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      onClick={onRefresh}
-                      className="h-9 w-9"
-                    >
-                      <RefreshCw size={18} />
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    تحديث البيانات
-                  </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
-            )}
-            
             {onToggleEditMode && (
               <Button
                 variant="outline"
@@ -100,7 +72,6 @@ export function BreakEvenHeader({
                 <Edit size={18} /> تعديل
               </Button>
             )}
-            
             <Button
               variant="outline"
               onClick={onExportPDF}

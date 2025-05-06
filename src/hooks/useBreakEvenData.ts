@@ -21,25 +21,14 @@ export const useBreakEvenData = () => {
   // استخدام useMemo لتجنب الحسابات المتكررة والتحديثات غير الضرورية
   const syncedBusinessParams = useMemo(() => {
     if (businessInfo && isUsingStoredData) {
-      try {
-        return syncBusinessInfoWithParams(businessInfo);
-      } catch (error) {
-        console.error("Error syncing business params:", error);
-        return businessParams;
-      }
+      return syncBusinessInfoWithParams(businessInfo);
     }
     return businessParams;
   }, [businessInfo, businessParams, syncBusinessInfoWithParams, isUsingStoredData]);
 
   // توليد بيانات المخطط البياني لنقطة التعادل
   const breakEvenChartData = useMemo(() => {
-    try {
-      if (!syncedBusinessParams || !results) return [];
-      return generateBreakEvenChartData(syncedBusinessParams, results);
-    } catch (error) {
-      console.error("Error generating chart data:", error);
-      return [];
-    }
+    return generateBreakEvenChartData(syncedBusinessParams, results);
   }, [syncedBusinessParams, results]);
 
   return {

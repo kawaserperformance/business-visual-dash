@@ -1,6 +1,9 @@
 
 import React, { memo, useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tooltip, ResponsiveContainer, ComposedChart, Line, Bar, XAxis, YAxis, CartesianGrid, Legend } from "recharts";
+import { formatCurrency } from "@/utils/calculationUtils";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import { Link } from "react-router-dom";
 import { InfoIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -8,7 +11,6 @@ import { ModernLineChart } from "../charts/ModernLineChart";
 import ChartThemeProvider, { useChartTheme } from "../charts/ChartThemeProvider";
 import { LineDataConfig } from "../charts/LineConfigs";
 import { useResponsive } from "@/hooks/use-responsive";
-import { formatCurrency, formatPercent } from "@/utils/formatting/formatters";
 
 interface BreakEvenChartProps {
   data: any[];
@@ -37,7 +39,7 @@ const BreakEvenSummary = memo(({ results, isUsingStoredData }: { results: any; i
     },
     ...(isUsingStoredData ? [{
       label: "هامش الأمان:",
-      value: `${formatPercent(results.marginOfSafetyPercentage || 0)}`,
+      value: `${(results.marginOfSafetyPercentage || 0).toFixed(1)}%`,
       className: (results.marginOfSafetyPercentage || 0) > 0 ? 'text-green-600' : 'text-red-600'
     }] : [])
   ], [results, isUsingStoredData]);

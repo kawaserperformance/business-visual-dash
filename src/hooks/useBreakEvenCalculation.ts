@@ -36,7 +36,6 @@ export const useBreakEvenCalculation = () => {
   
   // تحسين أداء توليد بيانات المخطط البياني باستخدام useMemo
   const breakEvenChartData = useMemo(() => {
-    if (!mergedBusinessParams || !results) return [];
     return generateBreakEvenChartData(
       mergedBusinessParams,
       results
@@ -50,43 +49,34 @@ export const useBreakEvenCalculation = () => {
   
   // تحديث البيانات مع تحسين رسائل المستخدم
   const refreshCalculations = useCallback(() => {
+    setIsLoading(true);
+    
     const toastId = "refresh-data";
     toast.loading("جاري تحديث البيانات...", { id: toastId });
     
-    setIsLoading(true);
-    
-    try {
-      if (businessInfo) {
-        syncBusinessInfoWithParams(businessInfo);
-        toast.success("تم تحديث البيانات بنجاح", {
+    setTimeout(() => {
+      try {
+        if (businessInfo) {
+          syncBusinessInfoWithParams(businessInfo);
+          toast.success("تم تحديث البيانات بنجاح", {
+            id: toastId,
+            description: "تم تحديث جميع الحسابات"
+          });
+        }
+      } catch (error) {
+        console.error("Error refreshing calculations:", error);
+        toast.error("حدث خطأ أثناء تحديث البيانات", {
           id: toastId,
-          description: "تم تحديث جميع الحسابات"
+          description: "يرجى المحاولة مرة أخرى"
         });
-      }
-    } catch (error) {
-      console.error("Error refreshing calculations:", error);
-      toast.error("حدث خطأ أثناء تحديث البيانات", {
-        id: toastId,
-        description: "يرجى المحاولة مرة أخرى"
-      });
-    } finally {
-      // استخدام تأخير قصير لمنع وميض واجهة المستخدم
-      setTimeout(() => {
+      } finally {
         setIsLoading(false);
-      }, 300);
-    }
+      }
+    }, 600);
   }, [businessInfo, syncBusinessInfoWithParams]);
   
-  // حفظ التغييرات مع إدارة أفضل للخطأ والتحقق من البيانات
+  // حفظ التغييرات مع إدارة أفضل للخطأ
   const saveChanges = useCallback(async (params) => {
-    // التحقق من صحة البيانات
-    if (!params || params.monthlyFixedCost <= 0 || params.sellingPrice <= 0) {
-      toast.error("بيانات غير صالحة", {
-        description: "تأكد من إدخال قيم صحيحة للتكاليف والسعر"
-      });
-      return;
-    }
-    
     const toastId = "save-changes";
     toast.loading("جاري حفظ التغييرات...", { id: toastId });
     
@@ -112,10 +102,9 @@ export const useBreakEvenCalculation = () => {
   
   // تحسين تحميل البيانات عند بدء عرض الصفحة
   useEffect(() => {
-    // استخدام تأخير قصير لتجنب وميض واجهة المستخدم
     const timer = setTimeout(() => {
       setIsLoading(false);
-    }, 500);
+    }, 800);
     
     return () => clearTimeout(timer);
   }, []);

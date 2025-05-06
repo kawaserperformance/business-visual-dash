@@ -26,7 +26,7 @@ export default function BreakEven() {
     saveChanges
   } = useBreakEvenCalculation();
   
-  // معالج تصدير البيانات كملف PDF
+  // وظيفة مُحسَّنة لتصدير البيانات
   const handleExportPDF = () => {
     toast.info("قريباً", {
       description: "سيتم إضافة ميزة تصدير التقرير كملف PDF في التحديثات القادمة."
@@ -35,7 +35,7 @@ export default function BreakEven() {
   
   // معالج تحديث البيانات
   const handleRefresh = () => {
-    toast.loading("جاري تحديث البيانات", { id: "refresh-data" });
+    toast.info("جاري تحديث البيانات", { id: "refresh-data" });
     refreshCalculations();
   };
   
@@ -82,7 +82,6 @@ export default function BreakEven() {
           onToggleEditMode={toggleEditMode}
           onSaveChanges={() => handleSaveChanges(businessParams)}
           onCancelEdit={handleCancelEdit}
-          onRefresh={handleRefresh}
         />
         
         {!isEditMode && <InfoAlert />}
