@@ -6,7 +6,6 @@ import { CostsInputView } from "@/components/dashboard/CostsInputView";
 import { BusinessParams } from "@/utils/calculationUtils";
 import { Save, X, AlertCircle } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { AlertCircle as AlertCircleIcon } from "lucide-react";
 
 interface BreakEvenEditModeProps {
   businessParams: BusinessParams;
@@ -51,7 +50,7 @@ export function BreakEvenEditMode({
       
       {validationErrors.length > 0 && (
         <Alert variant="destructive" className="mb-4 bg-destructive/10 border border-destructive/30">
-          <AlertCircleIcon className="h-4 w-4" />
+          <AlertCircle className="h-4 w-4" />
           <AlertDescription>
             {validationErrors[0]}
           </AlertDescription>

@@ -2,7 +2,7 @@
 import React from "react";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { useBusinessContext } from "@/contexts/BusinessContext";
-import { useBreakEvenCalculation } from "@/hooks/useBreakEvenCalculation";
+import { useBreakEvenData } from "@/hooks/useBreakEvenData";
 import { ErrorBoundary } from "@/components/error/ErrorBoundary";
 import { toast } from "sonner";
 import { BusinessLoadingSkeleton } from "@/components/business-info/layout/BusinessLoadingSkeleton";
@@ -22,9 +22,11 @@ export default function BreakEven() {
     refreshCalculations,
     isLoading,
     isEditMode,
+    isProcessing,
     toggleEditMode,
-    saveChanges
-  } = useBreakEvenCalculation();
+    saveChanges,
+    validationErrors
+  } = useBreakEvenData();
   
   // وظيفة مُحسَّنة لتصدير البيانات
   const handleExportPDF = () => {
@@ -92,6 +94,8 @@ export default function BreakEven() {
               businessParams={businessParams}
               onSave={handleSaveChanges}
               onCancel={handleCancelEdit}
+              validationErrors={validationErrors}
+              isProcessing={isProcessing}
             />
           ) : (
             <ErrorBoundary onReset={handleRefresh}>
