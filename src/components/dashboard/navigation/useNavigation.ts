@@ -1,6 +1,7 @@
 
 import { useLocation } from "react-router-dom";
 import { navigationConfig } from "@/components/dashboard/NavigationLinks";
+import { NavigationItemType, NavigationSectionType } from "./types";
 
 export const useNavigation = () => {
   const location = useLocation();
@@ -11,9 +12,9 @@ export const useNavigation = () => {
     if (!acc[section]) {
       acc[section] = [];
     }
-    acc[section].push(item);
+    acc[section].push(item as NavigationItemType);
     return acc;
-  }, {} as Record<string, typeof navigationConfig>);
+  }, {} as NavigationSectionType);
 
   // Check if a route is active
   const isActiveRoute = (href: string) => {

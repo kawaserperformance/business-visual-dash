@@ -12,20 +12,12 @@ import {
   SidebarMenuSubItem,
   SidebarMenuSubButton
 } from "@/components/ui/sidebar";
+import { NavigationItemType } from "../navigation/types";
 
 interface SidebarSectionProps {
   title?: string;
-  items: Array<{
-    href: string;
-    label: string;
-    icon: React.ComponentType<{ className?: string }>;
-    section?: string;
-  }>;
-  subItems?: Array<{
-    href: string;
-    label: string;
-    icon: React.ComponentType<{ className?: string }>;
-  }>;
+  items: NavigationItemType[];
+  subItems?: NavigationItemType[];
   parentRoute?: string;
 }
 

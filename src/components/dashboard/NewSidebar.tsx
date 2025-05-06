@@ -1,6 +1,5 @@
 
 import React from "react";
-import { useLocation } from "react-router-dom";
 import { 
   Sidebar,
   SidebarContent,
@@ -10,10 +9,12 @@ import { getSidebarSections, sectionTitles } from "./sidebar/SidebarSections";
 import { SidebarSection } from "./sidebar/SidebarSection";
 import { SidebarHeader } from "./sidebar/SidebarHeader";
 import { SidebarFooter } from "./sidebar/SidebarFooter";
+import { NavigationItemType } from "./navigation/types";
 
 export function NewSidebar() {
   const sections = getSidebarSections();
-  const { collapsed } = useSidebar();
+  const { state } = useSidebar();
+  const collapsed = state === "collapsed";
   
   try {
     // This will throw if we're not inside a SidebarProvider
@@ -27,7 +28,7 @@ export function NewSidebar() {
           {/* Main Navigation */}
           {sections.main && (
             <SidebarSection 
-              items={sections.main} 
+              items={sections.main as NavigationItemType[]} 
             />
           )}
 
@@ -35,8 +36,8 @@ export function NewSidebar() {
           {sections.business && (
             <SidebarSection 
               title={sectionTitles.business}
-              items={sections.business.filter(item => item.section === "business")}
-              subItems={sections.business_sub}
+              items={sections.business.filter(item => item.section === "business") as NavigationItemType[]}
+              subItems={sections.business_sub as NavigationItemType[]}
               parentRoute="/business-info/summary"
             />
           )}
@@ -45,7 +46,7 @@ export function NewSidebar() {
           {sections.analysis && (
             <SidebarSection 
               title={sectionTitles.analysis}
-              items={sections.analysis}
+              items={sections.analysis as NavigationItemType[]}
             />
           )}
 
@@ -53,7 +54,7 @@ export function NewSidebar() {
           {sections.management && (
             <SidebarSection 
               title={sectionTitles.management}
-              items={sections.management}
+              items={sections.management as NavigationItemType[]}
             />
           )}
 
@@ -61,7 +62,7 @@ export function NewSidebar() {
           {sections.settings && (
             <SidebarSection 
               title={sectionTitles.settings}
-              items={sections.settings}
+              items={sections.settings as NavigationItemType[]}
             />
           )}
         </SidebarContent>
