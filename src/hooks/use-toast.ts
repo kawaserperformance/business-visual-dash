@@ -1,7 +1,7 @@
 
 import * as React from "react";
 import { toast as sonnerToast } from "sonner";
-import { notification, NotificationIds } from "@/utils/notification";
+import { notification } from "@/utils/notification";
 
 export type ToastProps = React.ComponentPropsWithoutRef<typeof sonnerToast>;
 
@@ -21,28 +21,69 @@ export function useToast() {
     const id = props.id || String(Date.now());
     
     // Map variant to notification type
-    let type: 'info' | 'success' | 'error' | 'warning' = 'info';
+    let type: 'success' | 'error' | 'warning' | 'info' = 'info';
     if (variant === 'destructive') {
       type = 'error';
+    } else if (variant === 'default') {
+      type = 'info';
     }
     
     // Create toast with Sonner through our notification utility
-    notification.notify(type, title || description, {
-      id,
-      description: title ? description : undefined,
-      action: action ? {
-        label: action.altText || action.label,
-        onClick: action.onClick,
-      } : undefined,
-      ...props
-    });
+    switch (type) {
+      case 'success':
+        notification.success(title || description, {
+          id,
+          description: title ? description : undefined,
+          action: action ? {
+            label: action.altText || action.label,
+            onClick: action.onClick,
+          } : undefined,
+          ...props
+        });
+        break;
+      case 'error':
+        notification.error(title || description, {
+          id,
+          description: title ? description : undefined,
+          action: action ? {
+            label: action.altText || action.label,
+            onClick: action.onClick,
+          } : undefined,
+          ...props
+        });
+        break;
+      case 'warning':
+        notification.warning(title || description, {
+          id,
+          description: title ? description : undefined,
+          action: action ? {
+            label: action.altText || action.label,
+            onClick: action.onClick,
+          } : undefined,
+          ...props
+        });
+        break;
+      default:
+        notification.info(title || description, {
+          id,
+          description: title ? description : undefined,
+          action: action ? {
+            label: action.altText || action.label,
+            onClick: action.onClick,
+          } : undefined,
+          ...props
+        });
+        break;
+    }
     
     return {
       id,
       dismiss: () => sonnerToast.dismiss(id),
       update: (props: any) => {
-        notification.update(id, props.title || props.description, {
-          description: props.title ? props.description : undefined,
+        sonnerToast.dismiss(id);
+        toast({
+          ...props,
+          id
         });
       }
     };
@@ -52,7 +93,7 @@ export function useToast() {
     if (toastId) {
       sonnerToast.dismiss(toastId);
     } else {
-      notification.clearAll();
+      sonnerToast.dismiss();
     }
   }, []);
 

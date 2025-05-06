@@ -1,6 +1,17 @@
 
 import { toast } from "sonner";
 
+export interface NotificationOptions {
+  id?: string;
+  description?: string;
+  duration?: number;
+  action?: {
+    label: string;
+    onClick: () => void;
+  };
+  [key: string]: any;
+}
+
 /**
  * مساعد لإظهار الإشعارات بشكل موحد
  */
@@ -8,42 +19,42 @@ export const notification = {
   /**
    * إشعار نجاح
    */
-  success: (title: string, options?: any) => {
+  success: (title: string, options?: NotificationOptions) => {
     return toast.success(title, options);
   },
   
   /**
    * إشعار خطأ
    */
-  error: (title: string, options?: any) => {
+  error: (title: string, options?: NotificationOptions) => {
     return toast.error(title, options);
   },
   
   /**
    * إشعار معلومات
    */
-  info: (title: string, options?: any) => {
+  info: (title: string, options?: NotificationOptions) => {
     return toast.info(title, options);
   },
   
   /**
    * إشعار تحذير
    */
-  warning: (title: string, options?: any) => {
+  warning: (title: string, options?: NotificationOptions) => {
     return toast.warning(title, options);
   },
   
   /**
    * إشعار حياد
    */
-  neutral: (title: string, options?: any) => {
-    return toast.message(title, options);
+  neutral: (title: string, options?: NotificationOptions) => {
+    return toast(title, options);
   },
   
   /**
    * وظيفة موحدة للإشعارات
    */
-  notify: (type: 'success' | 'error' | 'warning' | 'info', message: string, options?: any) => {
+  notify: (type: 'success' | 'error' | 'warning' | 'info', message: string, options?: NotificationOptions) => {
     switch (type) {
       case 'success':
         return toast.success(message, options);
@@ -61,7 +72,7 @@ export const notification = {
   /**
    * تحديث إشعار موجود
    */
-  update: (id: string, message: string, options?: any) => {
+  update: (id: string, message: string, options?: NotificationOptions) => {
     toast.dismiss(id);
     return toast(message, { ...options, id });
   },
@@ -86,3 +97,4 @@ export const NotificationIds = {
   DATA_LOADED: "data-loaded-notification"
 };
 
+export type { NotificationOptions };

@@ -35,13 +35,16 @@ export const BusinessDataProvider = ({ children }: { children: ReactNode }) => {
   });
   
   const { saveToLocalStorage, loadFromLocalStorage } = useBusinessLocalStorage();
+  
+  // Initialize the save system hook with empty defaults - properties will be set later
   const { 
     lastSavedAt, 
     savingInProgress, 
     saveAttempts, 
     saveErrors,
     saveBusinessData, 
-    resetSaveErrors 
+    resetSaveErrors,
+    saveAllData: saveData
   } = useBusinessSaveSystem();
   
   // Set entire business info
