@@ -15,7 +15,7 @@ export function QuickAccessTools() {
       icon: Calculator,
       title: "تخطيط الميزانية",
       description: "تخطيط وتوزيع الميزانية الإعلانية على المنصات المختلفة بكفاءة",
-      link: "/budget-planner"
+      link: "/ad-budget-allocation"
     },
     {
       icon: BarChart,

@@ -39,14 +39,18 @@ export function useToast() {
     };
     
     // Create toast with Sonner through our notification utility
-    if (type === 'success') {
-      notification.success(title || description, notificationOptions);
-    } else if (type === 'error') {
-      notification.error(title || description, notificationOptions);
-    } else if (type === 'warning') {
-      notification.warning(title || description, notificationOptions);
-    } else {
-      notification.info(title || description, notificationOptions);
+    switch(type) {
+      case 'success':
+        notification.success(title || description, notificationOptions);
+        break;
+      case 'error':
+        notification.error(title || description, notificationOptions);
+        break;
+      case 'warning':
+        notification.warning(title || description, notificationOptions);
+        break;
+      default:
+        notification.info(title || description, notificationOptions);
     }
     
     return {

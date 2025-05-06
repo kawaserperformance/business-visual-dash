@@ -21,10 +21,6 @@ const Inventory = React.lazy(() => import("@/pages/Inventory"));
 const DataRelationships = React.lazy(() => import("@/pages/DataRelationships"));
 const UnifiedBusinessEdit = React.lazy(() => import("@/pages/UnifiedBusinessEdit"));
 
-// Import new Kawaser pages
-const About = React.lazy(() => import("@/pages/About"));
-const Contact = React.lazy(() => import("@/pages/Contact"));
-
 export default function AppRoutes() {
   return (
     <React.Suspense fallback={<div className="p-8 text-center">جاري التحميل...</div>}>
@@ -60,10 +56,6 @@ export default function AppRoutes() {
             
             {/* Business Edit */}
             <Route path="/unified-business-edit" element={<UnifiedBusinessEdit />} />
-            
-            {/* Additional pages */}
-            <Route path="/about" element={<About />} />
-            <Route path="/contact" element={<Contact />} />
           </Route>
         </Route>
         
