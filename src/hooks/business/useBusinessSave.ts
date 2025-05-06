@@ -1,6 +1,6 @@
 
 import { useState, useRef, useCallback, useEffect } from "react";
-import { notification, NotificationIds } from "@/utils/notification";
+import { notification } from "@/utils/notification";
 import { useBusinessContext } from "@/contexts/BusinessContext";
 
 export const useBusinessSave = () => {
@@ -44,8 +44,8 @@ export const useBusinessSave = () => {
     
     try {
       // Only show loading notification on manual save, not auto-save
-      notification.notify('info', "جاري حفظ البيانات...", {
-        id: NotificationIds.MANUAL_SAVE,
+      notification.info("جاري حفظ البيانات...", {
+        id: "manual-save-notification",
         duration: 1000,
       });
       
@@ -58,7 +58,7 @@ export const useBusinessSave = () => {
       
       // Show success message
       notification.success("تم حفظ بيانات النشاط التجاري بنجاح", {
-        id: NotificationIds.MANUAL_SAVE,
+        id: "manual-save-notification",
         duration: 2000,
       });
     } catch (error) {
@@ -67,7 +67,7 @@ export const useBusinessSave = () => {
         : "تم الحفظ محليًا فقط بسبب عدم وجود اتصال بالإنترنت";
         
       notification.error(errorMessage, {
-        id: NotificationIds.MANUAL_SAVE,
+        id: "manual-save-notification",
         duration: 3000,
       });
       

@@ -1,7 +1,7 @@
 
 import * as React from "react";
 import { toast as sonnerToast } from "sonner";
-import { notification } from "@/utils/notification";
+import { notification, NotificationIds } from "@/utils/notification";
 
 export type ToastProps = React.ComponentPropsWithoutRef<typeof sonnerToast>;
 

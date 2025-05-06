@@ -2,7 +2,7 @@
 import { useEffect, useRef } from 'react';
 import { BusinessInformation } from "@/types/business-info";
 import { BusinessParams } from "@/utils/calculationUtils";
-import { notification, NotificationIds } from '@/utils/notification';
+import { notification } from '@/utils/notification';
 import { useDebouncedNotification } from './useDebouncedNotification';
 import { useDebounce } from './useDebounce';
 
@@ -65,14 +65,14 @@ export const useBusinessAutoSave = ({
           try {
             // Show a loading notification
             notification.info("جارٍ الحفظ التلقائي...", {
-              id: NotificationIds.AUTO_SAVE,
+              id: "auto-save-notification",
               duration: 3000,
             });
             
             await saveAllData();
             
             // Show success notification after successful save
-            debouncedNotify('success', "تم الحفظ تلقائيًا", NotificationIds.AUTO_SAVE, {
+            debouncedNotify('success', "تم الحفظ تلقائيًا", "auto-save-notification", {
               description: "تم حفظ التغييرات بنجاح"
             });
           } catch (error) {
@@ -80,7 +80,7 @@ export const useBusinessAutoSave = ({
             
             // Show error notification
             notification.error("فشل الحفظ التلقائي", {
-              id: NotificationIds.AUTO_SAVE,
+              id: "auto-save-notification",
               description: "حدث خطأ أثناء محاولة الحفظ التلقائي"
             });
           }

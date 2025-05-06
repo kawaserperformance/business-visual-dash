@@ -4,7 +4,7 @@ import { useBusinessContext } from "@/contexts/BusinessContext";
 import { useBusinessTabs } from "./business/useBusinessTabs";
 import { useBusinessSave } from "./business/useBusinessSave";
 import { useBusinessImportExport } from "./business/useBusinessImportExport";
-import { notification, NotificationIds } from "@/utils/notification";
+import { notification } from "@/utils/notification";
 
 export const useBusinessInfoPage = () => {
   const { 
@@ -42,7 +42,7 @@ export const useBusinessInfoPage = () => {
       const welcomeShown = localStorage.getItem('welcome_message_shown');
       if (!welcomeShown) {
         notification.info("مرحباً بك في صفحة إدارة بيانات النشاط التجاري", {
-          id: NotificationIds.DATA_LOADED,
+          id: "data-loaded-notification",
           description: "يمكنك تعديل معلومات النشاط والتنقل بين الأقسام المختلفة",
           duration: 5000,
         });

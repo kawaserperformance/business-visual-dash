@@ -1,128 +1,87 @@
 
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import { BusinessInformation } from "@/types/business-info";
-import { notification, NotificationIds } from "@/utils/notification";
-import { saveBusinessInfo } from "@/services/businessInfoSupabase";
-import { useBusinessLocalStorage } from './useBusinessLocalStorage';
+import { notification } from '@/utils/notification';
 
-interface SaveSystemState {
-  lastSavedAt: Date | null;
-  savingInProgress: boolean;
-  saveAttempts: number;
-  saveErrors: number;
+interface UseBusinessSaveSystemProps {
+  businessInfo: BusinessInformation | null;
+  saveBusinessInfoToSupabase: (data: BusinessInformation) => Promise<void>;
+  isOnline: boolean;
 }
 
-export function useBusinessSaveSystem() {
-  const [saveState, setSaveState] = useState<SaveSystemState>({
-    lastSavedAt: null,
-    savingInProgress: false,
-    saveAttempts: 0,
-    saveErrors: 0
-  });
+export const useBusinessSaveSystem = ({
+  businessInfo,
+  saveBusinessInfoToSupabase,
+  isOnline
+}: UseBusinessSaveSystemProps) => {
+  const [isSaving, setIsSaving] = useState<boolean>(false);
+  const [lastSavedAt, setLastSavedAt] = useState<Date | null>(null);
+  const saveTimerRef = useRef<NodeJS.Timeout | null>(null);
   
-  const { saveToLocalStorage } = useBusinessLocalStorage();
-  
-  // Debug mode
-  const DEBUG = false;
-
-  const resetSaveErrors = useCallback(() => {
-    setSaveState(prev => ({ ...prev, saveErrors: 0 }));
-  }, []);
-  
-  // Save business data with retry logic
-  const saveBusinessData = useCallback(async (userId: string, dataToSave: BusinessInformation): Promise<boolean> => {
-    if (!userId) {
-      notification.warning("لم يتم تسجيل الدخول", {
-        description: "تم حفظ البيانات محلياً فقط، قم بتسجيل الدخول لحفظها على السيرفر"
-      });
-      return false;
+  // Save the data to both localStorage and Supabase
+  const saveAllData = useCallback(async () => {
+    if (!businessInfo) {
+      console.error("Cannot save: businessInfo is null");
+      return;
     }
     
     try {
-      setSaveState(prev => ({ 
-        ...prev, 
-        savingInProgress: true, 
-        saveAttempts: prev.saveAttempts + 1 
-      }));
+      setIsSaving(true);
+      console.log("Saving business data...");
       
-      // Save to localStorage first as backup
-      saveToLocalStorage(userId, dataToSave);
-      
-      // Try saving to server with retry logic
-      const maxRetries = 2;
-      let retries = 0;
-      let success = false;
-      
-      while (!success && retries <= maxRetries) {
-        try {
-          if (DEBUG) console.log(`💾 Attempt ${retries + 1} to save to server`);
-          const result = await saveBusinessInfo(userId, dataToSave);
-          success = !!result;
-          break;
-        } catch (error) {
-          console.error(`Error saving business data (attempt ${retries + 1}):`, error);
-          retries++;
-          
-          if (retries <= maxRetries) {
-            // Wait before retry
-            await new Promise(resolve => setTimeout(resolve, 1000));
-          }
-        }
-      }
-      
-      if (success) {
-        if (DEBUG) console.log("✅ Data saved successfully to server");
-        setSaveState(prev => ({ 
-          ...prev, 
-          savingInProgress: false,
-          lastSavedAt: new Date(),
-          saveErrors: 0
-        }));
-        return true;
+      if (isOnline) {
+        // Save to Supabase
+        await saveBusinessInfoToSupabase(businessInfo);
+        console.log("Data saved to Supabase");
       } else {
-        // Save failed after retries
-        setSaveState(prev => ({ 
-          ...prev, 
-          savingInProgress: false,
-          saveErrors: prev.saveErrors + 1
-        }));
-        return false;
+        console.log("Offline mode: data saved only locally");
+        // Still update local timestamp even if we're offline
       }
-    } catch (error) {
-      console.error("Error in saveBusinessData:", error);
-      setSaveState(prev => ({ 
-        ...prev, 
-        savingInProgress: false,
-        saveErrors: prev.saveErrors + 1
-      }));
-      return false;
-    }
-  }, [saveToLocalStorage, DEBUG]);
-  
-  // Auto-retry system for failed saves
-  useEffect(() => {
-    if (saveState.saveErrors > 0 && saveState.saveErrors < 3 && !saveState.savingInProgress) {
-      const retryTimeout = setTimeout(() => {
-        if (DEBUG) console.log(`🔄 Auto-retry saving (error count: ${saveState.saveErrors})`);
-        // The actual retry will be triggered by the component using this hook
-      }, 5000); // Retry after 5 seconds
       
-      return () => clearTimeout(retryTimeout);
+      // Update last saved timestamp
+      const now = new Date();
+      setLastSavedAt(now);
+      
+      return true;
+    } catch (error) {
+      console.error("Error saving business data:", error);
+      
+      notification.error("خطأ في حفظ البيانات", {
+        description: "حدث خطأ أثناء محاولة حفظ البيانات. يرجى المحاولة مرة أخرى.",
+        duration: 5000,
+      });
+      
+      return false;
+    } finally {
+      setIsSaving(false);
+    }
+  }, [businessInfo, isOnline, saveBusinessInfoToSupabase]);
+  
+  // Schedule a save operation with debounce to avoid too frequent saves
+  const scheduleSave = useCallback(() => {
+    if (saveTimerRef.current) {
+      clearTimeout(saveTimerRef.current);
     }
     
-    // Show persistent error if we have multiple save errors
-    if (saveState.saveErrors >= 3 && !saveState.savingInProgress) {
-      notification.error("مشكلة في حفظ البيانات", {
-        id: NotificationIds.DATA_LOADED,
-        description: "هناك مشكلة مستمرة في حفظ البيانات. يرجى التحقق من اتصالك بالإنترنت وتحديث الصفحة.",
-        duration: 0 // Persistent notification
-      });
+    saveTimerRef.current = setTimeout(async () => {
+      await saveAllData();
+      saveTimerRef.current = null;
+    }, 5000); // 5 seconds debounce
+  }, [saveAllData]);
+  
+  // Clean up timers on component unmount
+  const cleanup = useCallback(() => {
+    if (saveTimerRef.current) {
+      clearTimeout(saveTimerRef.current);
+      saveTimerRef.current = null;
     }
-  }, [saveState.saveErrors, saveState.savingInProgress, DEBUG]);
+  }, []);
   
   return {
-    ...saveState,
-    saveBusinessData,
-    resetSaveErrors
+    saveAllData,
+    scheduleSave,
+    isSaving,
+    lastSavedAt,
+    cleanup
   };
-}
+};

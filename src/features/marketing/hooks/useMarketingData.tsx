@@ -123,7 +123,7 @@ export function useMarketingData() {
   const handleSaveChanges = useCallback(async () => {
     try {
       // إظهار إشعار الحفظ
-      notification.notify('info', "جارٍ حفظ استراتيجية التسويق...", {
+      notification.info("جارٍ حفظ استراتيجية التسويق...", {
         id: "marketing-strategy-save",
         duration: 2000
       });
@@ -134,7 +134,7 @@ export function useMarketingData() {
         description: "تم حفظ تغييرات استراتيجية التسويق بنجاح"
       });
     } catch (error) {
-      notification.notify('error', "حدث خطأ أثناء حفظ البيانات", {
+      notification.error("حدث خطأ أثناء حفظ البيانات", {
         id: "marketing-strategy-save",
         description: error instanceof Error ? error.message : "حدث خطأ غير متوقع"
       });

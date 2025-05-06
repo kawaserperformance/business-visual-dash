@@ -1,49 +1,80 @@
 
-import { notificationService } from "./notificationService";
-import { notificationUtils } from "./notificationUtils";
+import { toast } from "sonner";
 import { NotificationOptions, NotificationIds } from "./types";
-import { notificationTracker } from "./notificationTracker";
 
-// Create a notification manager
+/**
+ * مساعد لإظهار الإشعارات بشكل موحد
+ */
 export const notification = {
-  success: (message: string, options?: NotificationOptions) => {
-    return notificationService.notify('success', message, options);
+  /**
+   * إشعار نجاح
+   */
+  success: (title: string, options?: NotificationOptions) => {
+    return toast.success(title, options);
   },
   
-  error: (message: string, options?: NotificationOptions) => {
-    // We use a longer duration for errors by default
-    const errorDefaults = { duration: 7000 };
-    const mergedOptions = { ...errorDefaults, ...options };
-    return notificationService.notify('error', message, mergedOptions);
+  /**
+   * إشعار خطأ
+   */
+  error: (title: string, options?: NotificationOptions) => {
+    return toast.error(title, options);
   },
   
-  warning: (message: string, options?: NotificationOptions) => {
-    return notificationService.notify('warning', message, options);
+  /**
+   * إشعار معلومات
+   */
+  info: (title: string, options?: NotificationOptions) => {
+    return toast.info(title, options);
   },
   
-  info: (message: string, options?: NotificationOptions) => {
-    return notificationService.notify('info', message, options);
+  /**
+   * إشعار تحذير
+   */
+  warning: (title: string, options?: NotificationOptions) => {
+    return toast.warning(title, options);
   },
   
-  loading: (message: string, options?: NotificationOptions) => {
-    return notificationService.loading(message, options);
+  /**
+   * إشعار حياد
+   */
+  neutral: (title: string, options?: NotificationOptions) => {
+    return toast.message(title, options);
   },
   
-  // Pass through the notify method from the service
-  notify: notificationService.notify,
+  /**
+   * وظيفة موحدة للإشعارات
+   */
+  notify: (type: 'success' | 'error' | 'warning' | 'info', message: string, options?: NotificationOptions) => {
+    switch (type) {
+      case 'success':
+        return toast.success(message, options);
+      case 'error':
+        return toast.error(message, options);
+      case 'warning':
+        return toast.warning(message, options);
+      case 'info':
+        return toast.info(message, options);
+      default:
+        return toast(message, options);
+    }
+  },
   
-  // Pass through methods from the utilities
-  dismiss: notificationUtils.dismiss,
-  update: notificationUtils.update,
-  promise: notificationUtils.promise,
-  clearAll: notificationUtils.clearAll,
+  /**
+   * تحديث إشعار موجود
+   */
+  update: (id: string, message: string, options?: NotificationOptions) => {
+    toast.dismiss(id);
+    return toast(message, { ...options, id });
+  },
   
-  // Add a check for existence
-  exists: (id: string): boolean => {
-    return notificationTracker.exists(id);
+  /**
+   * إزالة جميع الإشعارات
+   */
+  clearAll: () => {
+    toast.dismiss();
   }
 };
 
-// Re-export the notification IDs
+// Export NotificationIds for use throughout the application
 export { NotificationIds };
 export type { NotificationOptions };

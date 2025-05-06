@@ -1,6 +1,6 @@
 
 import { useState, useCallback, useRef } from 'react';
-import { notification, NotificationIds } from '@/utils/notification';
+import { notification } from '@/utils/notification';
 import { BusinessInformation } from "@/types/business-info";
 
 interface UseBusinessSyncOptions {
@@ -50,8 +50,8 @@ export const useBusinessSync = ({
     }
     
     // Only show notification if we actually need to sync
-    notification.notify('info', "مزامنة البيانات...", {
-      id: NotificationIds.SYNC_DATA,
+    notification.info("مزامنة البيانات...", {
+      id: "sync-data-notification",
       duration: 2000,
     });
     
@@ -62,7 +62,7 @@ export const useBusinessSync = ({
         setLastSyncedAt(new Date());
         
         notification.success("تمت مزامنة البيانات بنجاح", {
-          id: NotificationIds.SYNC_DATA,
+          id: "sync-data-notification",
           duration: 2000,
         });
       }

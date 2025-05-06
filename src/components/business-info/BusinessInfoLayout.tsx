@@ -6,7 +6,7 @@ import { useBusinessSave } from "@/hooks/business/useBusinessSave";
 import { useBusinessImportExport } from "@/hooks/business/useBusinessImportExport";
 import { useResponsive } from "@/hooks/use-responsive";
 import { useDebouncedNotification } from "@/hooks/useDebouncedNotification";
-import { notification, NotificationIds } from "@/utils/notification";
+import { notification } from "@/utils/notification";
 import { useComponentLoadTime } from "@/hooks/use-performance";
 import { BusinessLoadingSkeleton } from "./layout/BusinessLoadingSkeleton";
 import { BusinessInfoEmptyState } from "./layout/BusinessInfoEmptyState";
@@ -61,7 +61,7 @@ export function BusinessInfoLayout() {
       if (!welcomeShown) {
         welcomeTimer = setTimeout(() => {
           debouncedNotify('info', "مرحباً بك في إدارة بيانات النشاط التجاري", 
-            NotificationIds.DATA_LOADED, 
+            "data-loaded-notification", 
             { description: "يمكنك تعديل معلومات النشاط والتنقل بين الأقسام المختلفة" }
           );
           localStorage.setItem('welcome_message_shown', 'true');
