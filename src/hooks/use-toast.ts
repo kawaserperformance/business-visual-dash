@@ -1,7 +1,7 @@
 
 import * as React from "react";
 import { toast as sonnerToast } from "sonner";
-import { notification } from "@/utils/notification";
+import { notification, NotificationOptions } from "@/utils/notification";
 
 export type ToastProps = React.ComponentPropsWithoutRef<typeof sonnerToast>;
 
@@ -29,51 +29,46 @@ export function useToast() {
     }
     
     // Create toast with Sonner through our notification utility
-    switch (type) {
-      case 'success':
-        notification.success(title || description, {
-          id,
-          description: title ? description : undefined,
-          action: action ? {
-            label: action.altText || action.label,
-            onClick: action.onClick,
-          } : undefined,
-          ...props
-        });
-        break;
-      case 'error':
-        notification.error(title || description, {
-          id,
-          description: title ? description : undefined,
-          action: action ? {
-            label: action.altText || action.label,
-            onClick: action.onClick,
-          } : undefined,
-          ...props
-        });
-        break;
-      case 'warning':
-        notification.warning(title || description, {
-          id,
-          description: title ? description : undefined,
-          action: action ? {
-            label: action.altText || action.label,
-            onClick: action.onClick,
-          } : undefined,
-          ...props
-        });
-        break;
-      default:
-        notification.info(title || description, {
-          id,
-          description: title ? description : undefined,
-          action: action ? {
-            label: action.altText || action.label,
-            onClick: action.onClick,
-          } : undefined,
-          ...props
-        });
-        break;
+    if (type === 'success') {
+      notification.success(title || description, {
+        id,
+        description: title ? description : undefined,
+        action: action ? {
+          label: action.altText || action.label,
+          onClick: action.onClick,
+        } : undefined,
+        ...props
+      });
+    } else if (type === 'error') {
+      notification.error(title || description, {
+        id,
+        description: title ? description : undefined,
+        action: action ? {
+          label: action.altText || action.label,
+          onClick: action.onClick,
+        } : undefined,
+        ...props
+      });
+    } else if (type === 'warning') {
+      notification.warning(title || description, {
+        id,
+        description: title ? description : undefined,
+        action: action ? {
+          label: action.altText || action.label,
+          onClick: action.onClick,
+        } : undefined,
+        ...props
+      });
+    } else {
+      notification.info(title || description, {
+        id,
+        description: title ? description : undefined,
+        action: action ? {
+          label: action.altText || action.label,
+          onClick: action.onClick,
+        } : undefined,
+        ...props
+      });
     }
     
     return {

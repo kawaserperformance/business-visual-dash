@@ -1,6 +1,9 @@
 
 import { toast } from "sonner";
 
+/**
+ * Interface for notification options
+ */
 export interface NotificationOptions {
   id?: string;
   description?: string;
@@ -96,5 +99,3 @@ export const NotificationIds = {
   CONNECTION_RESTORED: "connection-restored-notification",
   DATA_LOADED: "data-loaded-notification"
 };
-
-export type { NotificationOptions };
