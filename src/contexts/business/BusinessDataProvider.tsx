@@ -2,17 +2,14 @@
 import React, { createContext, useContext, useState, ReactNode, useCallback, useEffect } from 'react';
 import { BusinessInformation } from "@/types/business-info";
 import { useAuth } from '@/contexts/AuthContext';
-import { notification, NotificationIds } from "@/utils/notification";
-import { saveBusinessInfo } from "@/services/businessInfoSupabase";
+import { notification } from "@/utils/notification";
 import { DEFAULT_BUSINESS_INFO } from "@/types/business-info";
+import { useBusinessLocalStorage } from './data/useBusinessLocalStorage';
+import { useBusinessSaveSystem } from './data/useBusinessSaveSystem';
 
 interface BusinessDataState {
   businessInfo: BusinessInformation | null;
   isLoading: boolean;
-  lastSavedAt: Date | null;
-  savingInProgress: boolean;
-  saveAttempts: number;
-  saveErrors: number;
 }
 
 interface BusinessDataContextType extends BusinessDataState {
@@ -22,6 +19,10 @@ interface BusinessDataContextType extends BusinessDataState {
   setIsLoading: (isLoading: boolean) => void;
   initializeDefaultBusinessInfo: () => BusinessInformation;
   resetSaveErrors: () => void;
+  lastSavedAt: Date | null;
+  savingInProgress: boolean;
+  saveAttempts: number;
+  saveErrors: number;
 }
 
 const BusinessDataContext = createContext<BusinessDataContextType | undefined>(undefined);
@@ -30,41 +31,34 @@ export const BusinessDataProvider = ({ children }: { children: ReactNode }) => {
   const { user } = useAuth();
   const [state, setState] = useState<BusinessDataState>({
     businessInfo: null,
-    isLoading: true,
-    lastSavedAt: null,
-    savingInProgress: false,
-    saveAttempts: 0,
-    saveErrors: 0
+    isLoading: true
   });
   
-  // Debug mode for development
-  const DEBUG = false;
-
+  const { saveToLocalStorage, loadFromLocalStorage } = useBusinessLocalStorage();
+  const { 
+    lastSavedAt, 
+    savingInProgress, 
+    saveAttempts, 
+    saveErrors,
+    saveBusinessData, 
+    resetSaveErrors 
+  } = useBusinessSaveSystem();
+  
   // Set entire business info
   const setBusinessInfo = useCallback((info: BusinessInformation) => {
-    if (DEBUG) console.log("🔄 Setting complete business info:", info);
-    
     setState(prev => ({ ...prev, businessInfo: info }));
     
     // Save to localStorage for persistence
     if (user) {
-      try {
-        localStorage.setItem(`business_info_${user.id}`, JSON.stringify(info));
-        if (DEBUG) console.log("💾 Saved to localStorage");
-      } catch (error) {
-        console.error("Error saving to localStorage:", error);
-      }
+      saveToLocalStorage(user.id, info);
     }
-  }, [user, DEBUG]);
+  }, [user, saveToLocalStorage]);
 
-  // Update a specific field in business info with retry logic and improved error handling
+  // Update a specific field in business info
   const updateBusinessInfo = useCallback(async (field: keyof BusinessInformation, data: any) => {
-    if (DEBUG) console.log(`🔄 Updating business info field: ${field as string}`, data);
-    
     return new Promise<void>((resolve, reject) => {
       setState(prev => {
         if (!prev.businessInfo) {
-          if (DEBUG) console.log("❌ Cannot update - no business info exists");
           reject(new Error("No business info exists to update"));
           return prev;
         }
@@ -78,15 +72,8 @@ export const BusinessDataProvider = ({ children }: { children: ReactNode }) => {
           
           // Save to localStorage
           if (user) {
-            try {
-              localStorage.setItem(`business_info_${user.id}`, JSON.stringify(updatedInfo));
-              if (DEBUG) console.log("💾 Updated field saved to localStorage");
-            } catch (storageError) {
-              console.error("Error saving to localStorage:", storageError);
-            }
+            saveToLocalStorage(user.id, updatedInfo);
           }
-          
-          if (DEBUG) console.log("✅ Business info field updated successfully");
           
           // Return updated state
           resolve();
@@ -97,19 +84,11 @@ export const BusinessDataProvider = ({ children }: { children: ReactNode }) => {
         } catch (error) {
           console.error(`Error updating ${field as string} field:`, error);
           reject(error);
-          return {
-            ...prev,
-            saveErrors: prev.saveErrors + 1
-          };
+          return prev;
         }
       });
     });
-  }, [user, DEBUG]);
-
-  // Reset save errors counter
-  const resetSaveErrors = useCallback(() => {
-    setState(prev => ({ ...prev, saveErrors: 0 }));
-  }, []);
+  }, [user, saveToLocalStorage]);
 
   // Initialize default business info
   const initializeDefaultBusinessInfo = useCallback(() => {
@@ -127,113 +106,45 @@ export const BusinessDataProvider = ({ children }: { children: ReactNode }) => {
   // Save all business data with enhanced error handling
   const saveAllData = useCallback(async (updatedInfo?: BusinessInformation): Promise<boolean> => {
     try {
-      setState(prev => ({ ...prev, isLoading: true, savingInProgress: true, saveAttempts: prev.saveAttempts + 1 }));
+      setState(prev => ({ ...prev, isLoading: true }));
       const dataToSave = updatedInfo || state.businessInfo;
       
       if (!dataToSave) {
         throw new Error("No data to save");
       }
       
-      // Save to localStorage first as a backup
-      if (user) {
-        try {
-          localStorage.setItem(`business_info_${user.id}`, JSON.stringify(dataToSave));
-          if (DEBUG) console.log("💾 All data saved to localStorage");
-        } catch (storageError) {
-          console.error("Error saving to localStorage:", storageError);
-        }
-      }
-      
       if (!user) {
         notification.warning("لم يتم تسجيل الدخول", {
           description: "تم حفظ البيانات محلياً فقط، قم بتسجيل الدخول لحفظها على السيرفر"
         });
-        setState(prev => ({ ...prev, isLoading: false, savingInProgress: false }));
+        setState(prev => ({ ...prev, isLoading: false }));
         return true;
       }
       
-      // Try saving to server with retry logic
-      const maxRetries = 2;
-      let retries = 0;
-      let success = false;
+      const success = await saveBusinessData(user.id, dataToSave);
+      setState(prev => ({ ...prev, isLoading: false }));
+      return success;
       
-      while (!success && retries <= maxRetries) {
-        try {
-          if (DEBUG) console.log(`💾 Attempt ${retries + 1} to save to server`);
-          const result = await saveBusinessInfo(user.id, dataToSave);
-          success = !!result;
-          break;
-        } catch (error) {
-          console.error(`Error saving business data (attempt ${retries + 1}):`, error);
-          retries++;
-          if (retries <= maxRetries) {
-            // Wait before retry
-            await new Promise(resolve => setTimeout(resolve, 1000));
-          }
-        }
-      }
-      
-      if (success) {
-        if (DEBUG) console.log("✅ Data saved successfully to server");
-        setState(prev => ({ 
-          ...prev, 
-          isLoading: false,
-          savingInProgress: false,
-          lastSavedAt: new Date()
-        }));
-        return true;
-      } else {
-        // Save failed after retries
-        setState(prev => ({ 
-          ...prev, 
-          isLoading: false,
-          savingInProgress: false,
-          saveErrors: prev.saveErrors + 1
-        }));
-        return false;
-      }
     } catch (error) {
       console.error("Error in saveAllData:", error);
-      setState(prev => ({ 
-        ...prev, 
-        isLoading: false,
-        savingInProgress: false,
-        saveErrors: prev.saveErrors + 1
-      }));
+      setState(prev => ({ ...prev, isLoading: false }));
       return false;
     }
-  }, [state.businessInfo, user, DEBUG]);
+  }, [state.businessInfo, user, saveBusinessData]);
 
   // Set loading state
   const setIsLoading = useCallback((isLoading: boolean) => {
     setState(prev => ({ ...prev, isLoading }));
   }, []);
   
-  // Auto-retry if we have save errors
-  useEffect(() => {
-    if (state.saveErrors > 0 && state.saveErrors < 3 && !state.savingInProgress) {
-      const retryTimeout = setTimeout(() => {
-        if (DEBUG) console.log(`🔄 Auto-retry saving (error count: ${state.saveErrors})`);
-        saveAllData();
-      }, 5000); // Retry after 5 seconds
-      
-      return () => clearTimeout(retryTimeout);
-    }
-    
-    // Show persistent error if we have multiple save errors
-    if (state.saveErrors >= 3 && !state.savingInProgress) {
-      notification.error("مشكلة في حفظ البيانات", {
-        id: NotificationIds.DATA_LOADED, // Using an existing notification ID instead of PERSISTENT_SAVE_ERROR
-        description: "هناك مشكلة مستمرة في حفظ البيانات. يرجى التحقق من اتصالك بالإنترنت وتحديث الصفحة.",
-        duration: 0 // Persistent notification
-      });
-    }
-  }, [state.saveErrors, state.savingInProgress, saveAllData, DEBUG]);
-
   return (
     <BusinessDataContext.Provider
       value={{
         ...state,
+        lastSavedAt,
+        savingInProgress,
+        saveAttempts,
+        saveErrors,
         setBusinessInfo,
         updateBusinessInfo,
         saveAllData,
