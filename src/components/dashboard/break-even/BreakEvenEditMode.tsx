@@ -1,22 +1,42 @@
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { CostsInputView } from "@/components/dashboard/CostsInputView";
 import { BusinessParams } from "@/utils/calculationUtils";
-import { Save, X } from "lucide-react";
+import { Save, X, AlertCircle } from "lucide-react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 
 interface BreakEvenEditModeProps {
   businessParams: BusinessParams;
   onSave: (params: BusinessParams) => void;
   onCancel: () => void;
+  validationErrors?: string[];
+  isProcessing?: boolean;
 }
 
 export function BreakEvenEditMode({ 
   businessParams, 
   onSave, 
-  onCancel 
+  onCancel,
+  validationErrors = [],
+  isProcessing = false
 }: BreakEvenEditModeProps) {
+  const [localParams, setLocalParams] = useState<BusinessParams>(businessParams);
+  
+  // تحديث المعلمات المحلية عند تغير المعلمات الخارجية
+  useEffect(() => {
+    setLocalParams(businessParams);
+  }, [businessParams]);
+  
+  const handleLocalSave = () => {
+    onSave(localParams);
+  };
+  
+  const handleParamUpdate = (updatedParams: BusinessParams) => {
+    setLocalParams(updatedParams);
+  };
+
   return (
     <motion.div
       key="edit-mode"
@@ -27,9 +47,19 @@ export function BreakEvenEditMode({
       className="glass-card p-5 rounded-lg border border-primary/20 shadow-sm"
     >
       <h2 className="text-xl font-semibold text-custom-navy dark:text-white mb-4">تعديل بيانات نقطة التعادل</h2>
+      
+      {validationErrors.length > 0 && (
+        <Alert variant="destructive" className="mb-4 bg-destructive/10 border border-destructive/30">
+          <AlertCircle className="h-4 w-4" />
+          <AlertDescription>
+            {validationErrors[0]}
+          </AlertDescription>
+        </Alert>
+      )}
+      
       <CostsInputView 
-        businessParams={businessParams} 
-        onUpdateParams={onSave} 
+        businessParams={localParams} 
+        onUpdateParams={handleParamUpdate} 
       />
       
       <div className="flex justify-end gap-2 mt-6">
@@ -37,14 +67,16 @@ export function BreakEvenEditMode({
           variant="outline" 
           onClick={onCancel} 
           className="gap-1"
+          disabled={isProcessing}
         >
           <X size={18} /> إلغاء
         </Button>
         <Button 
-          onClick={() => onSave(businessParams)} 
+          onClick={handleLocalSave} 
           className="gap-1 bg-primary hover:bg-primary/90"
+          disabled={isProcessing}
         >
-          <Save size={18} /> حفظ التغييرات
+          <Save size={18} /> {isProcessing ? "جاري الحفظ..." : "حفظ التغييرات"}
         </Button>
       </div>
     </motion.div>
