@@ -88,14 +88,6 @@ export const calculateBusinessMetrics = (params: BusinessParams): CalculationRes
     paybackPeriodMonths = monthlyProfit > 0 ? initialInvestment / monthlyProfit : 0;
   }
 
-  // حساب وحدات وإيرادات الربح المستهدف - Calculate target profit units and revenue
-  let targetProfitUnits, targetProfitRevenue;
-  
-  if (params.targetProfit) {
-    targetProfitUnits = calculateTargetProfitUnits(params.targetProfit, monthlyFixedCost, contributionMargin);
-    targetProfitRevenue = targetProfitUnits * sellingPrice;
-  }
-
   // حساب هامش الأمان - Calculate margin of safety
   const marginOfSafety = monthlyUnits - breakEvenUnits;
   const marginOfSafetyPercent = (marginOfSafety / monthlyUnits) * 100;
@@ -122,25 +114,11 @@ export const calculateBusinessMetrics = (params: BusinessParams): CalculationRes
     advertisingTaxAmount,
     roi,
     paybackPeriodMonths,
-    targetProfitUnits,
-    targetProfitRevenue,
     marginOfSafety,
     marginOfSafetyPercent,
     marginOfSafetyRevenue,
     funnelBudget
   };
-};
-
-/**
- * Calculate the number of units needed to reach a target profit
- */
-export const calculateTargetProfitUnits = (
-  targetProfit: number,
-  monthlyFixedCost: number,
-  contributionMargin: number
-): number => {
-  // وحدات الربح المستهدف = (التكلفة الثابتة + الربح المستهدف) / هامش المساهمة للوحدة
-  return (monthlyFixedCost + targetProfit) / contributionMargin;
 };
 
 /**

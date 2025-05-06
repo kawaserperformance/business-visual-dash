@@ -1,8 +1,8 @@
+
 import React from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { 
-  LineChart, 
   BarChart2, 
   Home, 
   Settings, 
@@ -76,12 +76,6 @@ export const navigationConfig: NavigationConfig[] = [
     href: "/unified-business-edit",
     icon: Edit,
     section: "business"
-  },
-  {
-    label: "نقطة التعادل",
-    href: "/break-even",
-    icon: LineChart,
-    section: "analysis"
   },
   {
     label: "التسويق والإعلان",
