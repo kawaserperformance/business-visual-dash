@@ -1,6 +1,6 @@
 
 import React from "react";
-import { BreakEvenHeader } from "@/components/dashboard/BreakEvenHeader";
+import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { useBusinessContext } from "@/contexts/BusinessContext";
 import { useBreakEvenCalculation } from "@/hooks/useBreakEvenCalculation";
 import { ErrorBoundary } from "@/components/error/ErrorBoundary";
@@ -10,6 +10,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { BreakEvenEditMode } from "@/components/dashboard/break-even/BreakEvenEditMode";
 import { BreakEvenViewMode } from "@/components/dashboard/break-even/BreakEvenViewMode";
 import { InfoAlert } from "@/components/dashboard/break-even/InfoAlert";
+import { BreakEvenHeader } from "@/components/dashboard/BreakEvenHeader";
 
 export default function BreakEven() {
   const { businessInfo } = useBusinessContext();
@@ -53,49 +54,59 @@ export default function BreakEven() {
   
   // إظهار حالة التحميل الكاملة للصفحة عند تحميل البيانات لأول مرة
   if (isLoading) {
-    return <BusinessLoadingSkeleton type="summary" />;
+    return (
+      <DashboardLayout heading="تحليل نقطة التعادل">
+        <BusinessLoadingSkeleton type="summary" />
+      </DashboardLayout>
+    );
   }
   
+  // استخراج اسم النشاط التجاري من بيانات المشروع
+  const businessName = businessInfo?.basicInfo?.businessName || "نشاطك التجاري";
+  const heading = `تحليل نقطة التعادل: ${businessName}`;
+  
   return (
-    <motion.div 
-      dir="rtl" 
-      className="space-y-6 pb-10"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.5 }}
-    >
-      <BreakEvenHeader 
-        onExportPDF={handleExportPDF} 
-        isUsingStoredData={isUsingStoredData}
-        businessInfo={businessInfo}
-        isEditMode={isEditMode}
-        onToggleEditMode={toggleEditMode}
-        onSaveChanges={() => handleSaveChanges(businessParams)}
-        onCancelEdit={handleCancelEdit}
-      />
-      
-      {!isEditMode && <InfoAlert />}
-      
-      <AnimatePresence mode="wait">
-        {isEditMode ? (
-          <BreakEvenEditMode
-            businessParams={businessParams}
-            onSave={handleSaveChanges}
-            onCancel={handleCancelEdit}
-          />
-        ) : (
-          <ErrorBoundary onReset={handleRefresh}>
-            <BreakEvenViewMode
+    <DashboardLayout heading={heading}>
+      <motion.div 
+        dir="rtl" 
+        className="space-y-6 pb-10"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.5 }}
+      >
+        <BreakEvenHeader 
+          onExportPDF={handleExportPDF} 
+          isUsingStoredData={isUsingStoredData}
+          businessInfo={businessInfo}
+          isEditMode={isEditMode}
+          onToggleEditMode={toggleEditMode}
+          onSaveChanges={() => handleSaveChanges(businessParams)}
+          onCancelEdit={handleCancelEdit}
+        />
+        
+        {!isEditMode && <InfoAlert />}
+        
+        <AnimatePresence mode="wait">
+          {isEditMode ? (
+            <BreakEvenEditMode
               businessParams={businessParams}
-              results={results}
-              breakEvenChartData={breakEvenChartData}
-              isUsingStoredData={isUsingStoredData}
-              businessInfo={businessInfo}
-              handleRefresh={handleRefresh}
+              onSave={handleSaveChanges}
+              onCancel={handleCancelEdit}
             />
-          </ErrorBoundary>
-        )}
-      </AnimatePresence>
-    </motion.div>
+          ) : (
+            <ErrorBoundary onReset={handleRefresh}>
+              <BreakEvenViewMode
+                businessParams={businessParams}
+                results={results}
+                breakEvenChartData={breakEvenChartData}
+                isUsingStoredData={isUsingStoredData}
+                businessInfo={businessInfo}
+                handleRefresh={handleRefresh}
+              />
+            </ErrorBoundary>
+          )}
+        </AnimatePresence>
+      </motion.div>
+    </DashboardLayout>
   );
 }
