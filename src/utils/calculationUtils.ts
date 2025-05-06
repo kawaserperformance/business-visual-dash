@@ -25,9 +25,6 @@ export {
   generateMarketingCostData 
 } from './charts/chartDataGenerators';
 
-// Export sensitivity analysis
-export { generateSensitivityScenarios } from './analysis/sensitivityAnalysis';
-
 // Export formatters
 export { formatCurrency, formatPercent } from './formatting/formatters';
 

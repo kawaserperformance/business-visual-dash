@@ -1,7 +1,6 @@
 
 import { useMemo } from "react";
 import { 
-  generateSensitivityScenarios, 
   generateCostBreakdownData, 
   generateMarketingCostData, 
   BusinessParams,
@@ -15,12 +14,6 @@ export const useCostsData = (
   businessParams: BusinessParams,
   calculationResults: CalculationResults
 ) => {
-  // توليد بيانات تحليل الحساسية باستخدام useMemo لتحسين الأداء
-  const sensitivityScenarios = useMemo(() => {
-    if (!businessParams) return [];
-    return generateSensitivityScenarios(businessParams);
-  }, [businessParams]);
-
   // توليد بيانات توزيع التكاليف
   const costBreakdownData = useMemo(() => {
     if (!businessParams || !calculationResults) return [];
@@ -91,7 +84,6 @@ export const useCostsData = (
     results: calculationResults,
     costBreakdownData,
     marketingCostData,
-    sensitivityScenarios,
     recommendations,
     additionalAnalytics
   };
